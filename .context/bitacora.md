@@ -134,3 +134,8 @@ Historia archivada:
 - Qué: los buñuelos salados ya no llevan azúcar ni canela en el prompt de imagen (#1110); el proxy reenvía a la página la cookie renovada (#1111); `token` y `token_hash` se ocultan en Sentry en navegador, servidor y edge (#1112). Retest de QA superado y FRESCO-1317, 1318, 1320 y 1321 en Finalizada. main, dev y staging en ca738662, despliegue de producción listo y fresco-pro /login 200. Creadas FRESCO-1322 y 1323.
 - Por qué: pendientes en Listo; el token de recuperación de contraseña podía llegar a Sentry.
 - Siguiente: la promoción falló dos veces antes de salir: una porque el dueño editó LICENSE en main desde la web (integrado con merge en #1113) y otra por dos timeouts del hook con el equipo cargado. FRESCO-1323 en local sin subir y migración sin aplicar. FRESCO-1322: capturar con la comida 5 (merluza) y la cena 11 (ensalada César). Este commit está sin subir.
+
+## 2026-11-27 - FRESCO-1322 y 1323 en producción
+- Qué: la landing muestra una captura de `/menu` con iconos de arcilla (#1115, `menu-example-clay.webp`); la crema de calabacín con queso fresco deja de decir "con especias" (#1114, migración 20261127100000 aplicada). main, dev y staging en 0d295110, despliegue de producción listo, fresco-pro /login 200 y la landing sirviendo la imagen nueva.
+- Por qué: pedido por el dueño al ver la landing; la descripción la detectó QA en el retest.
+- Siguiente: pasar 1322 y 1323 a Finalizada con el visto bueno, igual que 1297, 1305 y 1306. La promoción cayó una vez por un timeout de PushPromptBanner en el hook local (verde en CI y solo): si se repite, tarjeta. Captura en local: aceptar el diálogo de términos con "Aceptar y continuar", no con un patrón que incluya "cerrar" (cierra la sesión). Commits de bitácora sin subir.
