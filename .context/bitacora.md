@@ -139,3 +139,8 @@ Historia archivada:
 - Qué: la landing muestra una captura de `/menu` con iconos de arcilla (#1115, `menu-example-clay.webp`); la crema de calabacín con queso fresco deja de decir "con especias" (#1114, migración 20261127100000 aplicada). main, dev y staging en 0d295110, despliegue de producción listo, fresco-pro /login 200 y la landing sirviendo la imagen nueva.
 - Por qué: pedido por el dueño al ver la landing; la descripción la detectó QA en el retest.
 - Siguiente: pasar 1322 y 1323 a Finalizada con el visto bueno, igual que 1297, 1305 y 1306. La promoción cayó una vez por un timeout de PushPromptBanner en el hook local (verde en CI y solo): si se repite, tarjeta. Captura en local: aceptar el diálogo de términos con "Aceptar y continuar", no con un patrón que incluya "cerrar" (cierra la sesión). Commits de bitácora sin subir.
+
+## 2026-11-27 - Tandas 2 y 3 en producción (FRESCO-1284, 1285, 1298 y 1301)
+- Qué: una cuenta Pro caducada ve bloqueadas las preferencias Pro (#1116); tipos de la base regenerados (#1117); Stripe se abandona a los 8 s por intento, rutas a 30 s y botones a 20 s (#1118, 16,6 s medidos frente a 241); una marca que falla se resuelve con lo que guarda la base (#1119, E2 y E4 repetidos). main, dev y staging en 9ee58eb8, 7004 pruebas locales en verde, despliegue listo, /login y / en 200, /api/health ok.
+- Por qué: pendientes en Listo; el pago podía quedarse colgado cuatro minutos y la pantalla negaba marcas guardadas.
+- Siguiente: pasar las cuatro a Finalizada con el visto bueno. Creada FRESCO-1324 (pruebas que fallan por 5 s con el equipo cargado). Quedan en Listo 1245, 1296, 1307, 1286, 1303 y 1299, más las que piden dinero o al dueño. Commits de bitácora sin subir.
