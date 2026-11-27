@@ -129,3 +129,8 @@ Historia archivada:
 - Qué: ningún nombre activo difiere solo por una tilde (#1106, migración 20261126233000 aplicada y comprobada); el aviso de presupuesto sale en la semana en pantalla, en menú y calendario (#1107); la semilla usa las fotos revisadas de dos recetas (#1108); quitar una dieta desmarca el alérgeno que añadió en esa edición (#1109). main y dev en 08dda5d6, despliegue de producción en success y fresco-pro /login 200. Las cuatro tarjetas en Merged.
 - Por qué: QAFRESCO-3, 30, 36 y 37.
 - Siguiente: retest de QA y, con el visto bueno, pasar las tarjetas a Finalizada. El primer intento de test:db-integration de #1107 falló al arrancar la base en el runner (red de Docker) y pasó al relanzarlo. Los commits de bitácora siguen en local.
+
+## 2026-11-27 - Tanda 1 de pendientes en producción (FRESCO-1297, 1305 y 1306)
+- Qué: los buñuelos salados ya no llevan azúcar ni canela en el prompt de imagen (#1110); el proxy reenvía a la página la cookie renovada (#1111); `token` y `token_hash` se ocultan en Sentry en navegador, servidor y edge (#1112). Retest de QA superado y FRESCO-1317, 1318, 1320 y 1321 en Finalizada. main, dev y staging en ca738662, despliegue de producción listo y fresco-pro /login 200. Creadas FRESCO-1322 y 1323.
+- Por qué: pendientes en Listo; el token de recuperación de contraseña podía llegar a Sentry.
+- Siguiente: la promoción falló dos veces antes de salir: una porque el dueño editó LICENSE en main desde la web (integrado con merge en #1113) y otra por dos timeouts del hook con el equipo cargado. FRESCO-1323 en local sin subir y migración sin aplicar. FRESCO-1322: capturar con la comida 5 (merluza) y la cena 11 (ensalada César). Este commit está sin subir.
