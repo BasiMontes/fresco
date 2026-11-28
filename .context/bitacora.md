@@ -149,3 +149,18 @@ Historia archivada:
 - Qué: el hook de push ejecuta bun test --timeout 15000 (PR #1120, c9bd6606, en staging); lote de iconos aplicado, quedan 41 recetas con foto de stock.
 - Por qué: con el equipo cargado el límite de 5 s paraba pushes y promociones; diez pasadas con carga forzada sin fallos.
 - Siguiente: promocionar a main en el próximo lote; iconos restantes con una sonda previa de cuota en Cloudflare (plan gratuito, el corte 4006 llega con retraso).
+
+## 2026-11-28 - Diez tarjetas de QA cerradas (FRESCO-1308 a 1316 y 1319)
+- Qué: revisado el criterio de cierre de las doce tarjetas en Merged; diez pasan a Finalizada con desarrollo en main y evidencia adjunta (capturas o resultados de pruebas); 423 pruebas unitarias locales en verde.
+- Por qué: estaban en producción desde el 2026-11-26 a la espera de retest o visto bueno; nueve con retest de QA aprobado en pila local.
+- Siguiente: FRESCO-1300 y 1302 siguen en Merged a la espera de la comprobación en pantalla.
+
+## 2026-11-28 - FRESCO-1300 cerrada (precios de Consum en pechuga de pollo y pavo)
+- Qué: Finalizada con evidencia adjunta; las tres claves apuntan a bandejas fileteadas y el test lo protege.
+- Por qué: criterio cumplido en main; la comprobación en pantalla anotada no era posible porque esas claves usan el catálogo de Mercadona.
+- Siguiente: FRESCO-1302, descarga de la exportación del perfil.
+
+## 2026-11-28 - FRESCO-1302 cerrada (exportación del perfil con las marcas archivadas)
+- Qué: Finalizada con evidencia adjunta; no queda ninguna tarjeta en Merged.
+- Por qué: criterio cubierto por pruebas de base de datos y unitarias en verde; sin comprobación en pantalla porque la tabla estaba vacía y la sección se omite.
+- Siguiente: promocionar staging a main en el próximo lote; revisar FRESCO-1219 y 1220 en WIP y las tarjetas en Listo.
