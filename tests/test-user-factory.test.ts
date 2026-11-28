@@ -1,6 +1,6 @@
 import { describe, expect, spyOn, test } from 'bun:test';
 import { recordConsents, sendSeedRequest } from './test-helpers';
-import { buildProfileRow, deleteTrackedUsers, generateCurrentWeekPlan, seedFullWeekMenu, seedShoppingListForCurrentPlan } from './test-user-factory';
+import { buildProfileRow, deleteTrackedUsers, generateCurrentWeekPlan, seedFullWeekMenu, seedLastWeekCookedHistory, seedShoppingListForCurrentPlan } from './test-user-factory';
 
 /**
  * FRESCO-1197: a profile created now starts as "not seen" and the first-visit tour would open over every
@@ -157,6 +157,87 @@ describe('seedFullWeekMenu', () => {
     const { request } = fakeRequest([201], [409]);
 
     await expect(seedFullWeekMenu(request, user)).rejects.toThrow('Failed to seed meal_plan_recipes: 409');
+  });
+});
+
+/**
+ * FRESCO-1219: one 502 from the gateway while seeding last week's history failed the ADR-0005 scenario (run
+ * 45891399506, "Failed to seed last week's history: 502"). Both writes now go through `sendSeedRequest`.
+ */
+describe('seedLastWeekCookedHistory', () => {
+  const PLAN_ID = 'plan-last-week';
+  const reply = (status: number, body: unknown = []) => ({
+    ok: () => status >= 200 && status < 300,
+    status: () => status,
+    json: async () => body,
+    text: async () => JSON.stringify(body),
+  });
+
+  /** A request double: `plans` and `slots` are the scripted answers to the two POSTs, in order. */
+  function fakeRequest(plans: number[], slots: number[]) {
+    const calls = { plans: 0, slots: 0, planReads: [] as string[] };
+    const request = {
+      get: async (url: string) => {
+        if (url.includes('/recipes?')) { return reply(200, [{ id: 'r1' }]); }
+        calls.planReads.push(url);
+        return reply(200, [{ id: PLAN_ID }]);
+      },
+      post: async (url: string) => {
+        if (url.endsWith('/meal_plans')) { return reply(plans[calls.plans++], [{ id: PLAN_ID }]); }
+        return reply(slots[calls.slots++]);
+      },
+    };
+    return { request: request as unknown as Parameters<typeof seedLastWeekCookedHistory>[0], calls };
+  }
+
+  const user = { id: 'user-1', accessToken: 'token' } as Parameters<typeof seedLastWeekCookedHistory>[1];
+
+  test('retries a 502 on the history write', async () => {
+    const { request, calls } = fakeRequest([201], [502, 201]);
+
+    await seedLastWeekCookedHistory(request, user);
+
+    expect(calls.slots).toBe(2);
+    expect(calls.planReads).toEqual([]);
+  });
+
+  test('retries a 502 on the plan write and carries on with the plan it created', async () => {
+    const { request, calls } = fakeRequest([502, 201], [201]);
+
+    await seedLastWeekCookedHistory(request, user);
+
+    expect(calls.plans).toBe(2);
+    expect(calls.slots).toBe(1);
+  });
+
+  test('a 409 after a retried 502 reads back the plan of that week instead of failing', async () => {
+    const { request, calls } = fakeRequest([502, 409], [201]);
+
+    await seedLastWeekCookedHistory(request, user);
+
+    expect(calls.planReads).toHaveLength(1);
+    expect(calls.planReads[0]).toContain('user_id=eq.user-1&semana_iso=eq.');
+    expect(calls.slots).toBe(1);
+  });
+
+  test('a 409 on the history after a retried 502 means it was written', async () => {
+    const { request, calls } = fakeRequest([201], [502, 409]);
+
+    await seedLastWeekCookedHistory(request, user);
+
+    expect(calls.slots).toBe(2);
+  });
+
+  test('a 409 with no earlier 5xx is a real conflict, on either write', async () => {
+    await expect(seedLastWeekCookedHistory(fakeRequest([409], [201]).request, user)).rejects.toThrow('Failed to seed last week\'s meal_plans: 409');
+    await expect(seedLastWeekCookedHistory(fakeRequest([201], [409]).request, user)).rejects.toThrow('Failed to seed last week\'s history: 409');
+  });
+
+  test('gives up after three 502 on the history and reports the last status', async () => {
+    const { request, calls } = fakeRequest([201], [502, 502, 502]);
+
+    await expect(seedLastWeekCookedHistory(request, user)).rejects.toThrow('Failed to seed last week\'s history: 502');
+    expect(calls.slots).toBe(3);
   });
 });
 

@@ -271,19 +271,35 @@ export async function seedLastWeekCookedHistory(request: APIRequestContext, test
 
   const lastMonday = mondayOfWeekContaining(new Date());
   lastMonday.setUTCDate(lastMonday.getUTCDate() - 7);
-  const lastWeekPlanRes = await request.post(`${supabaseUrl()}/rest/v1/meal_plans`, {
+  const semanaIso = isoWeekOf(lastMonday);
+  // FRESCO-1219: a 502 from the gateway while writing the history failed a scenario (run 45891399506). Same retry
+  // as `seedFullWeekMenu`: a 409 after a retried 5xx means the first attempt was committed (`unique_user_semana`,
+  // `unique_slot`), so the plan id is read back and the slots are taken as written.
+  const { res: planRes, retried: planRetried } = await sendSeedRequest(async () => request.post(`${supabaseUrl()}/rest/v1/meal_plans`, {
     headers: { ...serviceRoleHeaders(), Prefer: 'return=representation' },
     data: {
       user_id: testUser.id,
-      semana_iso: isoWeekOf(lastMonday),
+      semana_iso: semanaIso,
       fecha_inicio: lastMonday.toISOString().slice(0, 10),
       advertencias: [],
     },
-  });
-  if (!lastWeekPlanRes.ok()) {
-    throw new Error(`Failed to seed last week's meal_plans: ${lastWeekPlanRes.status()} ${await lastWeekPlanRes.text()}`);
+  }));
+  let planRows: { id: string }[];
+  if (planRes.ok()) {
+    planRows = await planRes.json() as { id: string }[];
   }
-  const [lastWeekPlan] = await lastWeekPlanRes.json() as { id: string }[];
+  else if (planRetried && planRes.status() === 409) {
+    const existing = await request.get(
+      `${supabaseUrl()}/rest/v1/meal_plans?select=id&user_id=eq.${testUser.id}&semana_iso=eq.${semanaIso}`,
+      { headers: serviceRoleHeaders() },
+    );
+    planRows = await existing.json() as { id: string }[];
+  }
+  else {
+    throw new Error(`Failed to seed last week's meal_plans: ${planRes.status()} ${await planRes.text()}`);
+  }
+  const [lastWeekPlan] = planRows;
+  if (!lastWeekPlan) { throw new Error('Failed to seed last week\'s meal_plans: the plan row is not there after a retried write.'); }
 
   const lastWeekSlots = DIAS.flatMap((dia, dIdx) => TIPOS.map(tipo => ({
     meal_plan_id: lastWeekPlan.id,
@@ -292,8 +308,8 @@ export async function seedLastWeekCookedHistory(request: APIRequestContext, test
     tipo_plato: tipo,
     estado: 'cocinada' as const,
   })));
-  const seedRes = await request.post(`${supabaseUrl()}/rest/v1/meal_plan_recipes`, { headers: serviceRoleHeaders(), data: lastWeekSlots });
-  if (!seedRes.ok()) { throw new Error(`Failed to seed last week's history: ${seedRes.status()} ${await seedRes.text()}`); }
+  const { res: seedRes, retried: seedRetried } = await sendSeedRequest(async () => request.post(`${supabaseUrl()}/rest/v1/meal_plan_recipes`, { headers: serviceRoleHeaders(), data: lastWeekSlots }));
+  if (!seedRes.ok() && !(seedRetried && seedRes.status() === 409)) { throw new Error(`Failed to seed last week's history: ${seedRes.status()} ${await seedRes.text()}`); }
 }
 
 /**
