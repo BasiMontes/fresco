@@ -164,3 +164,8 @@ Historia archivada:
 - Qué: Finalizada con evidencia adjunta; no queda ninguna tarjeta en Merged.
 - Por qué: criterio cubierto por pruebas de base de datos y unitarias en verde; sin comprobación en pantalla porque la tabla estaba vacía y la sección se omite.
 - Siguiente: promocionar staging a main en el próximo lote; revisar FRESCO-1219 y 1220 en WIP y las tarjetas en Listo.
+
+## 2026-11-28 - FRESCO-1220 cerrada y dos fallos intermitentes de CI arreglados (FRESCO-1219)
+- Qué: 1220 Finalizada con evidencia (tanda del 19-11: 4 de 57 rechazos y 6 de 53 descartes frente a 6 de 50 y 7 de 44). PR #1121 en staging (a0bf4321): reintento de la siembra del historial y reserva de los puertos de Supabase en CI, PR Check en verde al primer intento.
+- Por qué: dos relanzamientos tenían arreglo a mano; la comparación de 1220 estaba sin escribir.
+- Siguiente: FRESCO-1219 sigue en WIP (cierre más temprano 2026-12-11; Bus error del edge runtime sin causa). Promocionar staging a main en el próximo lote.
