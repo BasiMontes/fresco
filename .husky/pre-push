@@ -40,4 +40,7 @@ fi
 # Project gate: the unit suite, kept here on purpose. This project's real
 # coverage is repo-wide, not just cli/scripts, so the local push gate stays a
 # real safety net and does not only rely on CI catching a broken test.
-bun test
+# FRESCO-1324: 15 s per test instead of the 5 s default. On a loaded machine the
+# tests that spawn processes or copy a fixture project pass 5 s and stop a push
+# that is green in CI. `test:random` already uses the same limit.
+bun test --timeout 15000
