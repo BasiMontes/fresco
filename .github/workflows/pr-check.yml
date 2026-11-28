@@ -140,6 +140,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # FRESCO-1219: the Supabase ports sit inside the Linux ephemeral range, so the
+      # runner can hand one to an outgoing connection before the stack binds it
+      # (run 45959729562: "54322: address already in use"; likely cause, not
+      # proven). Reserving stops the automatic pick only; binding still works.
+      - name: Reserve the Supabase ports
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
+
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: ${{ env.BUN_VERSION }}
@@ -255,6 +262,13 @@ jobs:
     # it still runs @smoke against the real prod backend.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # FRESCO-1219: the Supabase ports sit inside the Linux ephemeral range, so the
+      # runner can hand one to an outgoing connection before the stack binds it
+      # (run 45959729562: "54322: address already in use"; likely cause, not
+      # proven). Reserving stops the automatic pick only; binding still works.
+      - name: Reserve the Supabase ports
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
 
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
