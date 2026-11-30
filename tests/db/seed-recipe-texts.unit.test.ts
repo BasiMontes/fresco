@@ -1,6 +1,7 @@
 /**
- * FRESCO-1326 — descriptions that promised spices the recipe does not have, and names and descriptions without their
- * accents. The local stack and CI are built from `supabase/seed.sql`, so the seed must hold the reviewed texts.
+ * FRESCO-1326 — descriptions that promised spices or herbs the recipe does not have, and names and descriptions
+ * without their accents. The local stack and CI are built from `supabase/seed.sql`, so the seed must hold the
+ * reviewed texts.
  */
 
 import { readFileSync } from 'node:fs';
@@ -54,6 +55,12 @@ const REVIEWED: [string, string, string, string][] = [
   ['e29fd4de-2e1c-487f-8aef-f57875dcabac', 'Gambas al ajillo', 'gambas-al-ajillo-con-especias-version-ligera', 'Gambas al ajillo con aceite de oliva.'],
   ['ebdb28bf-d8fa-40d1-b95e-822ea0e64de1', 'Sopa de verduras', 'sopa-de-verduras-al-estilo-mediterraneo-version-ligera', 'Sopa de verduras al estilo mediterráneo.'],
   ['f620e9cc-4e38-48e7-a12f-88a5d2cb3a80', 'Ternera guisada', 'ternera-guisada-con-guarnicion-de-temporada', 'Ternera guisada con guarnición de temporada.'],
+  // Second pass: absent spices and herbs.
+  ['0aff1ed8-54c1-4def-a56f-c60f84ae5e50', 'Muesli con leche', 'muesli-con-leche-con-especias-con-canela', 'Granola con leche y frutos rojos.'],
+  ['d2ce987f-8180-490b-b74f-49ff4d5e4bd1', 'Alubias con verduras', 'alubias-con-verduras-con-especias-version-ligera', 'Alubias con zanahoria y puerro.'],
+  ['d4c3e7c4-aa56-457e-9a6e-c18b9252f253', 'Calamares a la plancha', 'calamares-a-la-plancha-con-hierbas-frescas-con-guarnicion-de-temporada', 'Calamares a la plancha con pimiento.'],
+  ['e994c27d-225a-4ef5-b4fe-886236d26e8d', 'Bacalao con tomate', 'bacalao-con-tomate-con-especias-con-guarnicion-de-temporada', 'Bacalao en salsa de tomate y cebolla.'],
+  ['ead3a62f-2583-4b12-b83d-daa5cc790777', 'Pescado blanco al papillote con limón', 'pescado-blanco-papillote-limon', 'Rape al papillote con limón y aceite de oliva, cocinado al horno.'],
 ];
 
 describe('reviewed recipe names and descriptions in the seed', () => {
