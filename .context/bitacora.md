@@ -219,3 +219,8 @@ Historia archivada:
 - Qué: comprobado en la base alojada que las 30 recetas usan su imagen de arcilla (URL 200), las 30 originales siguen en el bucket y no se tocaron desde antes del 2026-11-06. Son 30 de las 32 porque dos recetas están desactivadas.
 - Por qué: criterio de cierre cumplido y el dueño aprobó el cierre.
 - Siguiente: Bizcocho de yogur, Bocadillo de calamares y Champiñones portobello a la plancha con jengibre siguen con foto realista; #1127 y sus imágenes esperan cuota.
+
+## 2026-11-30 - FRESCO-1332 Finalizada y en producción
+- Qué: cada niño menor de 12 cuenta como 0,7 raciones en la lista de la compra y el coste (PR #1133, 9065b54f), promovido con git:promote; función desplegada y despliegue de producción correcto.
+- Por qué: QAFRESCO-35; el dueño fijó la regla y aprobó merge, promoción y cierre.
+- Siguiente: sin ver una lista generada en hosted por una cuenta real; #1127 sigue abierta.
