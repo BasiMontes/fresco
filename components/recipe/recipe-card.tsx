@@ -8,7 +8,7 @@ import { LIKE_PARTICLE_COUNT, triggerLikeBurst } from '@/components/recipe/like-
 import { RecipeCardMedia } from '@/components/recipe/recipe-card-media';
 import { Button } from '@/components/ui/button';
 import { Tag } from '@/components/ui/tag';
-import { cocinaLabel, COSTE_ESTIMADO_LABELS, firstActiveDietaLabel } from '@/lib/recipes/labels';
+import { categoriaLabel, cocinaLabel, COSTE_ESTIMADO_LABELS, firstActiveDietaLabel } from '@/lib/recipes/labels';
 import { cn } from '@/lib/utils';
 
 /**
@@ -135,7 +135,7 @@ export function RecipeCard({ recipe, isFavorite, onToggleFavorite, onAddToMenu, 
         )}
       />
       <div className="flex flex-1 flex-col p-3">
-        <p className="text-h6 uppercase text-tertiary">{recipe.clasificacion?.categoria ?? '—'}</p>
+        <p className="text-h6 uppercase text-tertiary">{recipe.clasificacion?.categoria ? categoriaLabel(recipe.clasificacion.categoria) : '—'}</p>
         {/* FRESCO-981: `line-clamp-6`, not 3. Measured on the 1,173 catalog titles in
             a real card: at 393px the longest needs 4 lines (15 titles were cut at 3),
             at 360px 5 and at 320px 6. Six shows every title in full on any phone and

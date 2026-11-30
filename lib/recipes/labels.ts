@@ -1,4 +1,4 @@
-import type { CosteEstimado, DificultadReceta, RecipeDieta } from '@schemas';
+import type { CategoriaReceta, CosteEstimado, DificultadReceta, RecipeDieta } from '@schemas';
 
 /**
  * Humanized labels for the enum/flag values the DB stores raw (snake_case,
@@ -43,6 +43,39 @@ export const DIFICULTAD_LABELS: Record<DificultadReceta, string> = {
   media: 'media',
   avanzada: 'avanzada',
 };
+
+const CATEGORIA_LABELS: Record<CategoriaReceta, string> = {
+  pasta: 'pasta',
+  arroz: 'arroz',
+  legumbres: 'legumbres',
+  carne: 'carne',
+  pescado: 'pescado',
+  verdura: 'verdura',
+  huevos: 'huevos',
+  sopa: 'sopa',
+  ensalada: 'ensalada',
+  sandwich: 'sándwich',
+  pizza: 'pizza',
+  guiso: 'guiso',
+  bowls: 'bowls',
+  batidos: 'batidos',
+  reposteria: 'repostería',
+  tostadas: 'tostadas',
+  lacteos: 'lácteos',
+  wrap: 'wrap',
+};
+
+// Looked up by plain string, as `category-gradient.ts` does: `clasificacion.categoria` is typed `string`.
+const LABELS_BY_CATEGORY: ReadonlyMap<string, string> = new Map(Object.entries(CATEGORIA_LABELS));
+
+/**
+ * FRESCO-1329: `clasificacion.categoria` is stored without accents because it is also a key
+ * (placeholder gradient, database check). Translate it at display time; an unknown value
+ * shows as it is stored.
+ */
+export function categoriaLabel(categoria: string): string {
+  return LABELS_BY_CATEGORY.get(categoria) ?? categoria;
+}
 
 /**
  * FRESCO-973 (UX-25): `clasificacion.cocina` is stored lowercase

@@ -14,7 +14,7 @@ import { AllergenReminder } from '@/components/ui/allergen-reminder';
 import { buttonVariants } from '@/components/ui/button';
 import { Tag } from '@/components/ui/tag';
 import { ALERGENO_OPTIONS } from '@/lib/constants/dietary-options';
-import { cocinaLabel, COSTE_ESTIMADO_LABELS, DIETA_LABELS, DIFICULTAD_LABELS } from '@/lib/recipes/labels';
+import { categoriaLabel, cocinaLabel, COSTE_ESTIMADO_LABELS, DIETA_LABELS, DIFICULTAD_LABELS } from '@/lib/recipes/labels';
 
 /** Every active diet flag as a display label — unlike `RecipeCard`'s single "first match" pick (space-constrained), the detail view has room to show all of them. */
 function activeDietaLabels(dieta: RecipeDieta | null): string[] {
@@ -96,7 +96,7 @@ function CatalogRecipeDetail({ receta, initialIsFavorite, from, slotId, sustituc
         />
       </div>
 
-      <p className="mt-4 text-h6 uppercase text-tertiary">{receta.clasificacion?.categoria ?? '—'}</p>
+      <p className="mt-4 text-h6 uppercase text-tertiary">{receta.clasificacion?.categoria ? categoriaLabel(receta.clasificacion.categoria) : '—'}</p>
       <h1 className="mt-2 text-h2">{receta.nombre}</h1>
 
       <div className="mt-2 flex flex-wrap gap-2" data-testid="recipe_detail_tags">

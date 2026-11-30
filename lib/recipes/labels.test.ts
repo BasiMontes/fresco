@@ -1,6 +1,7 @@
 import type { RecipeDieta } from '@schemas';
 import { describe, expect, test } from 'bun:test';
-import { cocinaLabel, firstActiveDietaLabel } from './labels';
+import { RECIPE_CATEGORIES } from './category-gradient';
+import { categoriaLabel, cocinaLabel, firstActiveDietaLabel } from './labels';
 
 describe('firstActiveDietaLabel', () => {
   const dieta = (flags: Partial<RecipeDieta>) => flags as RecipeDieta;
@@ -34,5 +35,26 @@ describe('cocinaLabel', () => {
   test('leaves an already capitalised value and the empty string alone', () => {
     expect(cocinaLabel('Española')).toBe('Española');
     expect(cocinaLabel('')).toBe('');
+  });
+});
+
+// FRESCO-1329: the stored category is a key without accents; the person reads the label.
+describe('categoriaLabel', () => {
+  const ACCENTED: Record<string, string> = { lacteos: 'lácteos', reposteria: 'repostería', sandwich: 'sándwich' };
+
+  test.each(Object.entries(ACCENTED))('shows %s with its accent', (stored, label) => {
+    expect(categoriaLabel(stored)).toBe(label);
+  });
+
+  test('every other category reads as it is stored', () => {
+    const others = RECIPE_CATEGORIES.filter(categoria => !(categoria in ACCENTED));
+
+    expect(others).toHaveLength(15);
+    expect(others.map(categoriaLabel)).toEqual(others);
+  });
+
+  test('an unknown value falls back to the stored text', () => {
+    expect(categoriaLabel('otra')).toBe('otra');
+    expect(categoriaLabel('constructor')).toBe('constructor');
   });
 });

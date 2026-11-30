@@ -80,6 +80,14 @@ describe('RecipeDetailView — catalog recipe', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Tortilla de patatas' })).toHaveClass('mt-2');
   });
 
+  // FRESCO-1329
+  test('shows the category with its accent', () => {
+    const recipe = catalogRecipe();
+    renderDetail({ kind: 'catalogo', receta: { ...recipe, clasificacion: { ...recipe.clasificacion!, categoria: 'lacteos' } } });
+
+    expect(screen.getByText('lácteos')).toBeInTheDocument();
+  });
+
   test('shows the name, category, description, time, difficulty and cost', () => {
     renderDetail({ kind: 'catalogo', receta: catalogRecipe() });
 
