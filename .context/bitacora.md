@@ -209,3 +209,8 @@ Historia archivada:
 - Qué: categoría separada del título y con tilde (PR #1129, bad00782), retest en stack local y captura en staging; cuatro descripciones de boles de coco corregidas (PR #1132, ffeefa2d), migración 20261130146000 aplicada y verificada en hosted.
 - Por qué: el dueño pidió retestar la 1328 y la 1329 y arreglar la 1330 desde la sesión de QA, y aprobó los cierres.
 - Siguiente: bad00782 y ffeefa2d sin promover a main: producción conserva los defectos de pantalla de 1328 y 1329; #1127 puede aplicar su migración después.
+
+## 2026-11-30 - Release cf858604 en producción
+- Qué: main y dev promovidos de a9d7ca7d a cf858604 (despliegue de producción 8173145255 correcto, /login y /api/health 200, PR Check de main verde). Entran FRESCO-1328, 1329, 1330, 1331 y 1299.
+- Por qué: staging estaba en verde y el dueño lanzó la promoción.
+- Siguiente: FRESCO-1325 en Merged sin cerrar; #1127 y sus imágenes esperan cuota; revisión del riesgo de Consum (ADR-0037) sin fecha.
