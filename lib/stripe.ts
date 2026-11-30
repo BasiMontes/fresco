@@ -1,5 +1,5 @@
 import Stripe from 'stripe';
-import { STRIPE_CLIENT_LIMITS } from '@/lib/billing/stripe-limits';
+import { stripeConnectionOptions } from '@/lib/billing/stripe-connection';
 import { STRIPE_API_VERSION } from './stripe-api-version';
 
 // Server-only Stripe client (ADR-0007: Stripe Checkout, hosted, `subscription`
@@ -85,7 +85,7 @@ let cachedStripe: Stripe | undefined;
 function getStripe(): Stripe {
   cachedStripe ??= new Stripe(requireStripeSecretKey(), {
     apiVersion: STRIPE_API_VERSION, // Pinned to the installed SDK's version, never the account default.
-    ...STRIPE_CLIENT_LIMITS, // FRESCO-1285: a silent Stripe fails in seconds, not in four minutes.
+    ...stripeConnectionOptions(requireStripeSecretKey()), // Time limits (FRESCO-1285), local fake (FRESCO-1286).
   });
 
   return cachedStripe;
