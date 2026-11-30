@@ -1,7 +1,7 @@
 import type { MenuSemanalPersistido } from '@/lib/api/meal-plan';
 import type { DiaSemana, TipoPlato } from '@/lib/api/types';
 import { MEAL_LABELS } from '@/lib/meal-labels';
-import { firstActiveDietaLabel } from '@/lib/recipes/labels';
+import { categoriaLabel, firstActiveDietaLabel } from '@/lib/recipes/labels';
 import { cn } from '@/lib/utils';
 
 const DIA_LABELS: Record<DiaSemana, string> = {
@@ -72,7 +72,7 @@ export function MenuReadonlyGrid({ menu, estados }: {
                               {recipe.nombre}
                             </span>
                             <span className="flex flex-wrap items-center gap-x-2 text-caption text-tertiary">
-                              {recipe.clasificacion?.categoria && <span>{recipe.clasificacion.categoria}</span>}
+                              {recipe.clasificacion?.categoria && <span>{categoriaLabel(recipe.clasificacion.categoria)}</span>}
                               {dietaLabel && <span>{dietaLabel}</span>}
                               {estado === 'cocinada' && <span className="text-primary">Cocinada</span>}
                               {estado === 'descartada' && <span>Descartada</span>}
