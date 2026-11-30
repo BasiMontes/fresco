@@ -199,3 +199,8 @@ Historia archivada:
 - Qué: diez descripciones de curry dejaron de decir «apta vegana, sin gluten» contra sus etiquetas (PR #1130, 246a22d8); migración 20261130145000 aplicada en hosted y verificada; test nuevo sobre el seed para las afirmaciones de dieta.
 - Por qué: las etiquetas se habían retirado en FRESCO-1092 y FRESCO-1118 y el texto seguía afirmándolas; el dueño pidió que la sesión de QA hiciera el arreglo.
 - Siguiente: 246a22d8 sin promover a main (la base es compartida, los textos ya cambiaron en producción); #1127 puede aplicarse después; FRESCO-1330 abierta.
+
+## 2026-11-30 - FRESCO-1299 Finalizada: el mapa de datos vuelve a coincidir con el código
+- Qué: 17 secciones del mapa de datos actualizadas, nueve figuras redibujadas (las cuatro de la tarjeta y cinco cuyos hechos cambiaron) y `discovery-gaps` sin lo resuelto (PR #1131, f307a52c en staging).
+- Por qué: el mapa describía comportamiento ya cambiado; entre otras cosas, los precios de supermercado que ve la persona usuaria salen de los catálogos del repo, no de la base.
+- Siguiente: f307a52c sin promover a main (falta mirar en pantalla FRESCO-1328 y 1329); la fecha de revisión del riesgo de Consum (ADR-0037, 2026-11-06) pasó sin revisión; #1127 sigue abierto.
