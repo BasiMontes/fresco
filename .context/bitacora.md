@@ -224,3 +224,8 @@ Historia archivada:
 - Qué: cada niño menor de 12 cuenta como 0,7 raciones en la lista de la compra y el coste (PR #1133, 9065b54f), promovido con git:promote; función desplegada y despliegue de producción correcto.
 - Por qué: QAFRESCO-35; el dueño fijó la regla y aprobó merge, promoción y cierre.
 - Siguiente: sin ver una lista generada en hosted por una cuenta real; #1127 sigue abierta.
+
+## 2026-11-30 - FRESCO-1303 Finalizada: Fresco en Bun 1.4.4
+- Qué: .bun-version y los workflows en 1.4.4 y los tests que se contaminaban aislados (PR #1134, eb75e33b en staging). La causa principal era restaurar un módulo simulado desde su propio namespace, que volvía a poner el falso.
+- Por qué: la plantilla de proyectos nuevos exige 1.4.4 y la suite completa fallaba con esa versión.
+- Siguiente: sin promover a main (los workflows programados estrenan 1.4.4 al llegar allí). Vercel sigue instalando con 1.3.14: no regenerar bun.lock desde cero; lo vigila scripts/bun-version.test.ts.
