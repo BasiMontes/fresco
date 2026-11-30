@@ -64,7 +64,7 @@ export function HouseholdCard({ initialAdultos, initialNinos }: HouseholdCardPro
   return (
     <Card className="mt-4" data-testid="householdCard">
       <CardHeader>
-        <CardTitle>Hogar</CardTitle>
+        <CardTitle as="h2">Hogar</CardTitle>
       </CardHeader>
       <CardContent>
         <form

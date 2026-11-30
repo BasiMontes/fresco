@@ -32,6 +32,12 @@ describe('HouseholdCard (FRESCO-1333)', () => {
     expect(screen.getByTestId('hogar_effect_hint')).toHaveTextContent('se calculan para 2 personas');
   });
 
+  test('titles the card with a second-level heading, right under the page title', () => {
+    renderCard();
+
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Hogar');
+  });
+
   test('explains the child weight once there is a child', async () => {
     const user = setupUser();
     renderCard();
