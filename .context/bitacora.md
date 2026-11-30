@@ -194,3 +194,8 @@ Historia archivada:
 - Qué: cada criterio de cierre quedó con su evidencia en la tarjeta (retest en base hosted, PR #1124 y #1128 en main); enlazada con FRESCO-861, que había reescrito parte de esas descripciones.
 - Por qué: QAFRESCO-38 está Finalizada y el dueño aprobó el cierre.
 - Siguiente: FRESCO-1325 en Merged sin cerrar; 10 defectos cerrados (1308 a 1316 y 1319) sin enlace; #1127 y sus imágenes esperan cuota.
+
+## 2026-11-30 - FRESCO-1331 Finalizada y QAFRESCO-39 cerrada
+- Qué: diez descripciones de curry dejaron de decir «apta vegana, sin gluten» contra sus etiquetas (PR #1130, 246a22d8); migración 20261130145000 aplicada en hosted y verificada; test nuevo sobre el seed para las afirmaciones de dieta.
+- Por qué: las etiquetas se habían retirado en FRESCO-1092 y FRESCO-1118 y el texto seguía afirmándolas; el dueño pidió que la sesión de QA hiciera el arreglo.
+- Siguiente: 246a22d8 sin promover a main (la base es compartida, los textos ya cambiaron en producción); #1127 puede aplicarse después; FRESCO-1330 abierta.
