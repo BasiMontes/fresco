@@ -214,3 +214,8 @@ Historia archivada:
 - Qué: main y dev promovidos de a9d7ca7d a cf858604 (despliegue de producción 8173145255 correcto, /login y /api/health 200, PR Check de main verde). Entran FRESCO-1328, 1329, 1330, 1331 y 1299.
 - Por qué: staging estaba en verde y el dueño lanzó la promoción.
 - Siguiente: FRESCO-1325 en Merged sin cerrar; #1127 y sus imágenes esperan cuota; revisión del riesgo de Consum (ADR-0037) sin fecha.
+
+## 2026-11-30 - FRESCO-1325 Finalizada: 30 fotos realistas sustituidas por arcilla
+- Qué: comprobado en la base alojada que las 30 recetas usan su imagen de arcilla (URL 200), las 30 originales siguen en el bucket y no se tocaron desde antes del 2026-11-06. Son 30 de las 32 porque dos recetas están desactivadas.
+- Por qué: criterio de cierre cumplido y el dueño aprobó el cierre.
+- Siguiente: Bizcocho de yogur, Bocadillo de calamares y Champiñones portobello a la plancha con jengibre siguen con foto realista; #1127 y sus imágenes esperan cuota.
