@@ -26,12 +26,18 @@
 // in the gap between generating prompts and applying images. Already-covered
 // recipes are skipped, never overwritten silently.
 
+import type { PhotoAction } from './photo-replacement.ts';
+import { bucketObjectName, decidePhotoAction, objectNameFor, parseBucketCutoff } from './photo-replacement.ts';
+
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL;
 const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const APPLY = process.argv.includes('--apply');
 // --replace-realistic: overwrite a stock photo (foto_url outside our `recipe-photos` bucket) with the
 // generated image. The old URL is printed so a rejected swap can be restored by hand.
 const REPLACE_REALISTIC = process.argv.includes('--replace-realistic');
+// --replace-bucket-before=YYYY-MM-DD: also overwrite a photo of our own bucket uploaded before that day (the
+// realistic AI photos, FRESCO-1325). The new image gets another object name, so the old one stays for a restore.
+const BUCKET_CUTOFF = parseBucketCutoff(process.argv);
 const [, , promptsPathArg, folderArg] = process.argv;
 
 interface PromptEntry {
@@ -68,9 +74,23 @@ async function currentFotoUrl(id: string): Promise<string | null> {
   return rows[0]?.foto_url ?? null;
 }
 
-async function uploadPhoto(id: string, filePath: string): Promise<string> {
+/** Upload date of the bucket object behind a photo URL; only asked for when a cutoff needs it. */
+async function bucketUploadedAt(url: string | null): Promise<Date | null> {
+  const name = url ? bucketObjectName(url) : null;
+  if (!BUCKET_CUTOFF || !name) { return null; }
+  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/info/recipe-photos/${name}`, {
+    headers: { apikey: SERVICE_ROLE_KEY!, Authorization: `Bearer ${SERVICE_ROLE_KEY}` },
+  });
+  if (!res.ok) {
+    throw new Error(`Object info failed for ${name}: ${res.status} ${await res.text()}`);
+  }
+  const info = await res.json() as { created_at?: string };
+  return info.created_at ? new Date(info.created_at) : null;
+}
+
+async function uploadPhoto(id: string, filePath: string, action: PhotoAction): Promise<string> {
   const ext = filePath.split('.').pop()!;
-  const objectPath = `${id}.${ext}`;
+  const objectPath = objectNameFor(id, ext, action);
   const bytes = await Bun.file(filePath).arrayBuffer();
 
   const res = await fetch(`${SUPABASE_URL}/storage/v1/object/recipe-photos/${objectPath}`, {
@@ -107,7 +127,7 @@ async function applyFotoUrl(id: string, fotoUrl: string): Promise<void> {
 
 async function main() {
   if (!promptsPathArg || !folderArg) {
-    console.error('Usage: bun scripts/apply-photo-generations.ts <prompts.json> <images-folder> [--apply]');
+    console.error('Usage: bun scripts/apply-photo-generations.ts <prompts.json> <images-folder> [--replace-realistic] [--replace-bucket-before=YYYY-MM-DD] [--apply]');
     process.exit(1);
   }
   if (!SERVICE_ROLE_KEY) {
@@ -130,15 +150,20 @@ async function main() {
     }
 
     const existing = await currentFotoUrl(entry.id);
-    // Replace mode only overwrites stock photos; an image already in our bucket (clay, or a
-    // previous generation) counts as covered, same as a photo-less run counts any photo.
-    const replaceable = REPLACE_REALISTIC && existing && !existing.includes('/recipe-photos/');
-    if (existing && !replaceable) {
+    // Each replace flag only reaches its own kind of photo; anything else counts as covered, same as a
+    // photo-less run counts any photo.
+    const action = decidePhotoAction({
+      existingUrl: existing,
+      replaceStock: REPLACE_REALISTIC,
+      bucketCutoff: BUCKET_CUTOFF,
+      bucketUploadedAt: await bucketUploadedAt(existing),
+    });
+    if (action === 'skip') {
       console.error(`SKIP    [${entry.index}] ${entry.nombre} — already has a photo (covered by another pipeline since prompts were generated)`);
       skippedAlreadyCovered++;
       continue;
     }
-    const was = replaceable ? ` (replaces ${existing})` : '';
+    const was = existing ? ` (replaces ${existing})` : '';
 
     if (!APPLY) {
       console.error(`DRY-RUN [${entry.index}] ${entry.nombre} — would upload ${filePath} and set foto_url${was}`);
@@ -146,7 +171,7 @@ async function main() {
       continue;
     }
 
-    const publicUrl = await uploadPhoto(entry.id, filePath);
+    const publicUrl = await uploadPhoto(entry.id, filePath, action);
     await applyFotoUrl(entry.id, publicUrl);
     console.error(`OK      [${entry.index}] ${entry.nombre} -> ${publicUrl}${was}`);
     applied++;
