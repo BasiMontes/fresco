@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
+import { HouseholdCard } from '@/components/profile/household-card';
 import { PreferencesForm } from '@/components/profile/preferences-form';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -13,7 +14,7 @@ import { cn } from '@/lib/utils';
 export const metadata: Metadata = { title: 'Preferencias · Fresco' };
 
 /**
- * `/profile/preferences` (FRESCO-1070) — the diet, allergen and meal-planning form (FRESCO-1282: plus the Pro goal, level and cuisines), moved off
+ * `/profile/preferences` (FRESCO-1070) — the household card (FRESCO-1333) and the diet, allergen and meal-planning form (FRESCO-1282: plus the Pro goal, level and cuisines), moved off
  * `/profile` where it shared a two-column grid with a short Ayuda list. The form itself is
  * unchanged, including the health-data consent it asks for before saving. Session access is the
  * `(app)` layout's, the same as `/profile`.
@@ -39,6 +40,8 @@ export default async function ProfilePreferencesPage() {
         </Link>
         <h1 className="text-h2">Preferencias</h1>
       </div>
+
+      <HouseholdCard initialAdultos={dietaryPreferences.adultos} initialNinos={dietaryPreferences.ninos} />
 
       <Card className="mt-4">
         <CardContent>

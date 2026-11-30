@@ -1,4 +1,4 @@
-import { getPlanTierForAnalytics as getPlanTierForAnalyticsFor, markRoutesNoticeDismissed as markRoutesNoticeDismissedFor, markTourSeen as markTourSeenFor, updateNombre as updateNombreFor, upsertUserProfile as upsertUserProfileFor } from '@/lib/api/user-profile';
+import { getPlanTierForAnalytics as getPlanTierForAnalyticsFor, markRoutesNoticeDismissed as markRoutesNoticeDismissedFor, markTourSeen as markTourSeenFor, updateHousehold as updateHouseholdFor, updateNombre as updateNombreFor, upsertUserProfile as upsertUserProfileFor } from '@/lib/api/user-profile';
 import { readCookieConsentRecordClient } from '@/lib/consent/cookie-consent';
 import { createClient } from '@/lib/supabase/client';
 
@@ -7,6 +7,10 @@ import { createClient } from '@/lib/supabase/client';
 /** Never throws: any failure reads as `'free'` (an analytics property must not break a flow). */
 export async function getPlanTierForAnalytics(userId: Parameters<typeof getPlanTierForAnalyticsFor>[1]) {
   return getPlanTierForAnalyticsFor(createClient(), userId);
+}
+
+export async function updateHousehold(household: Parameters<typeof updateHouseholdFor>[1]) {
+  return updateHouseholdFor(createClient(), household);
 }
 
 export async function markRoutesNoticeDismissed(userId?: Parameters<typeof markRoutesNoticeDismissedFor>[1]) {

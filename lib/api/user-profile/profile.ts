@@ -59,6 +59,14 @@ export type OnboardingProfilePayload = Pick<
 >>;
 
 /**
+ * What a save may send. The household is optional: the preferences form leaves it out (FRESCO-1333), so it
+ * keeps the stored counts.
+ */
+export type ProfileSavePayload = Omit<OnboardingProfilePayload, HouseholdColumn> & Partial<Pick<OnboardingProfilePayload, HouseholdColumn>>;
+
+type HouseholdColumn = 'num_personas' | 'adultos' | 'ninos';
+
+/**
  * Upserts the onboarding profile for the CURRENTLY authenticated user.
  *
  * Public method — fails fast (throws) rather than swallowing errors, per
@@ -74,7 +82,7 @@ export type OnboardingProfilePayload = Pick<
  */
 export async function upsertUserProfile(
   client: SupabaseClient<Database>,
-  profile: OnboardingProfilePayload,
+  profile: ProfileSavePayload,
 ): Promise<void> {
   const invalidAlergenos = profile.alergenos.filter(value => !ALERGENO_VALUES.has(value));
   const invalidIngredientes = profile.ingredientes_odiados.filter(value => !INGREDIENTE_ODIADO_VALUES.has(value));

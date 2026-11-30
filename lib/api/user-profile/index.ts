@@ -3,6 +3,7 @@
 export { getUserPresupuestoSemana } from './budget';
 export { getHasHealthDataConsent } from './consent';
 export { UserProfileError } from './errors';
+export { updateHousehold } from './household';
 export { getUserNombre, updateNombre } from './nombre';
 export { getHasUnseenNotifications, getShouldShowRoutesNotice, getShouldShowWelcomeNotice, markRoutesNoticeDismissed, markWelcomeNoticeSeen } from './notices';
 export { getPaymentFailedAt, getPlanTierForAnalytics, getUserPlan, getUserProEntitlement, getUserTrialAvailable, isPaymentFailedAlertActive } from './plan';
