@@ -234,6 +234,19 @@ describe('generate-shopping-list/index.ts', () => {
     expect(await totalFor(0)).toBe(await totalFor(1))
   })
 
+  test('children count as 0.7 of an adult serving', async () => {
+    async function listFor(profile: Record<string, unknown>) {
+      config.profile = profile
+      config.slots = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'].map(dia => slot(dia, 'lentejas', ['arroz', 'lentejas']))
+      inserted = []
+      await call()
+      return JSON.stringify(inserted[0].items)
+    }
+    const family = await listFor({ num_personas: 10, adultos: 1, ninos: 9 })
+    expect(family).toBe(await listFor({ num_personas: 7.3 }))
+    expect(family).not.toBe(await listFor({ num_personas: 10, adultos: 10, ninos: 0 }))
+  })
+
   test('a missing profile defaults the household to 2', async () => {
     config.profile = null
     const noProfile = await call()

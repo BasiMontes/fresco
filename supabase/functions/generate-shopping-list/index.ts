@@ -13,6 +13,7 @@ import { handleCorsPreflight } from '../_shared/cors.ts'
 import { HttpError, jsonResponse, readJsonBody, toErrorResponse } from '../_shared/http.ts'
 import { createRequestClient } from '../_shared/supabase-client.ts'
 import { requireAuthenticatedUser } from '../_shared/auth.ts'
+import { householdServings } from '../_shared/household-servings.ts'
 import { enforceRateLimit } from '../_shared/rate-limit.ts'
 import { consolidateIngredientes } from './consolidator.ts'
 import { classifyShoppingList } from './aisle-pricing.ts'
@@ -71,19 +72,15 @@ Deno.serve(async (req: Request) => {
     if (existingList && !refresh) throw new HttpError('Ya existe una lista para este plan', 409)
     if (!existingList && refresh) throw new HttpError('No hay lista que actualizar para este plan', 404)
 
-    // 5. Household size (defaults to 2 if the profile lookup comes back empty —
-    // not itself a documented error case for this endpoint, matches the founder draft)
+    // 5. Household servings (2 if the profile lookup comes back empty). Children count as less than an adult
+    // (QAFRESCO-35), and the result stays between 1 and 10 whatever is stored (FRESCO-382).
     const { data: profile } = await supabase
       .from('user_profiles')
-      .select('num_personas')
+      .select('num_personas, adultos, ninos')
       .eq('id', user.id)
       .maybeSingle()
 
-    // FRESCO-382 (A4-M4): `num_personas` scales every quantity below. The DB
-    // now caps it (migration `..._household_size_upper_bounds`), but clamp
-    // defensively here too — an out-of-range stored value must never produce
-    // an unusable list. Range mirrors the onboarding client cap (1..10).
-    const numPersonas = Math.min(Math.max(profile?.num_personas ?? 2, 1), 10)
+    const servings = householdServings(profile)
 
     // 6. Load the 21 slots with their recipes' ingredients. `recipes` is the
     // live JSONB-shaped table — servings live at meta.raciones, not a
@@ -105,7 +102,7 @@ Deno.serve(async (req: Request) => {
       slots,
       fechaInicio: plan.fecha_inicio,
       hoy: hoyEnMadrid(),
-      numPersonas,
+      numPersonas: servings,
     })
 
     // 8. Consolidate (FR-4.1, deterministic — no LLM involved)
