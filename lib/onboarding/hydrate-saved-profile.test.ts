@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { SavedOnboardingProfile } from '@/lib/api/user-profile';
 import type { Database } from '@/lib/supabase/types';
-import { afterEach, describe, expect, test } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { hydrateFromSavedProfile } from '@/lib/onboarding/hydrate-saved-profile';
 import { useOnboardingStore } from '@/lib/store/onboarding-store';
 
@@ -32,6 +32,11 @@ const SAVED = {
   planning_selection: {},
   nivel_experiencia: null,
 } as unknown as SavedOnboardingProfile;
+
+// The wizard store is shared by the whole test process: start clean too, another file may have left edits.
+beforeEach(() => {
+  useOnboardingStore.getState().reset();
+});
 
 afterEach(() => {
   useOnboardingStore.getState().reset();

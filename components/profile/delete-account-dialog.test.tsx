@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test';
+import { afterAll, afterEach, beforeEach, describe, expect, mock, test } from 'bun:test';
 import { renderWithProviders, screen, setupUser, waitFor } from '@/tests/component-render';
 import { routerMock } from '@/tests/mocks/next-navigation';
 
@@ -34,7 +34,10 @@ class FakeEdgeFunctionError extends Error {
 // `mock.module` is global to the process: replacing the whole module with two exports broke every
 // later test file that needs another one (`generateMealPlan`, `updateRecipeStatus`...). Keep the real
 // exports and override only what this file controls.
-const realEdgeFunctions = await import('@/lib/api/edge-functions');
+// Copies taken before `mock.module`: a module namespace is a live binding that the mock rewrites, so
+// restoring from the namespace itself would put the fake back.
+const realEdgeFunctions = { ...(await import('@/lib/api/edge-functions')) };
+const realClient = { ...(await import('@/lib/supabase/client')) };
 
 void mock.module('@/lib/api/edge-functions', () => ({
   ...realEdgeFunctions,
@@ -53,6 +56,11 @@ void mock.module('@/lib/supabase/client', () => ({
 }));
 
 const { DeleteAccountDialog } = await import('./delete-account-dialog');
+
+afterAll(() => {
+  void mock.module('@/lib/api/edge-functions', () => realEdgeFunctions);
+  void mock.module('@/lib/supabase/client', () => realClient);
+});
 
 describe('DeleteAccountDialog', () => {
   afterEach(() => {

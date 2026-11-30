@@ -78,14 +78,15 @@ describe('commitDaysSince', () => {
   });
 
   test('a commit of code counts, and so does one that touches code and a test together', () => {
-    mkdirSync(join(root, 'app'), { recursive: true });
-    writeFileSync(join(root, 'app/mixed.test.ts'), 'a test\n');
-    writeFileSync(join(root, 'app/mixed.ts'), 'code\n');
+    // Its own folder: the three tests share one repository and must pass in any order (FRESCO-1303).
+    mkdirSync(join(root, 'lib'), { recursive: true });
+    writeFileSync(join(root, 'lib/mixed.test.ts'), 'a test\n');
+    writeFileSync(join(root, 'lib/mixed.ts'), 'code\n');
     const date = '2026-11-28T12:00:00Z';
     const env = { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date };
     Bun.spawnSync(['git', 'add', '--all'], { cwd: root, env });
     Bun.spawnSync(['git', '-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '-q', '-m', 'mixed'], { cwd: root, env });
-    expect(commitDaysSince(root, 'app', '2026-11-22')).toEqual(['2026-11-28', '2026-11-27']);
+    expect(commitDaysSince(root, 'lib', '2026-11-22')).toEqual(['2026-11-28']);
   });
 
   test('is fine with nothing after the map and reports a repository it cannot read as null', () => {
