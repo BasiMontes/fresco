@@ -204,3 +204,8 @@ Historia archivada:
 - Qué: 17 secciones del mapa de datos actualizadas, nueve figuras redibujadas (las cuatro de la tarjeta y cinco cuyos hechos cambiaron) y `discovery-gaps` sin lo resuelto (PR #1131, f307a52c en staging).
 - Por qué: el mapa describía comportamiento ya cambiado; entre otras cosas, los precios de supermercado que ve la persona usuaria salen de los catálogos del repo, no de la base.
 - Siguiente: f307a52c sin promover a main (falta mirar en pantalla FRESCO-1328 y 1329); la fecha de revisión del riesgo de Consum (ADR-0037, 2026-11-06) pasó sin revisión; #1127 sigue abierto.
+
+## 2026-11-30 - FRESCO-1328, 1329 y 1330 Finalizadas
+- Qué: categoría separada del título y con tilde (PR #1129, bad00782), retest en stack local y captura en staging; cuatro descripciones de boles de coco corregidas (PR #1132, ffeefa2d), migración 20261130146000 aplicada y verificada en hosted.
+- Por qué: el dueño pidió retestar la 1328 y la 1329 y arreglar la 1330 desde la sesión de QA, y aprobó los cierres.
+- Siguiente: bad00782 y ffeefa2d sin promover a main: producción conserva los defectos de pantalla de 1328 y 1329; #1127 puede aplicar su migración después.
