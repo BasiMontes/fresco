@@ -12,7 +12,7 @@ export interface RawIngrediente {
   nombre: string
   receta_id: string
   raciones_receta: number // base servings the recipe's ingredient quantities assume
-  raciones_usuario: number // household size, from user_profiles.num_personas
+  raciones_usuario: number // adult servings of the household (_shared/household-servings.ts)
   // FRESCO-875/ADR-0042: this recipe's own quantity for `raciones_receta`
   // servings. Absent when the recipe has none: the consolidator then falls
   // back to BASE_QUANTITIES.

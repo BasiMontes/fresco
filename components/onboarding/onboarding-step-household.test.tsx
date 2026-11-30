@@ -65,6 +65,23 @@ describe('OnboardingStepHousehold', () => {
     expect(screen.getByTestId('household_effect_hint')).toHaveTextContent('2 personas');
   });
 
+  test('the children field says who counts as a child', () => {
+    renderStep();
+    expect(screen.getByText('Niños (menores de 12)')).toBeInTheDocument();
+    expect(screen.getByTestId('ninos_input')).toHaveAccessibleName('Niños (menores de 12)');
+  });
+
+  test('with children, says how much each one counts', () => {
+    useOnboardingStore.getState().setNinos(2);
+    renderStep();
+    expect(screen.getByTestId('household_effect_hint')).toHaveTextContent('Esto cambia tu menú: las cantidades y el coste cuentan cada niño como 0,7 raciones de adulto.');
+  });
+
+  test('without children, names the household as before', () => {
+    renderStep();
+    expect(screen.getByTestId('household_effect_hint')).toHaveTextContent('Esto cambia tu menú: las cantidades y el coste se calculan para 2 personas.');
+  });
+
   test('the budget shows an EUR suffix and a per-person help line once filled', () => {
     useOnboardingStore.getState().setPresupuestoSemanaEuros(80);
     renderStep();
