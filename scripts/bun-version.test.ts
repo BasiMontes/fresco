@@ -27,6 +27,14 @@ describe('.bun-version', () => {
     expect(wanted).toMatch(/^\d+\.\d+\.\d+$/);
   });
 
+  // Vercel ignores `.bun-version` and installs with the Bun of its build container unless the command says
+  // otherwise; a lockfile written from scratch by a newer Bun would then be ignored there (FRESCO-1303).
+  test('is the Bun that installs the dependencies on Vercel', () => {
+    const vercel = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8')) as { installCommand?: string };
+
+    expect(vercel.installCommand).toBe(`bunx bun@${wanted} install --frozen-lockfile`);
+  });
+
   test('matches every Bun version a workflow pins', () => {
     const pins = workflowPins();
 
