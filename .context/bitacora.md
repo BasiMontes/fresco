@@ -189,3 +189,8 @@ Historia archivada:
 - Qué: `main`, `dev` y `staging` en a9d7ca7d con `git:promote --yes` lanzado por el dueño (3 commits); despliegue de producción 8170092804 en `success`, `/` y `/login` 200.
 - Por qué: llevar a main el fichero de migración, la semilla y las pruebas de las cinco descripciones ya aplicadas en hosted.
 - Siguiente: retest de QAFRESCO-38 y cierre de FRESCO-1326; FRESCO-1325 en Merged sin cerrar; #1127 y sus imágenes esperan cuota.
+
+## 2026-11-30 - FRESCO-1326 Finalizada tras el retest superado de QAFRESCO-38
+- Qué: cada criterio de cierre quedó con su evidencia en la tarjeta (retest en base hosted, PR #1124 y #1128 en main); enlazada con FRESCO-861, que había reescrito parte de esas descripciones.
+- Por qué: QAFRESCO-38 está Finalizada y el dueño aprobó el cierre.
+- Siguiente: FRESCO-1325 en Merged sin cerrar; 10 defectos cerrados (1308 a 1316 y 1319) sin enlace; #1127 y sus imágenes esperan cuota.
