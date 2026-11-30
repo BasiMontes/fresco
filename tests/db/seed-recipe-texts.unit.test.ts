@@ -1,5 +1,5 @@
 /**
- * FRESCO-1326 and FRESCO-1331 — descriptions that promised spices, herbs or diets the recipe does not have, and
+ * FRESCO-1326, FRESCO-1330 and FRESCO-1331 — descriptions that promised spices, herbs or diets the recipe does not have, and
  * names and descriptions without their accents. The local stack and CI are built from `supabase/seed.sql`, so the
  * seed must hold the reviewed texts.
  */
@@ -72,6 +72,11 @@ const REVIEWED: [string, string, string, string][] = [
   ['c8672459-7604-4626-a08e-6cacb641ea5b', 'Tofu al curry verde con cilantro fresco', 'tofu-al-curry-verde-con-y-leche-de-coco-con-cilantro-fresco-24', 'Tofu al curry verde con leche de coco y cilantro fresco.'],
   ['de4879ad-fec3-4e29-98e4-e5411786916c', 'Tofu al curry verde con semillas de calabaza', 'tofu-al-curry-verde-con-y-leche-de-coco-con-semillas-de-calabaza-23', 'Tofu al curry verde con leche de coco y semillas de calabaza.'],
   ['e6795c3e-3a40-489d-aea3-8de3533fdf5a', 'Curry de leche de coco con aceitunas', 'curry-de-y-leche-de-coco-con-aceitunas-5', 'Curry de leche de coco con aceitunas.'],
+  // FRESCO-1330: a stray word in the coconut bowls.
+  ['6e094d24-d2d1-4406-a00f-d25a67316547', 'Boles de coco con limón', 'boles-de-coco-y-con-semillas-de-girasol-con-limon-22', 'Boles de coco con semillas de girasol y limón, apta vegana, sin gluten, sin lácteos y keto.'],
+  ['8bef735f-cb28-4329-9b51-4abca7767b3f', 'Boles de coco con lima y cilantro', 'boles-de-coco-y-con-semillas-de-girasol-con-lima-y-cilantro-23', 'Boles de coco con semillas de girasol, lima y cilantro, apta vegana, sin gluten, sin lácteos y keto.'],
+  ['917a6a86-88e9-4c4e-baa5-22f0f5a1c1f5', 'Boles de coco con jengibre', 'boles-de-coco-y-con-semillas-de-girasol-con-jengibre-21', 'Boles de coco con semillas de girasol y jengibre, apta vegana, sin gluten, sin lácteos y keto.'],
+  ['fdc091b2-5f49-42c3-aee0-bc0cb2bc7c4c', 'Boles de coco con semillas de lino', 'boles-de-coco-y-con-semillas-de-girasol-con-semillas-de-lino-24', 'Boles de coco con semillas de girasol y semillas de lino, apta vegana, sin gluten, sin lácteos y keto.'],
 ];
 
 describe('reviewed recipe names and descriptions in the seed', () => {
