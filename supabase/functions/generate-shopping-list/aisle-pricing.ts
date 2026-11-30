@@ -84,6 +84,25 @@ const INGREDIENT_AISLE: Record<string, (typeof PASILLOS)[number]> = {
   'tomates cherry': 'Frutas y verduras',
   uvas: 'Frutas y verduras',
   zanahoria: 'Frutas y verduras',
+  ajetes: 'Frutas y verduras',
+  arandanos: 'Frutas y verduras',
+  berza: 'Frutas y verduras',
+  'cebolla morada': 'Frutas y verduras',
+  cebollino: 'Frutas y verduras',
+  coco: 'Frutas y verduras',
+  espinaca: 'Frutas y verduras',
+  fresa: 'Frutas y verduras',
+  grelos: 'Frutas y verduras',
+  habas: 'Frutas y verduras',
+  'judia verde': 'Frutas y verduras',
+  mango: 'Frutas y verduras',
+  naranja: 'Frutas y verduras',
+  perejil: 'Frutas y verduras',
+  'pimiento choricero': 'Frutas y verduras',
+  pina: 'Frutas y verduras',
+  'platano macho': 'Frutas y verduras',
+  remolacha: 'Frutas y verduras',
+  'tomate cherry': 'Frutas y verduras',
 
   // Carnes y aves
   'carne picada': 'Carnes y aves',
@@ -109,6 +128,10 @@ const INGREDIENT_AISLE: Record<string, (typeof PASILLOS)[number]> = {
   ternera: 'Carnes y aves',
   'ternera para guisar': 'Carnes y aves',
   'ternera picada': 'Carnes y aves',
+  callos: 'Carnes y aves',
+  carne: 'Carnes y aves',
+  pato: 'Carnes y aves',
+  'solomillo de ternera': 'Carnes y aves',
 
   // Pescados y mariscos
   atun: 'Pescados y mariscos',
@@ -124,6 +147,13 @@ const INGREDIENT_AISLE: Record<string, (typeof PASILLOS)[number]> = {
   rape: 'Pescados y mariscos',
   salmon: 'Pescados y mariscos',
   'salmon ahumado': 'Pescados y mariscos',
+  almejas: 'Pescados y mariscos',
+  boquerones: 'Pescados y mariscos',
+  calamar: 'Pescados y mariscos',
+  corvina: 'Pescados y mariscos',
+  'pescado blanco': 'Pescados y mariscos',
+  pulpo: 'Pescados y mariscos',
+  sardinas: 'Pescados y mariscos',
 
   // Charcutería y embutidos
   chorizo: 'Charcutería y embutidos',
@@ -153,6 +183,15 @@ const INGREDIENT_AISLE: Record<string, (typeof PASILLOS)[number]> = {
   yogur: 'Lácteos y huevos',
   'yogur griego': 'Lácteos y huevos',
   'yogur natural': 'Lácteos y huevos',
+  'bebida de almendra': 'Lácteos y huevos',
+  burrata: 'Lácteos y huevos',
+  mantequilla: 'Lácteos y huevos',
+  mozzarella: 'Lácteos y huevos',
+  'queso azul': 'Lácteos y huevos',
+  'queso de cabra': 'Lácteos y huevos',
+  'queso gruyere': 'Lácteos y huevos',
+  'queso pecorino': 'Lácteos y huevos',
+  ricotta: 'Lácteos y huevos',
 
   // Pan y bollería
   gofres: 'Pan y bollería',
@@ -164,6 +203,12 @@ const INGREDIENT_AISLE: Record<string, (typeof PASILLOS)[number]> = {
   'tortilla de maiz': 'Pan y bollería',
   'tortilla de trigo': 'Pan y bollería',
   tortitas: 'Pan y bollería',
+  croissant: 'Pan y bollería',
+  galleta: 'Pan y bollería',
+  masa: 'Pan y bollería',
+  'masa de empanada': 'Pan y bollería',
+  'masa filo': 'Pan y bollería',
+  'pan sin gluten': 'Pan y bollería',
 
   // Pasta/arroz/legumbres (also the dry-pantry bucket: nuts, seeds, grains, plant proteins)
   almendras: 'Pasta/arroz/legumbres',
@@ -203,6 +248,21 @@ const INGREDIENT_AISLE: Record<string, (typeof PASILLOS)[number]> = {
   'semillas de lino': 'Pasta/arroz/legumbres',
   tempeh: 'Pasta/arroz/legumbres',
   tofu: 'Pasta/arroz/legumbres',
+  cuscus: 'Pasta/arroz/legumbres',
+  'fideos ramen': 'Pasta/arroz/legumbres',
+  harina: 'Pasta/arroz/legumbres',
+  'harina de maiz': 'Pasta/arroz/legumbres',
+  'harina integral': 'Pasta/arroz/legumbres',
+  judias: 'Pasta/arroz/legumbres',
+  'judias pintas': 'Pasta/arroz/legumbres',
+  lasana: 'Pasta/arroz/legumbres',
+  'papel de arroz': 'Pasta/arroz/legumbres',
+  pasas: 'Pasta/arroz/legumbres',
+  'pasta integral': 'Pasta/arroz/legumbres',
+  'placas de canelones': 'Pasta/arroz/legumbres',
+  'pure de patata': 'Pasta/arroz/legumbres',
+  'semola de trigo': 'Pasta/arroz/legumbres',
+  tortellini: 'Pasta/arroz/legumbres',
 
   // Conservas y salsas
   aceitunas: 'Conservas y salsas',
@@ -218,6 +278,21 @@ const INGREDIENT_AISLE: Record<string, (typeof PASILLOS)[number]> = {
   'maiz blanco': 'Conservas y salsas',
   miso: 'Conservas y salsas',
   'tomate triturado': 'Conservas y salsas',
+  alcaparras: 'Conservas y salsas',
+  'alga nori': 'Conservas y salsas',
+  'alga wakame': 'Conservas y salsas',
+  bechamel: 'Conservas y salsas',
+  'crema de limon': 'Conservas y salsas',
+  'crema pastelera': 'Conservas y salsas',
+  maiz: 'Conservas y salsas',
+  mayonesa: 'Conservas y salsas',
+  membrillo: 'Conservas y salsas',
+  pesto: 'Conservas y salsas',
+  pisto: 'Conservas y salsas',
+  'salsa barbacoa': 'Conservas y salsas',
+  'salsa teriyaki': 'Conservas y salsas',
+  'salsa verde': 'Conservas y salsas',
+  'tinta de calamar': 'Conservas y salsas',
 
   // Aceites/vinagres/condimentos
   'aceite de oliva': 'Aceites/vinagres/condimentos',
@@ -237,11 +312,25 @@ const INGREDIENT_AISLE: Record<string, (typeof PASILLOS)[number]> = {
   tahini: 'Aceites/vinagres/condimentos',
   tamari: 'Aceites/vinagres/condimentos',
   tomillo: 'Aceites/vinagres/condimentos',
+  azucar: 'Aceites/vinagres/condimentos',
+  cacao: 'Aceites/vinagres/condimentos',
+  'curry en polvo': 'Aceites/vinagres/condimentos',
+  'especias tikka': 'Aceites/vinagres/condimentos',
+  'levadura quimica': 'Aceites/vinagres/condimentos',
+  pimenton: 'Aceites/vinagres/condimentos',
+  pimienta: 'Aceites/vinagres/condimentos',
+  'tamari sin gluten': 'Aceites/vinagres/condimentos',
+  vainilla: 'Aceites/vinagres/condimentos',
+  vinagre: 'Aceites/vinagres/condimentos',
 
   // Bebidas
   'vino blanco': 'Bebidas',
   'vino tinto': 'Bebidas',
+  cerveza: 'Bebidas',
 }
+
+/** Names that stay in "Otros" by decision: none of the aisles sells them (FRESCO-1334). */
+export const OTROS_A_PROPOSITO: ReadonlySet<string> = new Set(['nachos', 'nachos sin gluten'])
 
 /** Price per single unit of the ingredient's own unidad (not a generic per-unidad-type default) — used before the generic fallback. */
 export const PRICE_OVERRIDE: Record<string, number> = {
