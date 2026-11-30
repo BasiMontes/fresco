@@ -229,3 +229,8 @@ Historia archivada:
 - Qué: .bun-version y los workflows en 1.4.4 y los tests que se contaminaban aislados (PR #1134, eb75e33b en staging). La causa principal era restaurar un módulo simulado desde su propio namespace, que volvía a poner el falso.
 - Por qué: la plantilla de proyectos nuevos exige 1.4.4 y la suite completa fallaba con esa versión.
 - Siguiente: sin promover a main (los workflows programados estrenan 1.4.4 al llegar allí). Vercel sigue instalando con 1.3.14: no regenerar bun.lock desde cero; lo vigila scripts/bun-version.test.ts.
+
+## 2026-11-30 - FRESCO-1334 Finalizada y en producción
+- Qué: 86 ingredientes de recetas activas salían en «Otros»; ya tienen pasillo y dos pruebas lo vigilan (PR #1136, 24f65996). Función desplegada y promoción a main con git:promote, que subió también FRESCO-1303 (Bun 1.4.4). Retest en hosted superado.
+- Por qué: el mapa de pasillos busca el nombre exacto y no había crecido con el catálogo; el dueño aprobó merge, promoción y cierre.
+- Siguiente: la e2e «Con todo comprado la lista ofrece los siguientes pasos» falló una vez en staging y pasó al repetir; FRESCO-1333 sin empezar; con Bun 1.4.4 ya en main, mirar la próxima corrida de los workflows programados.
