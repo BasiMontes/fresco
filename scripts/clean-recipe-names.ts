@@ -77,6 +77,15 @@ function collapseConnectors(input: string): string {
   return out;
 }
 
+/** The name without its wrapper phrases: what is left says which dish it is (also used by the duplicate filter). */
+export function stripFillerPhrases(name: string): string {
+  let out = name;
+  for (const phrase of FILLER_PHRASES) {
+    out = out.replace(phrase, ' ');
+  }
+  return collapseConnectors(out);
+}
+
 // Drops whole trailing descriptor clauses (from the last "con"/"y" onward)
 // until the word count fits — never cuts a clause in half, which would
 // mangle a compound descriptor ("frutos rojos" -> "frutos").
@@ -98,11 +107,7 @@ function truncateToClauses(name: string, maxWords: number): string {
 }
 
 export function cleanRecipeName(original: string): string {
-  let name = original;
-  for (const phrase of FILLER_PHRASES) {
-    name = name.replace(phrase, ' ');
-  }
-  name = collapseConnectors(name);
+  let name = stripFillerPhrases(original);
 
   if (name.split(' ').filter(Boolean).length > MAX_WORDS) {
     name = truncateToClauses(name, MAX_WORDS);
