@@ -15,7 +15,7 @@ const reachable = RUN ? await stackReachable() : false;
 
 const EXPECTED: [recipe: string, ingredient: string][] = [
   ['Arroz negro con calamares', 'tinta de calamar'],
-  ['Curry de garbanzos y espinacas', 'leche de coco'],
+  ['Curry de garbanzos con espinacas', 'leche de coco'],
   ['Ensalada de pasta fría', 'aceitunas'],
   ['Ensalada de pollo con curry', 'lechuga'],
   ['Ensalada griega', 'aceitunas'],
