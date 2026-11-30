@@ -169,3 +169,8 @@ Historia archivada:
 - Qué: 1220 Finalizada con evidencia (tanda del 19-11: 4 de 57 rechazos y 6 de 53 descartes frente a 6 de 50 y 7 de 44). PR #1121 en staging (a0bf4321): reintento de la siembra del historial y reserva de los puertos de Supabase en CI, PR Check en verde al primer intento.
 - Por qué: dos relanzamientos tenían arreglo a mano; la comparación de 1220 estaba sin escribir.
 - Siguiente: FRESCO-1219 sigue en WIP (cierre más temprano 2026-12-11; Bus error del edge runtime sin causa). Promocionar staging a main en el próximo lote.
+
+## 2026-11-30 - Producción en 4219b775: fotos de arcilla, textos corregidos y 15 recetas repetidas fuera
+- Qué: `main`, `dev` y `staging` en 4219b775 con `bun run git:promote --yes` (13 commits); despliegue de producción en `success`, `/` y `/login` 200. Entran las dependencias (#1122), el reemplazo de fotos realistas propias (FRESCO-1325, #1123), textos sin tilde y especias inexistentes (FRESCO-1326, #1124), el filtro de recetas duplicadas y la retirada de 15 repetidas (FRESCO-1327, #1125 y #1126). Ya en la base compartida: migraciones 20261130100000 y 20261130120000 aplicadas (639 recetas activas) y 68 imágenes de arcilla nuevas (quedan 3 realistas de IA, 3 de stock y 1 receta sin imagen).
+- Por qué: el fundador pidió un catálogo en un solo estilo y poder ampliarlo sin repetir platos.
+- Siguiente: mergear #1127 (18 desayunos) y aplicar su migración 20261130150000 junto con sus iconos cuando vuelva la cuota; retest de QAFRESCO-38; FRESCO-1325 y 1326 en Merged sin cerrar; quedan 8 parejas repetidas conocidas (pisto sin decidir).
