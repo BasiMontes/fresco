@@ -1,5 +1,11 @@
-import { afterEach, describe, expect, mock, test } from 'bun:test';
+import { afterAll, afterEach, describe, expect, mock, test } from 'bun:test';
 import { renderWithProviders, screen, setupUser } from '@/tests/component-render';
+
+// Copies taken before `mock.module`: a module namespace is a live binding that the mock rewrites, so
+// restoring from the namespace itself would put the fake back.
+const realClient = { ...(await import('@/lib/supabase/client')) };
+const realSubstitutes = { ...(await import('@/lib/ingredients/get-safe-substitutes')) };
+const realConfirm = { ...(await import('@/lib/ingredients/confirm-substitution')) };
 
 /** FRESCO-1010: swapped by the tests that need `shopping_lists` to answer; `{}` makes the stale-list lookup fail soft. */
 let supabaseClient: unknown = {};
@@ -29,6 +35,13 @@ void mock.module('@/lib/ingredients/confirm-substitution', () => ({
 }));
 
 const { IngredientList } = await import('./ingredient-list');
+
+// `mock.module` is process-wide in bun: put the real modules back so later test files see them.
+afterAll(() => {
+  void mock.module('@/lib/supabase/client', () => realClient);
+  void mock.module('@/lib/ingredients/get-safe-substitutes', () => realSubstitutes);
+  void mock.module('@/lib/ingredients/confirm-substitution', () => realConfirm);
+});
 
 /**
  * FRESCO-534 — pins the "sustituir" trigger, candidate fetch, and the
