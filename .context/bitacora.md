@@ -174,3 +174,13 @@ Historia archivada:
 - Qué: `main`, `dev` y `staging` en 4219b775 con `bun run git:promote --yes` (13 commits); despliegue de producción en `success`, `/` y `/login` 200. Entran las dependencias (#1122), el reemplazo de fotos realistas propias (FRESCO-1325, #1123), textos sin tilde y especias inexistentes (FRESCO-1326, #1124), el filtro de recetas duplicadas y la retirada de 15 repetidas (FRESCO-1327, #1125 y #1126). Ya en la base compartida: migraciones 20261130100000 y 20261130120000 aplicadas (639 recetas activas) y 68 imágenes de arcilla nuevas (quedan 3 realistas de IA, 3 de stock y 1 receta sin imagen).
 - Por qué: el fundador pidió un catálogo en un solo estilo y poder ampliarlo sin repetir platos.
 - Siguiente: mergear #1127 (18 desayunos) y aplicar su migración 20261130150000 junto con sus iconos cuando vuelva la cuota; retest de QAFRESCO-38; FRESCO-1325 y 1326 en Merged sin cerrar; quedan 8 parejas repetidas conocidas (pisto sin decidir).
+
+## 2026-11-30 - FRESCO-1296 cerrada: un producto retirado de Consum responde 404
+- Qué: consulta de solo lectura de 39 códigos que estuvieron publicados y 11 actuales; dos retirados (7192735, 7424070) dan 404, que el generador ya trata como desaparecidos; los 37 restantes con 200 siguen en el buscador. Sin cambio de código. Finalizada con la prueba en su comentario.
+- Por qué: se temía conservar el precio de un producto retirado con fecha del día. No se ha observado ningún retirado con 200 y `availability` no ha mostrado otro valor, así que sigue sin usarse.
+- Siguiente: el segundo arreglo de QAFRESCO-38 (cinco descripciones) está sin aplicar en la base hosted.
+
+## 2026-11-30 - FRESCO-1326, segunda pasada: cinco descripciones sin especias ni hierbas inexistentes
+- Qué: PR #1128 en staging (d0c87af6) con todos los checks en verde; migración 20261130140000 aplicada en hosted y verificada: las cinco filas con el texto nuevo, el resto de campos idéntico y solo 4 recetas activas mencionan especias o hierbas.
+- Por qué: el retest de QAFRESCO-38 falló porque el segundo brief no se había ejecutado.
+- Siguiente: promocionar a main, retest de QAFRESCO-38 y cerrar FRESCO-1326. La migración 20261130150000 de #1127 sigue sin aplicar y su fecha queda después, así que entra en orden.
