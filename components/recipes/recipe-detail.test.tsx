@@ -73,6 +73,13 @@ afterEach(() => {
 });
 
 describe('RecipeDetailView — catalog recipe', () => {
+  // FRESCO-1328
+  test('leaves a gap between the category and the title', () => {
+    renderDetail({ kind: 'catalogo', receta: catalogRecipe() });
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Tortilla de patatas' })).toHaveClass('mt-2');
+  });
+
   test('shows the name, category, description, time, difficulty and cost', () => {
     renderDetail({ kind: 'catalogo', receta: catalogRecipe() });
 

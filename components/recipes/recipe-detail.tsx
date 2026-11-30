@@ -97,7 +97,7 @@ function CatalogRecipeDetail({ receta, initialIsFavorite, from, slotId, sustituc
       </div>
 
       <p className="mt-4 text-h6 uppercase text-tertiary">{receta.clasificacion?.categoria ?? '—'}</p>
-      <h1 className="text-h2">{receta.nombre}</h1>
+      <h1 className="mt-2 text-h2">{receta.nombre}</h1>
 
       <div className="mt-2 flex flex-wrap gap-2" data-testid="recipe_detail_tags">
         <RecipeInfoTags tags={infoTags} maxVisible={MAX_VISIBLE_INFO_TAGS} />
