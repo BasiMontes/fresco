@@ -184,3 +184,8 @@ Historia archivada:
 - Qué: PR #1128 en staging (d0c87af6) con todos los checks en verde; migración 20261130140000 aplicada en hosted y verificada: las cinco filas con el texto nuevo, el resto de campos idéntico y solo 4 recetas activas mencionan especias o hierbas.
 - Por qué: el retest de QAFRESCO-38 falló porque el segundo brief no se había ejecutado.
 - Siguiente: promocionar a main, retest de QAFRESCO-38 y cerrar FRESCO-1326. La migración 20261130150000 de #1127 sigue sin aplicar y su fecha queda después, así que entra en orden.
+
+## 2026-11-30 - Producción en a9d7ca7d con la segunda pasada de FRESCO-1326
+- Qué: `main`, `dev` y `staging` en a9d7ca7d con `git:promote --yes` lanzado por el dueño (3 commits); despliegue de producción 8170092804 en `success`, `/` y `/login` 200.
+- Por qué: llevar a main el fichero de migración, la semilla y las pruebas de las cinco descripciones ya aplicadas en hosted.
+- Siguiente: retest de QAFRESCO-38 y cierre de FRESCO-1326; FRESCO-1325 en Merged sin cerrar; #1127 y sus imágenes esperan cuota.
