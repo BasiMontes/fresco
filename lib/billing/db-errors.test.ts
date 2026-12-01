@@ -18,6 +18,10 @@ describe('isTransientDatabaseError', () => {
     ['a gateway page in front of PostgREST', { message: '<html><head><title>502 Bad Gateway</title></head></html>' }],
     ['a 5xx status', { status: 503, message: 'x' }],
     ['a 429 status', { status: 429, message: 'x' }],
+    // FRESCO-1335: the exact object PostgREST 14 sent with a 400 while the database was going away.
+    ['an error with every field empty', { code: '', details: null, hint: null, message: '' }],
+    // What postgrest-js builds from a non-2xx answer with no body; the status is not on the error.
+    ['an answer with no body', { message: '' }],
   ])('%s is transient', (_name, error) => {
     expect(isTransientDatabaseError(error)).toBe(true);
   });
@@ -32,6 +36,9 @@ describe('isTransientDatabaseError', () => {
     ['a 4xx status', { status: 400, message: 'bad request' }],
     ['our own bug', new Error('activateProPlan matched no profile for user u1')],
     ['a plain bug', new TypeError('x is undefined')],
+    ['our own bug with no message', Object.assign(new Error('cleared below'), { message: '' })],
+    ['a constraint with an empty message', { code: '23505', message: '' }],
+    ['an object that says nothing at all', {}],
     ['a string', 'boom'],
     ['null', null],
   ])('%s is not transient: a retry would repeat it', (_name, error) => {

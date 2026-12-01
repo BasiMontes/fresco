@@ -741,6 +741,29 @@ describe('POST /api/stripe/webhook — failure handling', () => {
     expect(completeWebhookEvent).not.toHaveBeenCalled();
   });
 
+  /**
+   * FRESCO-1335: the database went away while a paid checkout was being handled and PostgREST
+   * answered with every field of the error empty. Reading that as permanent left the buyer on Free.
+   */
+  test('an empty database error while handling a paid checkout answers 500 and gives the claim back', async () => {
+    constructEvent.mockReturnValue({
+      id: 'evt_4c',
+      type: 'checkout.session.completed',
+      data: { object: { subscription: 'sub_1', client_reference_id: 'user_1', customer: 'cus_1', payment_status: 'no_payment_required' } },
+    });
+    subscriptionsRetrieve.mockResolvedValue(subscription({ status: 'trialing' }));
+    supa = fakeSupabase({ user_profiles: { rows: null, selectError: { code: '', details: null, hint: null, message: '' } } });
+
+    const res = await POST(req({}));
+
+    // The profile read really ran and failed (a 500 from the mode check would not release a claim).
+    expect(captureException).toHaveBeenCalledTimes(1);
+    expect(res.status).toBe(500);
+    expect(releaseWebhookEvent).toHaveBeenCalledTimes(1);
+    expect(completeWebhookEvent).not.toHaveBeenCalled();
+    expect(supa.updates).toHaveLength(0);
+  });
+
   test('a deterministic Supabase write error (a constraint) stays a logged 200: retrying would repeat it', async () => {
     constructEvent.mockReturnValue({
       id: 'evt_4b',

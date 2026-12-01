@@ -324,6 +324,14 @@ Pila local, `scripts/chaos/local.sh webhook-db-down` y `webhook-db-drop`, con un
 
 **Pasada descartada:** la primera ejecución de S2a no vale. El Stripe falso firmaba con el `STRIPE_WEBHOOK_SECRET_DEV` que exportaba la terminal (la aplicación contestó `400` "Firma inválida.") y la cuenta de prueba no llegó a tener perfil. Las dos cosas se corrigieron antes de las ejecuciones de la tabla.
 
+### 2026-12-01: `webhook-db-drop` repetido tras corregir FRESCO-1335
+
+| Escenario | ¿Se cumplió la hipótesis? | Qué pasó |
+|---|---|---|
+| S2b (`webhook-db-drop`) | Sí | Hipótesis: la base se para mientras se trata el evento y la primera entrega ya contesta `500`. Resultado: `500` "Servicio no disponible, se reintentará.", el reenvío inmediato `409` y el de los 314 s `200`, con `plan = pro` y la reclamación completada. La aplicación registró el mismo error vacío que en la ejecución anterior (`code` y `message` vacíos), y devolver la reclamación volvió a fallar con `PGRST001` |
+
+**Causa:** con una pareja desechable de Postgres y PostgREST (las imágenes de la pila local), ese objeto vacío llegó con estado `400` mientras la base se paraba, en 2 de 5 pasadas y solo en escrituras. En esta pila apareció unos segundos después de la parada; por qué ahí no sale al instante no está explicado. `isTransientDatabaseError` (`lib/billing/db-errors.ts`) trata ahora como pasajero un error de base sin mensaje.
+
 ---
 
 ## Decisión sobre el CI (FRESCO-1251, 2026-11-24)
@@ -362,7 +370,7 @@ Lo ejecuta la sesión de trabajo justo antes de la auditoría, con la pila local
 4. Por cada debilidad, abre una card o escribe un test de regresión; un hallazgo sin tarea se olvida. Si el usuario la ve (un mensaje falso, una marca que se revierte, una pantalla que no cuadra con la base de datos), la card es un `Error`, no una `Tarea`: así le aplican la fila de defecto de `.context/backlog/definition-of-done.md` y `bun run jira:closure-evidence` (decisión del dueño del 2026-11-24, auditoría 11).
 5. Después del arreglo, repite el experimento y apunta una fila fechada nueva en el registro antes de cerrar la card: esa fila es la prueba de que ya no se reproduce. Un despliegue en verde no lo es.
 
-Hipótesis pendientes de ejecutar: ninguna de las escritas en este documento. La repetición de S2b queda para después del arreglo de FRESCO-1335.
+Hipótesis pendientes de ejecutar: ninguna de las escritas en este documento.
 
 ---
 
