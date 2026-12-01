@@ -244,3 +244,9 @@ Historia archivada:
 - Qué: Stripe falso local, arrancador de la app sin claves reales y escenarios del webhook con la base caída (PRs #1138, #1139 y #1140, df294523). S1 cumplió sus 4 hipótesis y S2a la suya; S2b no: el webhook contesta 200 si la base cae a mitad del tratamiento (FRESCO-1335). #1138 y #1139 ya están en main; #1140 solo en staging.
 - Por qué: el pago desde la pantalla y el webhook con la base caída no se podían ejecutar de punta a punta sin un Stripe propio.
 - Siguiente: arreglar FRESCO-1335 y repetir webhook-db-drop; decidir si algún experimento entra en el CI. La terminal del dueño exporta STRIPE_WEBHOOK_SECRET_DEV: las herramientas locales no deben leerlo.
+
+## 2026-12-01 - FRESCO-1335: el webhook ya no da por definitivo un error de base vacío
+
+- Qué: PR #1141 fusionada en `staging` (`181b1038`). Un error de base sin mensaje cuenta como pasajero y el webhook contesta `500`; experimento `webhook-db-drop` repetido y anotado.
+- Por qué: PostgREST puede contestar `400` con todos los campos vacíos mientras la base se para; el webhook contestaba `200`, Stripe no reintentaba y quien pagaba se quedaba en Free.
+- Siguiente: promocionar `staging` a `main` y cerrar la ficha.
