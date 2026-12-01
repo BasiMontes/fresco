@@ -57,6 +57,12 @@ describe('RecipeCard', () => {
     expect(screen.queryByTestId('recipe_placeholder')).toBeNull();
   });
 
+  // FRESCO-1329
+  test('shows the category with its accent', () => {
+    renderWithProviders(<RecipeCard recipe={{ ...RECIPE, clasificacion: { ...RECIPE.clasificacion!, categoria: 'sandwich' } }} />);
+    expect(screen.getByText('sándwich')).toBeInTheDocument();
+  });
+
   test('shows the recipe name as a calm h5 title', () => {
     renderWithProviders(<RecipeCard recipe={RECIPE} />);
     const title = screen.getByRole('heading', { name: 'Paella de marisco' });

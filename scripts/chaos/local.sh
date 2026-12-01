@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # FRESCO-1248: chaos experiments against the LOCAL Supabase stack only.
 #
-# usage: scripts/chaos/local.sh <baseline|flows|rest-pause|db-restart|edge-stop|edge-pause>
+# usage: scripts/chaos/local.sh <baseline|flows|rest-pause|db-restart|edge-stop|edge-pause|webhook-db-down|webhook-db-drop>
 #
 # It creates a throwaway user, probes three flows once a second (a PostgREST read, a password login and an Edge
 # Function that goes through the database) and injects ONE fault in the middle, printing "<http code>/<seconds>"
@@ -64,6 +64,13 @@ timeline() {
   done
 }
 
+# save_profile: the profile the onboarding saves, with the test user's token; prints the HTTP code.
+save_profile() {
+  curl -s -o /dev/null -w '%{http_code}' -X POST "$API/rest/v1/user_profiles?on_conflict=id" -H "apikey: $ANON" -H "Authorization: Bearer $TOKEN" \
+    -H 'Content-Type: application/json' -H 'Prefer: resolution=merge-duplicates,return=minimal' \
+    -d "{\"id\":\"$USER_ID\",\"num_personas\":2,\"adultos\":2,\"ninos\":0,\"dieta_vegetariano\":false,\"dieta_vegano\":false,\"dieta_sin_gluten\":false,\"dieta_sin_lactosa\":false,\"dieta_sin_huevo\":false,\"dieta_keto\":false,\"dieta_halal\":false,\"alergenos\":[],\"ingredientes_odiados\":[],\"cocinas_favoritas\":[\"española\"]}"
+}
+
 # FRESCO-1251 phase 2: the four user flows end to end, each with the criterion written in docs/workflows/chaos-experiments.md.
 # A 2xx says the request was well formed, not that the thing happened, so every flow reads its result back from the destination.
 MAX_LOGIN=1 MAX_MENU=3 MAX_LISTA=2 MAX_MARCA=1
@@ -93,9 +100,7 @@ flows() {
   [ "$ok" = 1 ] && TOKEN=$tok
 
   # setup, not a flow: the onboarding saves the profile before generating.
-  code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$API/rest/v1/user_profiles?on_conflict=id" -H "apikey: $ANON" -H "Authorization: Bearer $TOKEN" \
-    -H 'Content-Type: application/json' -H 'Prefer: resolution=merge-duplicates,return=minimal' \
-    -d "{\"id\":\"$USER_ID\",\"num_personas\":2,\"adultos\":2,\"ninos\":0,\"dieta_vegetariano\":false,\"dieta_vegano\":false,\"dieta_sin_gluten\":false,\"dieta_sin_lactosa\":false,\"dieta_sin_huevo\":false,\"dieta_keto\":false,\"dieta_halal\":false,\"alergenos\":[],\"ingredientes_odiados\":[],\"cocinas_favoritas\":[\"española\"]}")
+  code=$(save_profile)
   case "$code" in 200|201|204) ;; *) echo "setup: the profile upsert answered $code, the next flows cannot run"; FLOWS_FAILED=1; return ;; esac
 
   # generar-menu: the plan and its 21 slots must be in the database.
@@ -124,8 +129,74 @@ flows() {
   verdict marcar-producto "$secs" "$MAX_MARCA" "$ok" "http $code, comprado=$ticked read back"
 }
 
+# FRESCO-1286 (S2): the Stripe webhook while the database fails. Needs the fake Stripe (`bun run chaos:fake-stripe`)
+# and the app started by scripts/chaos/stripe-app.sh. The fake never redelivers: each resend is one `deliver`.
+FAKE=http://127.0.0.1:12111
+APP=http://127.0.0.1:3100
+DB=supabase_db_fresco
+
+fake_post() { local path=$1; shift; curl -s --max-time 10 -X POST "$FAKE$path" -H 'Authorization: Bearer sk_test_chaos_dummy' "$@"; }
+fake_fault() { fake_post /_control/fault -d "$1" >/dev/null; }
+slow_calls() { curl -s "$FAKE/_control/requests" | jq '[.[] | select(.mode == "slow")] | length'; }
+# deliver <event id>: prints what the webhook answered.
+deliver() { curl -s --max-time 90 -X POST "$FAKE/_control/events/$1/deliver" | jq -r 'if .delivered then "\(.status) \(.body)" else "no answer: \(.error)" end'; }
+db_read() { curl -s --max-time 5 "$API/rest/v1/$1" -H "apikey: $SERVICE" -H "Authorization: Bearer $SERVICE"; }
+# state <event id>: the plan and the claim, read back from the database.
+state() { echo "   plan=$(db_read "user_profiles?id=eq.$USER_ID&select=plan" | jq -r '.[0].plan') claim=$(db_read "stripe_webhook_events?event_id=eq.$1&select=claimed_at,completed_at" | jq -c .)"; }
+wait_db() { for _ in $(seq 60); do db_read 'user_profiles?select=id&limit=1' | jq -e 'type == "array"' >/dev/null 2>&1 && return 0; sleep 1; done; echo "the database did not come back"; exit 1; }
+db_up() { docker start "$DB" >/dev/null; wait_db; echo "--- database back"; }
+
+# A paid Checkout session of the test user in the fake; prints the id of its event.
+paid_event() {
+  local code customer session
+  code=$(save_profile)
+  case "$code" in 200|201|204) ;; *) echo "setup: the profile upsert answered $code" >&2; return 1 ;; esac
+  customer=$(fake_post /v1/customers -d "metadata[supabase_user_id]=$USER_ID" | jq -r .id)
+  session=$(fake_post /v1/checkout/sessions -d "customer=$customer" -d "client_reference_id=$USER_ID" -d 'line_items[0][price]=price_fake_month' -d 'subscription_data[trial_period_days]=7' | jq -r .id)
+  fake_post "/_control/sessions/$session/complete" | jq -r .id
+}
+
+webhook_setup() {
+  local code
+  code=$(curl -s -o /dev/null --max-time 90 -w '%{http_code}' -X POST "$APP/api/stripe/webhook")
+  [ "$code" = 400 ] || { echo "the app is not answering on $APP (scripts/chaos/stripe-app.sh): $code"; exit 1; }
+  fake_fault '{"mode":"ok"}' || { echo "the fake Stripe is not answering on $FAKE"; exit 1; }
+  EVENT=$(paid_event) || exit 1
+  case "$EVENT" in evt_*) ;; *) echo "could not create the paid event"; exit 1 ;; esac
+  echo "== $1 (event $EVENT)"; state "$EVENT"
+}
+
+webhook_db_down() {
+  webhook_setup "database down before the webhook arrives"
+  local before; before=$(curl -s "$FAKE/_control/requests" | jq length)
+  UNDO="docker start $DB; sleep 10"
+  docker stop "$DB" >/dev/null; echo "--- database stopped"
+  echo "delivery 1: $(deliver "$EVENT")"
+  echo "   calls to Stripe during it: $(( $(curl -s "$FAKE/_control/requests" | jq length) - before ))"
+  db_up; state "$EVENT"
+  echo "delivery 2: $(deliver "$EVENT")"; state "$EVENT"
+}
+
+webhook_db_drop() {
+  webhook_setup "database dropped while the webhook is handled"
+  local before pid out; before=$(slow_calls); out=$(mktemp)
+  UNDO="curl -s -X POST $FAKE/_control/fault -d '{\"mode\":\"ok\"}'; docker start $DB; sleep 10"
+  fake_fault '{"mode":"slow","delayMs":7000,"match":"GET /v1/subscriptions/"}'
+  deliver "$EVENT" >"$out" & pid=$!
+  for _ in $(seq 100); do [ "$(slow_calls)" -gt "$before" ] && break; sleep 0.1; done
+  [ "$(slow_calls)" -gt "$before" ] || { echo "the webhook never asked Stripe for the subscription"; exit 1; }
+  docker stop -t 2 "$DB" >/dev/null; echo "--- database stopped, the handler is waiting for Stripe"
+  wait "$pid"; echo "delivery 1: $(cat "$out")"; rm -f "$out"
+  fake_fault '{"mode":"ok"}'; db_up; state "$EVENT"
+  echo "delivery 2 (at once): $(deliver "$EVENT")"; state "$EVENT"
+  echo "--- waiting 305 s for the claim to expire"; sleep 305
+  echo "delivery 3 (after the claim TTL): $(deliver "$EVENT")"; state "$EVENT"
+}
+
 create_user
 case "${1:-}" in
+  webhook-db-down) webhook_db_down ;;
+  webhook-db-drop) webhook_db_drop ;;
   baseline)
     for _ in 1 2 3 4 5; do echo "rest=$(probe_rest) auth=$(probe_auth) function=$(probe_function)"; sleep 1; done ;;
   flows)
@@ -140,5 +211,5 @@ case "${1:-}" in
   # probe waits), a frozen process is. Each probe waits its full 8 s here, so the timeline is longer than the others.
   edge-pause)
     timeline "edge runtime frozen" 46 4 22 "docker pause supabase_edge_runtime_fresco" "docker unpause supabase_edge_runtime_fresco" ;;
-  *) echo "usage: $0 <baseline|flows|rest-pause|db-restart|edge-stop|edge-pause>"; exit 2 ;;
+  *) echo "usage: $0 <baseline|flows|rest-pause|db-restart|edge-stop|edge-pause|webhook-db-down|webhook-db-drop>"; exit 2 ;;
 esac

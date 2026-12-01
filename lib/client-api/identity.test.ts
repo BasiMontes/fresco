@@ -1,11 +1,15 @@
 import { afterAll, beforeEach, describe, expect, mock, test } from 'bun:test';
-import * as realLazy from '@/lib/supabase/client-lazy';
+import * as lazyModule from '@/lib/supabase/client-lazy';
 import { getPlanTierForAnalyticsLazy, getSessionLazy, readProfileNombre, syncAnalyticsConsent, watchAuthState } from './identity';
 
 /**
  * FRESCO-919 (ADR-0044) — `syncAnalyticsConsent` reads the stored decision and
  * writes only when it differs, and skips a user with no profile row yet.
  */
+
+// Copies taken before `mock.module`: a module namespace is a live binding that the mock rewrites, so
+// restoring from the namespace itself would put the fake back.
+const realLazy = { ...lazyModule };
 
 let stored: Record<string, unknown> | null = null;
 const updates: unknown[] = [];

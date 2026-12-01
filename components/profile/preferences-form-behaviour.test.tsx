@@ -228,9 +228,6 @@ describe('PreferencesForm — saving', () => {
     expect(upsert.mock.calls[0][0]).toMatchObject({
       dieta_sin_lactosa: true,
       alergenos: ['soja'],
-      num_personas: 3,
-      adultos: 2,
-      ninos: 1,
       ingredientes_odiados: ['cebolla'],
       cocinas_favoritas: ['española'],
     });
@@ -291,5 +288,21 @@ describe('PreferencesForm — saving', () => {
 
     await waitFor(() => expect(screen.queryByText('No se pudieron guardar tus preferencias. Inténtalo de nuevo.')).toBeNull());
     expect(await screen.findByTestId('preferencias_saved_message')).not.toBeNull();
+  });
+});
+
+// FRESCO-1333: the household is edited on its own card, so a save from this form must not send the counts
+// it loaded: they would overwrite a newer household.
+describe('PreferencesForm — the household is not part of its save', () => {
+  test('saving the preferences sends no household counts', async () => {
+    const user = setupUser();
+    renderForm();
+
+    await user.click(dieta('Keto'));
+    await user.click(saveButton());
+
+    await waitFor(() => expect(upsert).toHaveBeenCalledTimes(1));
+    const payload = upsert.mock.calls[0][0] as Record<string, unknown>;
+    expect(Object.keys(payload).filter(key => ['num_personas', 'adultos', 'ninos'].includes(key))).toEqual([]);
   });
 });

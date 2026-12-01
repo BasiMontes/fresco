@@ -83,26 +83,30 @@ function tupleValues(line: string): string[] {
   }
 }
 
-/** Active recipes of `supabase/seed.sql`, the catalog the local stack and CI are built from. */
-export function parseSeedRecipes(sql: string): ComparableRecipe[] {
+/** Active recipe rows of `supabase/seed.sql`, as column name to raw text. */
+export function parseSeedRows(sql: string): Record<string, string>[] {
   const lines = sql.split('\n');
   const header = lines.findIndex(line => line.startsWith(RECIPES_INSERT));
   if (header === -1) { throw new Error('No INSERT block for public.recipes in the seed'); }
   const columns = [...lines[header].slice(RECIPES_INSERT.length).matchAll(/"([^"]+)"/g)].map(match => match[1]);
 
-  const recipes: ComparableRecipe[] = [];
+  const rows: Record<string, string>[] = [];
   for (const line of lines.slice(header + 1)) {
     if (!line.startsWith('\t(')) { break; }
     const values = tupleValues(line);
     if (values.length !== columns.length) { throw new Error(`Unreadable recipes row: ${line.slice(0, 80)}`); }
     const row = Object.fromEntries(columns.map((column, index) => [column, values[index]]));
-    if (row.activo !== 'true') { continue; }
-    recipes.push(toComparable({
-      id: row.id,
-      nombre: row.nombre,
-      clasificacion: JSON.parse(row.clasificacion) as RecipeColumns['clasificacion'],
-      ingredientes_principales: JSON.parse(row.ingredientes_principales) as string[],
-    }));
+    if (row.activo === 'true') { rows.push(row); }
   }
-  return recipes;
+  return rows;
+}
+
+/** Active recipes of `supabase/seed.sql`, the catalog the local stack and CI are built from. */
+export function parseSeedRecipes(sql: string): ComparableRecipe[] {
+  return parseSeedRows(sql).map(row => toComparable({
+    id: row.id,
+    nombre: row.nombre,
+    clasificacion: JSON.parse(row.clasificacion) as RecipeColumns['clasificacion'],
+    ingredientes_principales: JSON.parse(row.ingredientes_principales) as string[],
+  }));
 }

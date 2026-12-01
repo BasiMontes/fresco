@@ -56,6 +56,13 @@ describe('ProfilePreferencesPage', () => {
     expect(screen.getByTestId('preferencesForm')).toBeInTheDocument();
   });
 
+  // FRESCO-1333: the household is edited on its own card, with the saved counts.
+  test('shows the household card with the saved counts', async () => {
+    await renderPage();
+    expect(screen.getByTestId<HTMLInputElement>('hogar_adultos_input').value).toBe('2');
+    expect(screen.getByTestId<HTMLInputElement>('hogar_ninos_input').value).toBe('0');
+  });
+
   // FRESCO-1282 / FRESCO-1301: the entitlement the loader read decides whether the goal, level and cuisine block is editable.
   test('without Pro the block is locked', async () => {
     await renderPage();

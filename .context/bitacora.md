@@ -169,3 +169,90 @@ Historia archivada:
 - Qué: 1220 Finalizada con evidencia (tanda del 19-11: 4 de 57 rechazos y 6 de 53 descartes frente a 6 de 50 y 7 de 44). PR #1121 en staging (a0bf4321): reintento de la siembra del historial y reserva de los puertos de Supabase en CI, PR Check en verde al primer intento.
 - Por qué: dos relanzamientos tenían arreglo a mano; la comparación de 1220 estaba sin escribir.
 - Siguiente: FRESCO-1219 sigue en WIP (cierre más temprano 2026-12-11; Bus error del edge runtime sin causa). Promocionar staging a main en el próximo lote.
+
+## 2026-11-30 - Producción en 4219b775: fotos de arcilla, textos corregidos y 15 recetas repetidas fuera
+- Qué: `main`, `dev` y `staging` en 4219b775 con `bun run git:promote --yes` (13 commits); despliegue de producción en `success`, `/` y `/login` 200. Entran las dependencias (#1122), el reemplazo de fotos realistas propias (FRESCO-1325, #1123), textos sin tilde y especias inexistentes (FRESCO-1326, #1124), el filtro de recetas duplicadas y la retirada de 15 repetidas (FRESCO-1327, #1125 y #1126). Ya en la base compartida: migraciones 20261130100000 y 20261130120000 aplicadas (639 recetas activas) y 68 imágenes de arcilla nuevas (quedan 3 realistas de IA, 3 de stock y 1 receta sin imagen).
+- Por qué: el fundador pidió un catálogo en un solo estilo y poder ampliarlo sin repetir platos.
+- Siguiente: mergear #1127 (18 desayunos) y aplicar su migración 20261130150000 junto con sus iconos cuando vuelva la cuota; retest de QAFRESCO-38; FRESCO-1325 y 1326 en Merged sin cerrar; quedan 8 parejas repetidas conocidas (pisto sin decidir).
+
+## 2026-11-30 - FRESCO-1296 cerrada: un producto retirado de Consum responde 404
+- Qué: consulta de solo lectura de 39 códigos que estuvieron publicados y 11 actuales; dos retirados (7192735, 7424070) dan 404, que el generador ya trata como desaparecidos; los 37 restantes con 200 siguen en el buscador. Sin cambio de código. Finalizada con la prueba en su comentario.
+- Por qué: se temía conservar el precio de un producto retirado con fecha del día. No se ha observado ningún retirado con 200 y `availability` no ha mostrado otro valor, así que sigue sin usarse.
+- Siguiente: el segundo arreglo de QAFRESCO-38 (cinco descripciones) está sin aplicar en la base hosted.
+
+## 2026-11-30 - FRESCO-1326, segunda pasada: cinco descripciones sin especias ni hierbas inexistentes
+- Qué: PR #1128 en staging (d0c87af6) con todos los checks en verde; migración 20261130140000 aplicada en hosted y verificada: las cinco filas con el texto nuevo, el resto de campos idéntico y solo 4 recetas activas mencionan especias o hierbas.
+- Por qué: el retest de QAFRESCO-38 falló porque el segundo brief no se había ejecutado.
+- Siguiente: promocionar a main, retest de QAFRESCO-38 y cerrar FRESCO-1326. La migración 20261130150000 de #1127 sigue sin aplicar y su fecha queda después, así que entra en orden.
+
+## 2026-11-30 - Producción en a9d7ca7d con la segunda pasada de FRESCO-1326
+- Qué: `main`, `dev` y `staging` en a9d7ca7d con `git:promote --yes` lanzado por el dueño (3 commits); despliegue de producción 8170092804 en `success`, `/` y `/login` 200.
+- Por qué: llevar a main el fichero de migración, la semilla y las pruebas de las cinco descripciones ya aplicadas en hosted.
+- Siguiente: retest de QAFRESCO-38 y cierre de FRESCO-1326; FRESCO-1325 en Merged sin cerrar; #1127 y sus imágenes esperan cuota.
+
+## 2026-11-30 - FRESCO-1326 Finalizada tras el retest superado de QAFRESCO-38
+- Qué: cada criterio de cierre quedó con su evidencia en la tarjeta (retest en base hosted, PR #1124 y #1128 en main); enlazada con FRESCO-861, que había reescrito parte de esas descripciones.
+- Por qué: QAFRESCO-38 está Finalizada y el dueño aprobó el cierre.
+- Siguiente: FRESCO-1325 en Merged sin cerrar; 10 defectos cerrados (1308 a 1316 y 1319) sin enlace; #1127 y sus imágenes esperan cuota.
+
+## 2026-11-30 - FRESCO-1331 Finalizada y QAFRESCO-39 cerrada
+- Qué: diez descripciones de curry dejaron de decir «apta vegana, sin gluten» contra sus etiquetas (PR #1130, 246a22d8); migración 20261130145000 aplicada en hosted y verificada; test nuevo sobre el seed para las afirmaciones de dieta.
+- Por qué: las etiquetas se habían retirado en FRESCO-1092 y FRESCO-1118 y el texto seguía afirmándolas; el dueño pidió que la sesión de QA hiciera el arreglo.
+- Siguiente: 246a22d8 sin promover a main (la base es compartida, los textos ya cambiaron en producción); #1127 puede aplicarse después; FRESCO-1330 abierta.
+
+## 2026-11-30 - FRESCO-1299 Finalizada: el mapa de datos vuelve a coincidir con el código
+- Qué: 17 secciones del mapa de datos actualizadas, nueve figuras redibujadas (las cuatro de la tarjeta y cinco cuyos hechos cambiaron) y `discovery-gaps` sin lo resuelto (PR #1131, f307a52c en staging).
+- Por qué: el mapa describía comportamiento ya cambiado; entre otras cosas, los precios de supermercado que ve la persona usuaria salen de los catálogos del repo, no de la base.
+- Siguiente: f307a52c sin promover a main (falta mirar en pantalla FRESCO-1328 y 1329); la fecha de revisión del riesgo de Consum (ADR-0037, 2026-11-06) pasó sin revisión; #1127 sigue abierto.
+
+## 2026-11-30 - FRESCO-1328, 1329 y 1330 Finalizadas
+- Qué: categoría separada del título y con tilde (PR #1129, bad00782), retest en stack local y captura en staging; cuatro descripciones de boles de coco corregidas (PR #1132, ffeefa2d), migración 20261130146000 aplicada y verificada en hosted.
+- Por qué: el dueño pidió retestar la 1328 y la 1329 y arreglar la 1330 desde la sesión de QA, y aprobó los cierres.
+- Siguiente: bad00782 y ffeefa2d sin promover a main: producción conserva los defectos de pantalla de 1328 y 1329; #1127 puede aplicar su migración después.
+
+## 2026-11-30 - Release cf858604 en producción
+- Qué: main y dev promovidos de a9d7ca7d a cf858604 (despliegue de producción 8173145255 correcto, /login y /api/health 200, PR Check de main verde). Entran FRESCO-1328, 1329, 1330, 1331 y 1299.
+- Por qué: staging estaba en verde y el dueño lanzó la promoción.
+- Siguiente: FRESCO-1325 en Merged sin cerrar; #1127 y sus imágenes esperan cuota; revisión del riesgo de Consum (ADR-0037) sin fecha.
+
+## 2026-11-30 - FRESCO-1325 Finalizada: 30 fotos realistas sustituidas por arcilla
+- Qué: comprobado en la base alojada que las 30 recetas usan su imagen de arcilla (URL 200), las 30 originales siguen en el bucket y no se tocaron desde antes del 2026-11-06. Son 30 de las 32 porque dos recetas están desactivadas.
+- Por qué: criterio de cierre cumplido y el dueño aprobó el cierre.
+- Siguiente: Bizcocho de yogur, Bocadillo de calamares y Champiñones portobello a la plancha con jengibre siguen con foto realista; #1127 y sus imágenes esperan cuota.
+
+## 2026-11-30 - FRESCO-1332 Finalizada y en producción
+- Qué: cada niño menor de 12 cuenta como 0,7 raciones en la lista de la compra y el coste (PR #1133, 9065b54f), promovido con git:promote; función desplegada y despliegue de producción correcto.
+- Por qué: QAFRESCO-35; el dueño fijó la regla y aprobó merge, promoción y cierre.
+- Siguiente: sin ver una lista generada en hosted por una cuenta real; #1127 sigue abierta.
+
+## 2026-11-30 - FRESCO-1303 Finalizada: Fresco en Bun 1.4.4
+- Qué: .bun-version y los workflows en 1.4.4 y los tests que se contaminaban aislados (PR #1134, eb75e33b en staging). La causa principal era restaurar un módulo simulado desde su propio namespace, que volvía a poner el falso.
+- Por qué: la plantilla de proyectos nuevos exige 1.4.4 y la suite completa fallaba con esa versión.
+- Siguiente: sin promover a main (los workflows programados estrenan 1.4.4 al llegar allí). Vercel sigue instalando con 1.3.14: no regenerar bun.lock desde cero; lo vigila scripts/bun-version.test.ts.
+
+## 2026-11-30 - FRESCO-1334 Finalizada y en producción
+- Qué: 86 ingredientes de recetas activas salían en «Otros»; ya tienen pasillo y dos pruebas lo vigilan (PR #1136, 24f65996). Función desplegada y promoción a main con git:promote, que subió también FRESCO-1303 (Bun 1.4.4). Retest en hosted superado.
+- Por qué: el mapa de pasillos busca el nombre exacto y no había crecido con el catálogo; el dueño aprobó merge, promoción y cierre.
+- Siguiente: la e2e «Con todo comprado la lista ofrece los siguientes pasos» falló una vez en staging y pasó al repetir; FRESCO-1333 sin empezar; con Bun 1.4.4 ya en main, mirar la próxima corrida de los workflows programados.
+
+## 2026-12-01 - FRESCO-1333 Finalizada y en producción
+- Qué: el hogar (adultos y niños) se edita desde /profile/preferences y cambiarlo marca como desactualizadas las listas de la semana en curso y siguientes (PR #1137, f56972d2). Migración 20261130160000 aplicada a mano antes de promover; promoción con git:promote a a0400378, que subió también las dos PRs de FRESCO-1286. Retest en fresco-pre superado.
+- Por qué: el hogar solo se podía fijar en el onboarding y una lista ya generada quedaba escalada para el hogar anterior; el dueño aprobó merge, migración, promoción y cierre.
+- Siguiente: el retest no fue independiente. Sin probar: conservar productos añadidos desde sugerencias y las listas de semanas pasadas en hosted. El aviso promete conservar lo marcado como comprado, pero desmarca si la cantidad crece (diseño de FRESCO-1010); sin ticket.
+
+## 2026-12-01 - FRESCO-1286 Finalizada: Stripe falso y experimentos S1 y S2
+- Qué: Stripe falso local, arrancador de la app sin claves reales y escenarios del webhook con la base caída (PRs #1138, #1139 y #1140, df294523). S1 cumplió sus 4 hipótesis y S2a la suya; S2b no: el webhook contesta 200 si la base cae a mitad del tratamiento (FRESCO-1335). #1138 y #1139 ya están en main; #1140 solo en staging.
+- Por qué: el pago desde la pantalla y el webhook con la base caída no se podían ejecutar de punta a punta sin un Stripe propio.
+- Siguiente: arreglar FRESCO-1335 y repetir webhook-db-drop; decidir si algún experimento entra en el CI. La terminal del dueño exporta STRIPE_WEBHOOK_SECRET_DEV: las herramientas locales no deben leerlo.
+
+## 2026-12-01 - FRESCO-1335: el webhook ya no da por definitivo un error de base vacío
+
+- Qué: PR #1141 fusionada en `staging` (`181b1038`). Un error de base sin mensaje cuenta como pasajero y el webhook contesta `500`; experimento `webhook-db-drop` repetido y anotado.
+- Por qué: PostgREST puede contestar `400` con todos los campos vacíos mientras la base se para; el webhook contestaba `200`, Stripe no reintentaba y quien pagaba se quedaba en Free.
+- Siguiente: promocionar `staging` a `main` y cerrar la ficha.
+
+## 2026-12-01 - Despliegue 2cca1d18 a producción: FRESCO-1335 y FRESCO-1338 cerradas
+
+- Qué: promoción de 8 commits a `main` y `dev` (despliegue `8194994343`, `/` y `/login` 200). Incluye el webhook de Stripe ante un error de base vacío (1335), `/menu` solo con las comidas del día (1338) y los PR #1143 y #1144 de la otra terminal. Publicadas además 4 imágenes de arcilla.
+- Por qué: un pago podía quedarse sin reintento y `/menu` enseñaba una tarjeta vacía.
+- Siguiente: imágenes 4, 7 y 13 con cupo nuevo; fusionar #1127, aplicar la migración `20261130150000` y las imágenes de los desayunos.

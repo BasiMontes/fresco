@@ -64,6 +64,16 @@ describe('MenuReadonlyGrid', () => {
     expect(screen.getByText('domingo-cena')).toBeInTheDocument();
   });
 
+  // FRESCO-1329
+  test('shows the category with its accent', () => {
+    const { menu, estados } = buildMenu();
+    const base = recipe('bizcocho');
+    menu.martes.comida = { ...base, clasificacion: { ...base.clasificacion!, categoria: 'reposteria' } };
+    renderWithProviders(<MenuReadonlyGrid menu={menu} estados={estados} />);
+
+    expect(screen.getByText('repostería')).toBeInTheDocument();
+  });
+
   test('a null slot shows "Sin receta"', () => {
     const { menu, estados } = buildMenu();
     menu.martes.comida = null;

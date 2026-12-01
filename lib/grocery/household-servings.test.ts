@@ -1,0 +1,42 @@
+import { describe, expect, test } from 'bun:test';
+import { householdServings as functionServings } from '@/supabase/functions/_shared/household-servings';
+import { householdServings } from './household-servings';
+
+// QAFRESCO-35: a child (under 12) counts as 0.7 of an adult serving.
+describe('householdServings', () => {
+  test('counts every adult as one and every child as 0.7', () => {
+    expect(householdServings({ num_personas: 2, adultos: 2, ninos: 0 })).toBe(2);
+    expect(householdServings({ num_personas: 4, adultos: 2, ninos: 2 })).toBe(3.4);
+    expect(householdServings({ num_personas: 10, adultos: 1, ninos: 9 })).toBe(7.3);
+  });
+
+  test('gives whole results without a floating point tail', () => {
+    expect(householdServings({ num_personas: 10, adultos: 3, ninos: 7 })).toBe(7.9);
+    expect(householdServings({ num_personas: 4, adultos: 1, ninos: 3 })).toBe(3.1);
+  });
+
+  test('falls back to the head count when the breakdown cannot be used', () => {
+    expect(householdServings({ num_personas: 4, adultos: null, ninos: 2 })).toBe(4);
+    expect(householdServings({ num_personas: 4, adultos: 2 })).toBe(4);
+    expect(householdServings({ num_personas: 3, adultos: 0, ninos: 3 })).toBe(3);
+    expect(householdServings({ num_personas: 3, adultos: 2, ninos: -1 })).toBe(3);
+  });
+
+  test('defaults to 2 without a profile and stays between 1 and 10', () => {
+    expect(householdServings(null)).toBe(2);
+    expect(householdServings(undefined)).toBe(2);
+    expect(householdServings({})).toBe(2);
+    expect(householdServings({ num_personas: 500 })).toBe(10);
+    expect(householdServings({ num_personas: 0 })).toBe(1);
+    expect(householdServings({ num_personas: 2, adultos: 40, ninos: 0 })).toBe(10);
+  });
+
+  test('the app and the shopping list function agree on every household of 1 to 10 people', () => {
+    for (let adultos = 0; adultos <= 10; adultos++) {
+      for (let ninos = 0; adultos + ninos <= 10; ninos++) {
+        const profile = { num_personas: adultos + ninos, adultos, ninos };
+        expect(functionServings(profile)).toBe(householdServings(profile));
+      }
+    }
+  });
+});

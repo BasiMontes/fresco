@@ -1,7 +1,7 @@
 import type { CookieConsentDecision } from '@/lib/consent/cookie-consent';
 import { afterAll, beforeEach, describe, expect, mock, test } from 'bun:test';
 import { CookieConsentProvider } from '@/components/legal/cookie-consent-context';
-import * as realIdentity from '@/lib/client-api/identity';
+import * as identityModule from '@/lib/client-api/identity';
 import { COOKIE_CONSENT_COOKIE, serializeCookieConsent } from '@/lib/consent/cookie-consent';
 import { LEGAL_TEXTS_VERSION } from '@/lib/legal/consent';
 import { renderWithProviders, waitFor } from '@/tests/component-render';
@@ -13,6 +13,9 @@ import { AnalyticsConsentSync } from './analytics-consent-sync';
  * session from `watchAuthState`, which is stubbed: the component's own gating is
  * what is tested.
  */
+
+// A copy, taken before `mock.module`: the namespace is a live binding that the mock rewrites.
+const realIdentity = { ...identityModule };
 
 let decision: CookieConsentDecision | null = 'rejected';
 let hasSession = true;

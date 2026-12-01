@@ -1,6 +1,7 @@
 /**
- * FRESCO-1326 — descriptions that promised spices the recipe does not have, and names and descriptions without their
- * accents. The local stack and CI are built from `supabase/seed.sql`, so the seed must hold the reviewed texts.
+ * FRESCO-1326, FRESCO-1330 and FRESCO-1331 — descriptions that promised spices, herbs or diets the recipe does not have, and
+ * names and descriptions without their accents. The local stack and CI are built from `supabase/seed.sql`, so the
+ * seed must hold the reviewed texts.
  */
 
 import { readFileSync } from 'node:fs';
@@ -54,6 +55,28 @@ const REVIEWED: [string, string, string, string][] = [
   ['e29fd4de-2e1c-487f-8aef-f57875dcabac', 'Gambas al ajillo', 'gambas-al-ajillo-con-especias-version-ligera', 'Gambas al ajillo con aceite de oliva.'],
   ['ebdb28bf-d8fa-40d1-b95e-822ea0e64de1', 'Sopa de verduras', 'sopa-de-verduras-al-estilo-mediterraneo-version-ligera', 'Sopa de verduras al estilo mediterráneo.'],
   ['f620e9cc-4e38-48e7-a12f-88a5d2cb3a80', 'Ternera guisada', 'ternera-guisada-con-guarnicion-de-temporada', 'Ternera guisada con guarnición de temporada.'],
+  // Second pass: absent spices and herbs.
+  ['0aff1ed8-54c1-4def-a56f-c60f84ae5e50', 'Muesli con leche', 'muesli-con-leche-con-especias-con-canela', 'Granola con leche y frutos rojos.'],
+  ['d2ce987f-8180-490b-b74f-49ff4d5e4bd1', 'Alubias con verduras', 'alubias-con-verduras-con-especias-version-ligera', 'Alubias con zanahoria y puerro.'],
+  ['d4c3e7c4-aa56-457e-9a6e-c18b9252f253', 'Calamares a la plancha', 'calamares-a-la-plancha-con-hierbas-frescas-con-guarnicion-de-temporada', 'Calamares a la plancha con pimiento.'],
+  ['e994c27d-225a-4ef5-b4fe-886236d26e8d', 'Bacalao con tomate', 'bacalao-con-tomate-con-especias-con-guarnicion-de-temporada', 'Bacalao en salsa de tomate y cebolla.'],
+  ['ead3a62f-2583-4b12-b83d-daa5cc790777', 'Pescado blanco al papillote con limón', 'pescado-blanco-papillote-limon', 'Rape al papillote con limón y aceite de oliva, cocinado al horno.'],
+  // FRESCO-1331: curry descriptions without the diet claim.
+  ['2432ad18-7b8f-41cd-95cf-0136a78605b1', 'Curry de leche de coco con semillas de calabaza', 'curry-de-y-leche-de-coco-con-semillas-de-calabaza-3', 'Curry de leche de coco con semillas de calabaza.'],
+  ['2a34a85b-b46b-4323-b2fc-1b78b12b4540', 'Curry de leche de coco picante', 'curry-de-y-leche-de-coco-picante-con-jengibre-1', 'Curry de leche de coco picante con jengibre.'],
+  ['3327228a-0d15-4213-947a-1deba9c5dd9c', 'Tofu al curry verde con aceitunas', 'tofu-al-curry-verde-con-y-leche-de-coco-con-aceitunas-25', 'Tofu al curry verde con leche de coco y aceitunas.'],
+  ['641dcbb0-db1d-4477-9f20-8426881f8fe2', 'Tofu al curry verde con lima', 'tofu-al-curry-verde-con-y-leche-de-coco-con-lima-22', 'Tofu al curry verde con leche de coco y lima.'],
+  ['9bb2cdf5-b7f3-496c-bc24-2668b07d00f9', 'Tofu al curry verde picante con jengibre', 'tofu-al-curry-verde-con-y-leche-de-coco-picante-con-jengibre-21', 'Tofu al curry verde con leche de coco picante y jengibre.'],
+  ['af1ac972-f31f-45ae-9871-66e7dabcb416', 'Curry de leche de coco con lima', 'curry-de-y-leche-de-coco-con-lima-2', 'Curry de leche de coco con lima.'],
+  ['c6ed8f1e-346a-4dd9-8c87-4183eabeee9a', 'Curry de leche de coco con cilantro fresco', 'curry-de-y-leche-de-coco-con-cilantro-fresco-4', 'Curry de leche de coco con cilantro fresco.'],
+  ['c8672459-7604-4626-a08e-6cacb641ea5b', 'Tofu al curry verde con cilantro fresco', 'tofu-al-curry-verde-con-y-leche-de-coco-con-cilantro-fresco-24', 'Tofu al curry verde con leche de coco y cilantro fresco.'],
+  ['de4879ad-fec3-4e29-98e4-e5411786916c', 'Tofu al curry verde con semillas de calabaza', 'tofu-al-curry-verde-con-y-leche-de-coco-con-semillas-de-calabaza-23', 'Tofu al curry verde con leche de coco y semillas de calabaza.'],
+  ['e6795c3e-3a40-489d-aea3-8de3533fdf5a', 'Curry de leche de coco con aceitunas', 'curry-de-y-leche-de-coco-con-aceitunas-5', 'Curry de leche de coco con aceitunas.'],
+  // FRESCO-1330: a stray word in the coconut bowls.
+  ['6e094d24-d2d1-4406-a00f-d25a67316547', 'Boles de coco con limón', 'boles-de-coco-y-con-semillas-de-girasol-con-limon-22', 'Boles de coco con semillas de girasol y limón, apta vegana, sin gluten, sin lácteos y keto.'],
+  ['8bef735f-cb28-4329-9b51-4abca7767b3f', 'Boles de coco con lima y cilantro', 'boles-de-coco-y-con-semillas-de-girasol-con-lima-y-cilantro-23', 'Boles de coco con semillas de girasol, lima y cilantro, apta vegana, sin gluten, sin lácteos y keto.'],
+  ['917a6a86-88e9-4c4e-baa5-22f0f5a1c1f5', 'Boles de coco con jengibre', 'boles-de-coco-y-con-semillas-de-girasol-con-jengibre-21', 'Boles de coco con semillas de girasol y jengibre, apta vegana, sin gluten, sin lácteos y keto.'],
+  ['fdc091b2-5f49-42c3-aee0-bc0cb2bc7c4c', 'Boles de coco con semillas de lino', 'boles-de-coco-y-con-semillas-de-girasol-con-semillas-de-lino-24', 'Boles de coco con semillas de girasol y semillas de lino, apta vegana, sin gluten, sin lácteos y keto.'],
 ];
 
 describe('reviewed recipe names and descriptions in the seed', () => {

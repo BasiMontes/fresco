@@ -3,6 +3,7 @@ import type { MenuSemanalPersistido } from '@/lib/api/meal-plan';
 import type { OnboardingProfilePayload } from '@/lib/api/user-profile';
 import type { Database } from '@/lib/supabase/types';
 import { getIsoWeek } from '@/lib/date/iso-week';
+import { householdServings } from '@/lib/grocery/household-servings';
 import { perfilCompraDesde } from '@/lib/grocery/product-compatibility';
 import { costeSemanalEstimado } from '@/lib/grocery/weekly-cost';
 import { advertenciasConPresupuesto, avisoPresupuesto } from '@/lib/menu/budget-warning';
@@ -32,7 +33,7 @@ export function refreshBudgetWarning(
     return { costeEstimado: undefined, advertencias: stored };
   }
   const costeEstimado = costeSemanalEstimado(plan.menu, {
-    numPersonas: dietaryPreferences?.num_personas,
+    numPersonas: householdServings(dietaryPreferences),
     perfil: perfilCompraDesde(dietaryPreferences),
   });
   const advertencias = advertenciasConPresupuesto(stored, avisoPresupuesto(costeEstimado, presupuestoSemanaEuros));

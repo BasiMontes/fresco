@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { PlanningSelectionGrid } from '@/components/onboarding/planning-selection-grid';
 import { Input } from '@/components/ui/input';
 import { NumberStepper } from '@/components/ui/number-stepper';
+import { householdEffectHint } from '@/lib/onboarding/household-effect-hint';
 import { useOnboardingStore } from '@/lib/store/onboarding-store';
 import { HOUSEHOLD_FIELD_MAX } from '@/lib/validation/onboarding';
 
@@ -53,8 +54,8 @@ export function OnboardingStepHousehold({ headingRef, household, presupuestoVali
           <NumberStepper label="Adultos" data-testid="adultos_input" min={1} max={HOUSEHOLD_FIELD_MAX} value={adultos} onChange={setAdultos} invalid={!household.valid} />
         </div>
         <div className="flex flex-col gap-1">
-          <span className="text-body-sm text-tertiary">Niños</span>
-          <NumberStepper label="Niños" data-testid="ninos_input" min={0} max={HOUSEHOLD_FIELD_MAX} value={ninos} onChange={setNinos} invalid={!household.valid} />
+          <span className="text-body-sm text-tertiary">Niños (menores de 12)</span>
+          <NumberStepper label="Niños (menores de 12)" data-testid="ninos_input" min={0} max={HOUSEHOLD_FIELD_MAX} value={ninos} onChange={setNinos} invalid={!household.valid} />
         </div>
       </div>
       {!household.valid && (
@@ -63,9 +64,9 @@ export function OnboardingStepHousehold({ headingRef, household, presupuestoVali
         </p>
       )}
       {/* Verified in generate-meal-plan/menu-selector.ts and generate-shopping-list:
-          num_personas scales quantities and the budget comparison. */}
+          adult servings scale quantities and the budget comparison, a child counting as 0.7. */}
       <p data-testid="household_effect_hint" className="mt-2 text-body-sm text-tertiary">
-        {`Esto cambia tu menú: las cantidades y el coste se calculan para ${personasLabel}.`}
+        {householdEffectHint({ adultos, ninos })}
       </p>
 
       {/* FRESCO-371 (A4-H14): budget is optional again. The engine

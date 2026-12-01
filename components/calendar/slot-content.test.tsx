@@ -38,6 +38,14 @@ describe('SlotContent', () => {
     expect(label).not.toHaveTextContent('por ti');
   });
 
+  // FRESCO-1329
+  test('shows the category with its accent', () => {
+    const recipe = { nombre: 'Yogur con fruta', clasificacion: { categoria: 'lacteos' }, dieta: {} } as unknown as Recipe;
+    renderWithProviders(<SlotContent dia="lunes" tipo="comida" recipe={recipe} estado="pendiente" />);
+
+    expect(screen.getByText('lácteos')).toBeInTheDocument();
+  });
+
   test('an open empty slot keeps reading "Sin receta"', () => {
     renderWithProviders(<SlotContent dia="lunes" tipo="comida" recipe={null} estado="pendiente" />);
 

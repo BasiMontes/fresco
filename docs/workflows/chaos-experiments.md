@@ -79,6 +79,10 @@ Son flujos **a nivel de API** contra la pila local. El tiempo que tarda la inter
 | `edge-stop` | Para el runtime de Edge Functions ~19 s | Las funciones fallan rápido con un 5xx y vuelven en menos de 5 s |
 | `flows` | Ninguno: mide los cuatro flujos completos | Los cuatro terminan bien y dentro de su criterio (véase arriba) |
 | `edge-pause` | Congela el runtime de Edge Functions ~18 s (`docker pause`) | La sonda de la función no recibe respuesta (`000`) mientras dure el corte, y la primera sonda tras reanudar ya responde `404` |
+| `webhook-db-down` | Para la base de datos antes de que llegue el webhook de Stripe | `500`, y el reenvío con la base de vuelta concede Pro (véase S2) |
+| `webhook-db-drop` | Para la base de datos mientras se trata el webhook (tarda algo más de 5 minutos) | `500`, `409` durante 5 minutos y después Pro (véase S2) |
+
+Los dos escenarios `webhook-*` necesitan además el Stripe falso y la aplicación en marcha (véase "Stripe falso").
 
 ---
 
@@ -230,7 +234,7 @@ Leídas del código, no medidas. Hechos de partida: el cliente de Stripe se crea
 
 **Lo que no se midió:** qué corta primero, el SDK o el límite de duración de la función en Vercel. Esta medición es del SDK, solo; el límite de la plataforma depende del plan y no se ha comprobado.
 
-**Lo que no se ejecutó:** el recorrido completo desde la pantalla. Exigiría que la aplicación hablara con un Stripe que no contesta. El cliente se construye en `lib/stripe.ts` sin ninguna opción de entorno para el host y la pila local no trae un Stripe de mentira, así que no se puede redirigir. Véase S2.
+**Lo que no se ejecutó ese día** (ejecutado el 2026-12-01, véase "S1 desde la pantalla"): el recorrido completo desde la pantalla. Exigiría que la aplicación hablara con un Stripe que no contesta. El cliente se construye en `lib/stripe.ts` sin ninguna opción de entorno para el host y la pila local no trae un Stripe de mentira, así que no se puede redirigir. Véase S2.
 
 #### Repetición tras el arreglo (FRESCO-1285, 2026-11-27)
 
@@ -243,14 +247,90 @@ Los 8, 20 y 30 s son topes aprobados por el dueño. La latencia real de Stripe n
 
 ### S2: el webhook no llega, o llega con la base de datos caída
 
-**No se puede ejecutar de punta a punta en la pila local.** El tratamiento de `checkout.session.completed` llama a `stripe.subscriptions.retrieve` (`lib/billing/grant-pro.ts`), y la pila local solo tiene credenciales de Stripe de relleno (`.env.ci`), así que el webhook no llegaría a conceder Pro aunque llegara la firma bien formada.
+**El 2026-11-24 no se podía ejecutar de punta a punta en la pila local.** El tratamiento de `checkout.session.completed` llama a `stripe.subscriptions.retrieve` (`lib/billing/grant-pro.ts`), y la pila local solo tiene credenciales de Stripe de relleno (`.env.ci`), así que el webhook no llegaría a conceder Pro aunque llegara la firma bien formada.
 
 Lo que sí hay, y es mucho:
 
 - `app/api/stripe/webhook/route.test.ts` fija, con simulaciones: una caída de Stripe al consultar el cargo contesta `500` y devuelve la reclamación para que Stripe reintente; si no se puede registrar la reclamación contesta `500` y no procesa nada; un fallo no transitorio (un error, una restricción) se queda en un `200` registrado porque reintentar repetiría el error; una entrega ya procesada no vuelve a disparar el evento de embudo; y la toma de una reclamación caducada se avisa a Sentry.
 - Los escenarios `@requiere-stripe-real` corren cada semana contra `staging` con el modo de pruebas de Stripe (`stripe-e2e.yml`).
 
-Lo que **no** hay, y esto es el hueco: ninguna ejecución con la base de datos realmente caída mientras llega un webhook real. Para cerrarlo hace falta un Stripe falso que pueda contestar a `subscriptions.retrieve` y a `checkout.sessions.create` y, cuando se quiera, no contestar. Es la card FRESCO-1286.
+Lo que **no** había, y esto era el hueco: ninguna ejecución con la base de datos realmente caída mientras llega un webhook firmado. FRESCO-1286 añadió el Stripe falso y lo ejecutó el 2026-12-01 (véase más abajo).
+
+---
+
+## Stripe falso (FRESCO-1286)
+
+Un Stripe de mentira en la propia máquina para ejecutar de punta a punta el pago y el webhook. No usa ninguna clave real y la aplicación no llama a Stripe ni a ningún otro tercero con clave (`next dev` sí puede descargar las fuentes de Google).
+
+### Cómo arrancarlo
+
+Desde una copia del repositorio **sin** `.env`, `.env.local` ni `.env.development*` (un worktree nuevo vale), en tres terminales:
+
+1. `supabase start -x realtime,storage-api,imgproxy,studio,inbucket,logflare,vector` (en una base recién creada, `supabase db reset`).
+2. `bun run chaos:fake-stripe`: escucha en `127.0.0.1:12111`.
+3. `scripts/chaos/stripe-app.sh`: la aplicación en el puerto 3100. Se niega a arrancar si hay un fichero `.env` que Next cargaría y solo le pasa las variables que lista al final.
+
+Para entrar en la aplicación se usan las cuentas sembradas de la pila local (`sh -c 'set -a; . ./.env.ci; set +a; bun scripts/seed-e2e-users.ts'`). La primera entrada de una cuenta sembrada enseña los términos, el aviso de cookies y un recorrido guiado que lleva a `/menu` hasta que se cierra (`Escape`). Al terminar, para los dos procesos y, si `next dev` ha cambiado `AGENTS.md`, descarta ese cambio.
+
+El Stripe falso firma los webhooks con su propio secreto fijo (`whsec_fake_local`) y no lee ninguno de la terminal.
+
+El Stripe falso se maneja con `POST /_control/fault` (`{"mode": "ok" | "silent" | "slow", "delayMs": 6000, "match": "GET /v1/subscriptions/"}`), `GET /_control/requests`, `POST /_control/sessions/<id>/complete` y `POST /_control/events/<id>/deliver`. No reenvía solo: cada reenvío es otra llamada a `deliver`. No sirve reembolsos, disputas ni la lectura de cliente del cron de conciliación.
+
+### S1 desde la pantalla: hipótesis escritas antes de ejecutar (2026-12-01)
+
+Cuenta Free, `/profile`, resumen previo al pago abierto con el Stripe falso respondiendo; el fallo se activa antes de pulsar el botón de pago.
+
+| # | Stripe falso | Hipótesis |
+|---|---|---|
+| S1e | responde | El botón lleva a la página de pago del Stripe falso y el plan sigue en Free (aún no ha llegado el webhook) |
+| S1f | mudo | A unos 17 s sale "No se pudo iniciar el pago. Inténtalo de nuevo.", el botón vuelve a funcionar y el plan sigue en Free |
+| S1g | lento, 6 s por llamada | A los 20 s sale "Está tardando más de lo normal. Inténtalo de nuevo.". El servidor sigue trabajando después y puede crear la sesión de pago que ya nadie espera. El plan sigue en Free |
+| S1h | responde otra vez | El reintento llega a la página de pago y queda una sola sesión de pago abierta |
+
+### Resultados de S1 desde la pantalla (ejecutados el 2026-12-01)
+
+Pila local, cuenta Free sembrada, `next dev` en el puerto 3100 con `scripts/chaos/stripe-app.sh`, Playwright. Las cuatro hipótesis se cumplieron.
+
+| # | ¿Se cumplió? | Qué pasó |
+|---|---|---|
+| S1e | Sí | Precios y resumen servidos por el Stripe falso; el botón llegó a la página de pago falsa en 0,9 s y el plan siguió en Free |
+| S1f | Sí | A los 17,2 s salió "No se pudo iniciar el pago. Inténtalo de nuevo." con el botón activo. El falso recibió 2 intentos de `customers/search` (8 s cada uno) y la ruta contestó `500` |
+| S1g | Sí | A los 20,9 s salió "Está tardando más de lo normal. Inténtalo de nuevo.". El servidor siguió: creó la sesión de pago unos 3 s antes de que la pantalla se rindiera y mandó la llamada que expira la anterior unos 3 s después. Son 5 llamadas en serie, unos 30 s en total |
+| S1h | Sí | El reintento llegó a la página de pago. En el falso quedaron 2 sesiones expiradas y 1 abierta; en la base, `plan = free` y sin suscripción |
+
+**Sin llamadas a terceros:** con la aplicación en marcha, las conexiones TCP establecidas de su grupo de procesos, miradas dos veces, iban solo a `127.0.0.1`.
+
+**Observación, sin comprobar en Vercel:** en S1g el recorrido completo dura unos 30 s, lo mismo que el `maxDuration` de la ruta, que `next dev` no aplica. La línea de registro de Next para esa petición (`200 in 20.0s`) no refleja ese tiempo.
+
+### S2 con la base de datos caída: hipótesis escritas antes de ejecutar (2026-12-01)
+
+Leídas del código, no medidas. El webhook comprueba el modo de Stripe (lee la base) antes de reclamar el evento.
+
+| # | Corte | Hipótesis |
+|---|---|---|
+| S2a | Base parada antes de que llegue el evento | `500`, sin llamadas a Stripe y sin reclamación guardada. Con la base de vuelta, el reenvío contesta `200` y la cuenta pasa a Pro |
+| S2b | Base parada mientras se trata (Stripe falso lento en `subscriptions.retrieve`) | `500`. La reclamación no se puede devolver, así que un reenvío en los 5 minutos siguientes recibe `409` y, pasado ese plazo, `200` y Pro. Riesgo: si el error de la base no se reconoce como pasajero (`lib/billing/db-errors.ts`; el 2026-11-22 una base reiniciándose contestó `400` en lecturas), el webhook contesta `200`, Stripe no reintenta y quien pagó se queda en Free |
+
+### Resultados de S2 (ejecutados el 2026-12-01)
+
+Pila local, `scripts/chaos/local.sh webhook-db-down` y `webhook-db-drop`, con una cuenta desechable; el plan y la reclamación se leen de la base.
+
+| # | ¿Se cumplió? | Qué pasó |
+|---|---|---|
+| S2a | Sí | `500` "No se pudo comprobar el modo de Stripe.", 0 llamadas a Stripe y sin reclamación. Con la base de vuelta, el reenvío contestó `200`, la cuenta pasó a Pro y la reclamación quedó completada |
+| S2b | No: se cumplió el riesgo | La primera entrega contestó `200`, con `plan = free` y la reclamación abierta (`completed_at` vacío). El reenvío inmediato recibió `409` y el de los 314 s, `200` y Pro. Los reenvíos los hace el script: tras un `200`, Stripe no reintentaría |
+
+**Debilidad: FRESCO-1335.** El error de la base llegó con `code` y `message` vacíos y `isTransientDatabaseError` lo tomó por definitivo. Devolver la reclamación también falló, esta vez con `PGRST001`. Leído en el código, no ejecutado: el barrido diario de `stripe-reconcile` (ventana de 48 h) concedería Pro más tarde.
+
+**Pasada descartada:** la primera ejecución de S2a no vale. El Stripe falso firmaba con el `STRIPE_WEBHOOK_SECRET_DEV` que exportaba la terminal (la aplicación contestó `400` "Firma inválida.") y la cuenta de prueba no llegó a tener perfil. Las dos cosas se corrigieron antes de las ejecuciones de la tabla.
+
+### 2026-12-01: `webhook-db-drop` repetido tras corregir FRESCO-1335
+
+| Escenario | ¿Se cumplió la hipótesis? | Qué pasó |
+|---|---|---|
+| S2b (`webhook-db-drop`) | Sí | Hipótesis: la base se para mientras se trata el evento y la primera entrega ya contesta `500`. Resultado: `500` "Servicio no disponible, se reintentará.", el reenvío inmediato `409` y el de los 314 s `200`, con `plan = pro` y la reclamación completada. La aplicación registró el mismo error vacío que en la ejecución anterior (`code` y `message` vacíos), y devolver la reclamación volvió a fallar con `PGRST001` |
+
+**Causa:** con una pareja desechable de Postgres y PostgREST (las imágenes de la pila local), ese objeto vacío llegó con estado `400` mientras la base se paraba, en 2 de 5 pasadas y solo en escrituras. En esta pila apareció unos segundos después de la parada; por qué ahí no sale al instante no está explicado. `isTransientDatabaseError` (`lib/billing/db-errors.ts`) trata ahora como pasajero un error de base sin mensaje.
 
 ---
 
@@ -290,7 +370,7 @@ Lo ejecuta la sesión de trabajo justo antes de la auditoría, con la pila local
 4. Por cada debilidad, abre una card o escribe un test de regresión; un hallazgo sin tarea se olvida. Si el usuario la ve (un mensaje falso, una marca que se revierte, una pantalla que no cuadra con la base de datos), la card es un `Error`, no una `Tarea`: así le aplican la fila de defecto de `.context/backlog/definition-of-done.md` y `bun run jira:closure-evidence` (decisión del dueño del 2026-11-24, auditoría 11).
 5. Después del arreglo, repite el experimento y apunta una fila fechada nueva en el registro antes de cerrar la card: esa fila es la prueba de que ya no se reproduce. Un despliegue en verde no lo es.
 
-Hipótesis pendientes de ejecutar: el webhook de Stripe con la base de datos caída y el pago desde la pantalla con Stripe sin responder (FRESCO-1286). El corte de red a mitad de una escritura y la llamada a Stripe que no contesta ya están en las secciones de arriba.
+Hipótesis pendientes de ejecutar: ninguna de las escritas en este documento.
 
 ---
 

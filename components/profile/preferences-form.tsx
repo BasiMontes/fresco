@@ -91,9 +91,8 @@ function samePlanningSelection(a: PlanningSelection, b: PlanningSelection): bool
 
 /**
  * FRESCO-216: only the fields this form actually exposes can go dirty —
- * `num_personas`/`adultos`/`ninos`/`ingredientes_odiados`/`cocinas_favoritas`
- * (and the optional onboarding-only fields) round-trip through `preferences`
- * state unchanged, so comparing the full object would never disagree with
+ * `ingredientes_odiados`/`cocinas_favoritas` (and the optional onboarding-only
+ * fields) round-trip through `preferences` state unchanged, so comparing the full object would never disagree with
  * this narrower check but would also silently start relying on those fields
  * staying untouched forever.
  */
@@ -123,10 +122,10 @@ function isPreferencesDirty(current: OnboardingProfilePayload, initial: Onboardi
  * `components/profile/nombre-form.tsx` exactly.
  *
  * The dietary flags, `alergenos`, and (FRESCO-153, FRESCO-199) the meal/day
- * planning selection are editable here — household size and disliked ingredients
- * stay onboarding-only, but their current values are still carried in
- * `preferences` state so a save round-trips them unchanged through
- * `upsertUserProfile`. FRESCO-1282 adds the goal, the cooking level and the
+ * planning selection are editable here. Disliked ingredients stay onboarding-only,
+ * but their current values are still carried in `preferences` state so a save
+ * round-trips them unchanged through `upsertUserProfile`. The household is edited
+ * on `HouseholdCard` (FRESCO-1333) and is not part of this save. FRESCO-1282 adds the goal, the cooking level and the
  * favourite cuisines for Pro; Free sees them read-only with a link to Pro.
  */
 export function PreferencesForm({ initialPreferences, hasHealthDataConsent, isPro }: PreferencesFormProps) {
@@ -293,7 +292,8 @@ export function PreferencesForm({ initialPreferences, hasHealthDataConsent, isPr
       // FRESCO-1282: the form reads `objetivo` and `nivel_experiencia` so it can show them, but a save that did not
       // edit them must not send them: an omitted key stays out of the upsert's SET clause, so a stale tab or a plan
       // downgrade between load and save cannot overwrite a newer value. Free never edits them.
-      const { objetivo, nivel_experiencia: nivelExperiencia, ...rest } = preferences;
+      // FRESCO-1333: the household has its own card; sending the counts loaded here would undo a newer save.
+      const { objetivo, nivel_experiencia: nivelExperiencia, num_personas: _personas, adultos: _adultos, ninos: _ninos, ...rest } = preferences;
       await upsertUserProfile(isPro && isSoftPreferencesDirty(preferences, initialPreferences)
         ? { ...rest, objetivo, nivel_experiencia: nivelExperiencia }
         : rest);
