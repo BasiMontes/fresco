@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { AvailableRecipesCard } from '@/components/menu/available-recipes-card';
-import { CalendarSuggestionBanner } from '@/components/menu/calendar-suggestion-banner';
 import { LatestRecipesSection } from '@/components/menu/latest-recipes-section';
 import { MenuHeader } from '@/components/menu/menu-header';
 import { MenuNoPlanView } from '@/components/menu/menu-no-plan-view';
@@ -89,10 +88,7 @@ export default async function MenuPage() {
       <PushOpenedTracker />
       <MenuHeader nombre={nombre} hasUnseenNotifications={hasUnseenNotifications} />
 
-      <div className="space-y-4">
-        <CalendarSuggestionBanner />
-        <PushPromptBanner isGuest={isAnonymous} />
-      </div>
+      <PushPromptBanner isGuest={isAnonymous} />
 
       {/* FRESCO-451 (slice 4/5): gap-8 left each StatTile's top hairline
           reading as a disconnected dash instead of "one unit divided by

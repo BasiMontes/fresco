@@ -658,31 +658,31 @@ Escenario: Los iconos de favoritos y notificaciones de Inicio navegan a sus pant
 
 **Automatización:** Manual, no automatizado aún. Mismos iconos también corregidos de tamaño/grosor el 2026-08-06 (FRESCO-85/86/87: 22px + `stroke-width` 3, antes 17.6px/20px con trazo de 2px que leía "pálido"). El fix real necesitó un `safelist: ['lucide']` en `tailwind.config.ts` porque Tailwind purgaba la clase `.lucide` — inyectada en runtime por `lucide-react`, invisible al escaneo estático de `content`.
 
-### 4.4 La sugerencia de Calendario en Inicio lleva directo al plan semanal
+### 4.4 Desde Inicio se llega al plan semanal por la navegación, sin tarjeta de sugerencia
 
-**Tags:** `@panel-inicio` `@verificado-manual-2026-08-03`
+**Tags:** `@panel-inicio` `@verificado-manual-2026-08-03` `@automatizado`
 
 ```gherkin
-Escenario: La sugerencia de Calendario en Inicio lleva directo al plan semanal
-  Dado que el usuario está en /menu (Inicio) y ve el banner de sugerencia
-  Cuando toca el botón "Ver mi plan semanal"
+Escenario: Desde Inicio se llega al plan semanal por la navegación, sin tarjeta de sugerencia
+  Dado que el usuario está en /menu (Inicio)
+  Cuando toca "Calendario" en la navegación
   Entonces es llevado directamente a /calendar
 ```
 
-**Automatización:** Manual, no automatizado aún.
+**Automatización:** `tests/steps/panel-inicio.steps.ts` (reescrito en FRESCO-1341).
 
-### 4.5 El banner de sugerencia de Calendario se muestra aunque no exista un menú generado todavía
+### 4.5 Sin menú generado, Inicio muestra el estado vacío con su botón de generar
 
-**Tags:** `@panel-inicio` `@edge-case` `@verificado-manual-2026-08-03`
+**Tags:** `@panel-inicio` `@edge-case` `@verificado-manual-2026-08-03` `@solo-manual`
 
 ```gherkin
-Escenario: El banner de sugerencia de Calendario se muestra aunque no exista un menú generado todavía
+Escenario: Sin menú generado, Inicio muestra el estado vacío con su botón de generar
   Dado que el usuario no tiene un menú generado para esta semana
   Cuando abre /menu (Inicio)
-  Entonces ve el banner de sugerencia de todas formas, junto al estado vacío
+  Entonces ve el estado vacío con su botón de generar
 ```
 
-**Automatización:** Manual, no automatizado aún.
+**Automatización:** cubierto por `components/menu/menu-no-plan-view.test.tsx` (reescrito en FRESCO-1341).
 
 ### 4.6 Inicio muestra el número real de recetas disponibles para el perfil del usuario
 

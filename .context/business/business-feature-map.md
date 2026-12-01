@@ -1155,11 +1155,11 @@ The prior version (2026-08-07) predated six epics and one re-audit remediation w
 | Aspect | Value |
 |---|---|
 | **Status** | Stable |
-| **UI** | `SavingsEstimateCards`, `CalendarSuggestionBanner` — `/menu` |
-| **Evidence** | `components/menu/{savings-estimate-cards,calendar-suggestion-banner}.tsx`; FRESCO-56/58/75 |
+| **UI** | `SavingsEstimateCards` — `/menu` |
+| **Evidence** | `components/menu/savings-estimate-cards.tsx`; FRESCO-56/58/75 |
 
 - [x] One computed tile: "Gasto semanal estimado" (FEAT-089). The 3 fixed illustrative cards (spend/savings/time) this entry described were removed in FRESCO-792 (audit-6 A6-P5): none had a source
-- [x] Always-visible banner pointing at `/calendar`
+- [x] The always-visible banner pointing at `/calendar` (FRESCO-56) was removed in FRESCO-1341: the calendar is reached from the navigation
 
 #### FEAT-077 — Progressive Signup Prompt
 | Aspect | Value |
