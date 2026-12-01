@@ -226,14 +226,15 @@ describe('SidebarAccount', () => {
       expect(useAccountModalStore.getState().requested).toBe('configuracion');
     });
 
-    // FRESCO-849: the menu entries are text only (founder's call); the red colour
-    // and the last position already say it is the way out.
-    test('no menu entry carries an icon, "Cerrar sesión" included', async () => {
+    // FRESCO-1339 (founder's call, replaces the text-only menu of FRESCO-849).
+    test('every menu entry carries a decorative icon and shares one row shape', async () => {
       renderWithProviders(<SidebarAccount {...BASE_PROPS} />);
       await setupUser().click(screen.getByTestId('sidebar_account_trigger'));
 
       for (const id of ['upgrade_to_pro_button', 'popover_item_perfil', 'popover_item_configuracion', 'popover_item_faq', 'sidebar_logout_button']) {
-        expect(screen.getByTestId(id).querySelector('svg')).toBeNull();
+        const entry = screen.getByTestId(id);
+        expect(entry.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+        expect(entry).toHaveClass('px-3', 'min-h-[44px]', 'text-label', 'text-left');
       }
     });
 
