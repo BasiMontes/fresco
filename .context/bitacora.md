@@ -268,3 +268,9 @@ Historia archivada:
 - Qué: la entrada del 2026-12-01 (línea 262) decía que `BasiMontes-patch-1` quitaba el copyright de UPEX Galaxy de `LICENSE`, como si borrar la rama conservara la línea. No era así: el cambio ya estaba en `main` (commit `1cfac440`, edición web directa) cuando se borró la rama. Se restaura la línea 3 de `LICENSE` y un test (`scripts/license-notice.test.ts`) falla si desaparece.
 - Por qué: la limpieza no miró `main` antes de borrar. La licencia MIT exige conservar el aviso y el repositorio, público, distribuye código del boilerplate (`cli/`). Hallazgo F1 de las auditorías 12 y 13.
 - Siguiente: fusionar el PR a `staging` y promover a `main` en el siguiente lote; la tarjeta pasa a Finalizada cuando `origin/main` lleve las dos líneas.
+
+## 2026-12-01 - Lote de la auditoría 12 y 13 en producción (FRESCO-1347, 1348, 1350, 1351, 1356)
+
+- Qué: aviso de UPEX Galaxy restaurado en `LICENSE` con su test (#1149); `adr:check` avisa de revisiones de ADR vencidas y ADR-0037 con nueva fecha, 2026-12-23 (#1150); las invariantes del asesor de Supabase se comprueban cada semana (#1151); `jira:closure-evidence` ejecuta la consulta del §5 y las ocho tarjetas sin criterio ya lo tienen (#1152); check `spec-compliance` que exige el registro en las PR `feat` y `fix` (#1153). Informes de las auditorías 12 y 13 subidos al repo.
+- Por qué: remediación decidida por el owner de las auditorías 12 y 13 (EPIC FRESCO-1343, objetivo 4,73 en la próxima auditoría regular).
+- Siguiente: aplicar `spec-compliance` como check obligatorio (`bun run git:checks apply --yes`, con confirmación), lanzar a mano `hosted-advisor-invariants.yml` ya en main y, después, FRESCO-1355, 1354, 1353, 1352, 1349 y 1357; el 2026-12-23, la revisión de Consum (FRESCO-1344).
