@@ -239,3 +239,8 @@ Historia archivada:
 - Qué: el hogar (adultos y niños) se edita desde /profile/preferences y cambiarlo marca como desactualizadas las listas de la semana en curso y siguientes (PR #1137, f56972d2). Migración 20261130160000 aplicada a mano antes de promover; promoción con git:promote a a0400378, que subió también las dos PRs de FRESCO-1286. Retest en fresco-pre superado.
 - Por qué: el hogar solo se podía fijar en el onboarding y una lista ya generada quedaba escalada para el hogar anterior; el dueño aprobó merge, migración, promoción y cierre.
 - Siguiente: el retest no fue independiente. Sin probar: conservar productos añadidos desde sugerencias y las listas de semanas pasadas en hosted. El aviso promete conservar lo marcado como comprado, pero desmarca si la cantidad crece (diseño de FRESCO-1010); sin ticket.
+
+## 2026-12-01 - FRESCO-1286 Finalizada: Stripe falso y experimentos S1 y S2
+- Qué: Stripe falso local, arrancador de la app sin claves reales y escenarios del webhook con la base caída (PRs #1138, #1139 y #1140, df294523). S1 cumplió sus 4 hipótesis y S2a la suya; S2b no: el webhook contesta 200 si la base cae a mitad del tratamiento (FRESCO-1335). #1138 y #1139 ya están en main; #1140 solo en staging.
+- Por qué: el pago desde la pantalla y el webhook con la base caída no se podían ejecutar de punta a punta sin un Stripe propio.
+- Siguiente: arreglar FRESCO-1335 y repetir webhook-db-drop; decidir si algún experimento entra en el CI. La terminal del dueño exporta STRIPE_WEBHOOK_SECRET_DEV: las herramientas locales no deben leerlo.
