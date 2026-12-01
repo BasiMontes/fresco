@@ -480,7 +480,9 @@ Jira / `.context/qa/regression.feature`, not re-listed here.
 - **Layout.** Desktop: `sidebar` on `primary` green background (`Logo negativo`), nav items with a
   pill highlight on the active item (`aria-current="page"` — TECHDEBT-FRESCO-40), `sidebar-account`
   block at the bottom (name + email + plan tag + logout; hierarchy per DEFECT-FRESCO-202;
-  no blank email — DEFECT-FRESCO-111/178). **Collapsible to a `w-16` icon rail (FRESCO-485):** a
+  no blank email — DEFECT-FRESCO-111/178). Its popover menu lists `Mejorar plan` (Free only), `Perfil`,
+  `Configuración`, `FAQ` and `Cerrar sesión` as left-aligned rows of one shape, each with a decorative
+  icon, amber (`accent-2-700`) only on `Mejorar plan` (FRESCO-1339). **Collapsible to a `w-16` icon rail (FRESCO-485):** a
   `PanelLeft*` toggle at the top (aligned with the logo, 44px, `aria-expanded`) switches the aside
   between `w-64` and `w-16`; the preference is a cookie (`lib/layout/sidebar-preference.ts`) read
   server-side in `app/(app)/layout.tsx` so the rail width is correct on the first byte. Collapsed:
