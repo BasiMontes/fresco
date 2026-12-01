@@ -42,5 +42,12 @@ export function isTransientDatabaseError(error: unknown): boolean {
       || TRANSIENT_SQLSTATES.has(code)
       || TRANSIENT_SQLSTATE_CLASSES.some(sqlstateClass => code.startsWith(sqlstateClass));
   }
+  // FRESCO-1335: PostgREST 14 answered 400 with every field empty while the database was going
+  // away, and postgrest-js turns a non-2xx answer with no body into `{ message: '' }`. A real
+  // refusal from Postgres or PostgREST names itself, so an error that says nothing is retried.
+  // Our own `Error`s are left out: those are bugs, whatever their message.
+  if (message === '') {
+    return !(error instanceof Error);
+  }
   return typeof message === 'string' && TRANSIENT_MESSAGE.test(message);
 }
