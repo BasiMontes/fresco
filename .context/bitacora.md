@@ -250,3 +250,9 @@ Historia archivada:
 - Qué: PR #1141 fusionada en `staging` (`181b1038`). Un error de base sin mensaje cuenta como pasajero y el webhook contesta `500`; experimento `webhook-db-drop` repetido y anotado.
 - Por qué: PostgREST puede contestar `400` con todos los campos vacíos mientras la base se para; el webhook contestaba `200`, Stripe no reintentaba y quien pagaba se quedaba en Free.
 - Siguiente: promocionar `staging` a `main` y cerrar la ficha.
+
+## 2026-12-01 - Despliegue 2cca1d18 a producción: FRESCO-1335 y FRESCO-1338 cerradas
+
+- Qué: promoción de 8 commits a `main` y `dev` (despliegue `8194994343`, `/` y `/login` 200). Incluye el webhook de Stripe ante un error de base vacío (1335), `/menu` solo con las comidas del día (1338) y los PR #1143 y #1144 de la otra terminal. Publicadas además 4 imágenes de arcilla.
+- Por qué: un pago podía quedarse sin reintento y `/menu` enseñaba una tarjeta vacía.
+- Siguiente: imágenes 4, 7 y 13 con cupo nuevo; fusionar #1127, aplicar la migración `20261130150000` y las imágenes de los desayunos.
