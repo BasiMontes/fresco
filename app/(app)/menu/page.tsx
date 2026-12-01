@@ -113,7 +113,7 @@ export default async function MenuPage() {
       {/* FRESCO-1000: the promise is "we filter by what each recipe declares", never "this is safe". */}
       <AllergenReminder />
 
-      <MenuTodaysMeals plan={plan} dietaryPreferences={dietaryPreferences} favoriteIds={favoriteIds} mondayIso={mondayIso} hoyIso={hoyEnMadrid()} />
+      <MenuTodaysMeals plan={plan} favoriteIds={favoriteIds} mondayIso={mondayIso} hoyIso={hoyEnMadrid()} />
 
       <LatestRecipesSection recipes={ultimasRecetas} favoriteRecipeIds={favoriteIds} />
     </div>
