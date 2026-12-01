@@ -50,14 +50,6 @@ Given(/^que el usuario está en \/menu \(Inicio\)$/, async ({ page, request, tes
   await loginAndGoToInicio(page, testUser);
 });
 
-Given(/^que el usuario está en \/menu \(Inicio\) y ve el banner de sugerencia$/, async ({ page, request, testUserFactory }) => {
-  const testUser = await testUserFactory();
-  ctx.testUser = testUser;
-  await seedFullWeekMenu(request, testUser);
-  await loginAndGoToInicio(page, testUser);
-  await expect(page.getByTestId('calendar_suggestion_banner')).toBeVisible();
-});
-
 Given(/^que el usuario tiene alérgenos e ingredientes marcados en su perfil$/, async ({ request, testUserFactory }) => {
   const testUser = await testUserFactory();
   ctx.testUser = testUser;
@@ -107,8 +99,9 @@ When(/^toca el icono de favoritos o el de notificaciones de la cabecera$/, async
   await page.getByTestId('favoritos_button').click();
 });
 
-When(/^toca el botón "Ver mi plan semanal"$/, async ({ page }) => {
-  await page.getByTestId('calendar_suggestion_banner').getByRole('link', { name: 'Ver mi plan semanal' }).click();
+When(/^toca "Calendario" en la navegación$/, async ({ page }) => {
+  await expect(page.getByRole('link', { name: 'Ver mi plan semanal' })).toHaveCount(0);
+  await page.getByRole('link', { name: 'Calendario', exact: true }).filter({ visible: true }).click();
 });
 
 When(/^toca la card$/, async ({ page }) => {

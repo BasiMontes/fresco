@@ -4,7 +4,6 @@ import { CalendarGrid } from '@/components/calendar/calendar-grid';
 import { DeleteWeekButton } from '@/components/calendar/delete-week-button';
 import { WeekNavigation } from '@/components/calendar/week-navigation';
 import { AvailableRecipesCard } from '@/components/menu/available-recipes-card';
-import { CalendarSuggestionBanner } from '@/components/menu/calendar-suggestion-banner';
 import { LatestRecipesSection } from '@/components/menu/latest-recipes-section';
 import { SavingsEstimateCards } from '@/components/menu/savings-estimate-cards';
 import { FavoriteRecipeCard } from '@/components/recipe/favorite-recipe-card';
@@ -51,7 +50,6 @@ export function MenuPageFixture() {
         </div>
       </div>
 
-      <CalendarSuggestionBanner />
       <AvailableRecipesCard count={625} />
       <SavingsEstimateCards costeEstimado={45} />
 

@@ -24,11 +24,7 @@ export function MenuNoPlanView({ semanaIso, mondayIso, recetasDisponibles, ultim
       <PushOpenedTracker />
       {/* FRESCO-297: with no plan for this week, the empty state and its
       "Generar mi menú" CTA are the primary action — they lead, above the
-      profile-based value indicators. The CalendarSuggestionBanner
-      ("Retoma la organización de tu semana" / "Ver mi plan semanal") is
-      deliberately NOT rendered in this branch: it implies a plan already
-      exists to resume, which is exactly the contradiction the user hit
-      ("estaba dentro sin menú"). It stays in the has-plan view. */}
+      profile-based value indicators. */}
       <NoMenuEmptyState
         data-testid="menu_empty_state"
         titleAs="h1"
