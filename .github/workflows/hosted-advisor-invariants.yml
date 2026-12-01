@@ -1,0 +1,100 @@
+name: Hosted advisor invariants
+
+# FRESCO-1356 (audits 12 and 13, finding F5). docs/workflows/supabase-advisor-accepted.md accepts a
+# family of Supabase security-advisor warnings for as long as a read-only query returns no rows. Nobody
+# ran the queries, so when FRESCO-1315 opened the recipe catalogue to every session the invariant failed
+# for five days unseen. This job runs every `sql` block of that page against the hosted project, read
+# only, and fails when one returns a violation or cannot run.
+#
+# It is not in pr-check.yml because it needs a token for the production project (ADR-0017). What it
+# checks and how to repeat it by hand: docs/workflows/supabase-advisor-accepted.md.
+#
+# Required repo secrets (the same two the nightly allergen audit already reads):
+#   SUPABASE_ACCESS_TOKEN   personal access token (supabase.com/dashboard/account/tokens)
+#   SUPABASE_DB_PASSWORD    database password for project jdqemhewjrjuopssdurn (needed by `supabase link`)
+
+on:
+  schedule:
+    - cron: '47 5 * * 1' # every Monday 05:47 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  invariants:
+    name: advisor invariants over the hosted project
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Third-party actions pinned by commit SHA, not a mutable tag (FRESCO-417 / A4-L16).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Read-only job: no push, no authenticated git op after checkout.
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: '1.4.4'
+
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 2.109.1
+
+      - name: Guard — secrets present
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          missing=0
+          [ -n "$SUPABASE_ACCESS_TOKEN" ] || { echo "::error::secret SUPABASE_ACCESS_TOKEN is not set"; missing=1; }
+          [ -n "$SUPABASE_DB_PASSWORD" ] || { echo "::error::secret SUPABASE_DB_PASSWORD is not set"; missing=1; }
+          [ "$missing" = 0 ] || exit 1
+
+      - name: Link to the production project
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: supabase link --project-ref jdqemhewjrjuopssdurn
+
+      - name: Run the invariant queries (read-only SELECTs)
+        id: invariants
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        # `set -o pipefail` so the step fails on the script's exit, not `tee`'s. The script exits 2
+        # when a query cannot run, so a failed read can never read as a clean project.
+        run: |
+          set -o pipefail
+          bun scripts/check-supabase-advisor-invariants.ts 2>&1 | tee invariants-report.txt
+
+      - name: Open or update the drift issue
+        # One issue at a time: every red week comments on it instead of stacking new ones.
+        if: failure() && steps.invariants.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create hosted-advisor-drift --color b60205 --description "A Supabase advisor invariant of docs/workflows/supabase-advisor-accepted.md no longer holds" 2>/dev/null || true
+          number=$(gh issue list --label hosted-advisor-drift --state open --json number --jq '.[0].number // empty')
+          summary=$(grep -E '^(FAIL|check-supabase-advisor-invariants)' invariants-report.txt | head -3 | tr '\n' ' ')
+          if [ -z "$number" ]; then
+            body=$(printf '`scripts/check-supabase-advisor-invariants.ts` found an accepted advisor warning whose invariant no longer holds, on [run %s](%s).\n\n%s\n\nA row is a regression: investigate it, then fix it or change the page (`docs/workflows/supabase-advisor-accepted.md`) with the reason. This issue stays open until a week comes back clean.' \
+              "${{ github.run_id }}" "$RUN_URL" "$summary")
+            gh issue create \
+              --title "A hosted Supabase advisor invariant no longer holds" \
+              --label hosted-advisor-drift \
+              --body "$body"
+            exit 0
+          fi
+          gh issue comment "$number" --body "Still red on [run ${{ github.run_id }}]($RUN_URL): $summary"
+
+      - name: Close the drift issue once the invariants hold
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          for number in $(gh issue list --label hosted-advisor-drift --state open --json number --jq '.[].number'); do
+            gh issue close "$number" --comment "Clean on [run ${{ github.run_id }}]($RUN_URL): every advisor invariant holds."
+          done

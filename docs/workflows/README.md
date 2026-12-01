@@ -18,7 +18,7 @@
 | [sulphite-meat-review.md](./sulphite-meat-review.md) | Qué preparados cárnicos exigen `sulfitos` y por qué |
 | [hosted-auth-settings.md](./hosted-auth-settings.md) | El check semanal de los ajustes de Auth del proyecto alojado |
 | [stripe-go-live.md](./stripe-go-live.md)         | El guard del modo de Stripe y el orden del paso a live      |
-| [supabase-advisor-accepted.md](./supabase-advisor-accepted.md) | Los avisos del asesor de seguridad de Supabase que se aceptan y por qué |
+| [supabase-advisor-accepted.md](./supabase-advisor-accepted.md) | Los avisos del asesor de seguridad de Supabase que se aceptan y por qué, con la consulta semanal que comprueba cada uno |
 | [sync-openapi-guide.md](./sync-openapi-guide.md) | `bun run api:sync`: sincronizar el spec OpenAPI y sus tipos |
 
 ---

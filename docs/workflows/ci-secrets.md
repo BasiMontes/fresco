@@ -15,6 +15,7 @@ A workflow triggered by `pull_request` references **no secret**. `scripts/ci-sec
 | `stripe-e2e.yml` | `schedule`, `workflow_dispatch` | `LIVE_E2E_ENV_FILE` | real Stripe test-mode account |
 | `edge-functions-drift.yml` | `schedule`, `workflow_dispatch`, `push` | `SUPABASE_ACCESS_TOKEN` | deploys edge functions |
 | `hosted-auth-settings-check.yml` | `schedule`, `workflow_dispatch` | `SUPABASE_ACCESS_TOKEN` | read-only: reads the hosted Auth settings (FRESCO-1090) |
+| `hosted-advisor-invariants.yml` | `schedule`, `workflow_dispatch` | `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` | read-only: runs the advisor invariant queries against the hosted project (FRESCO-1356); same two secrets as the nightly allergen audit |
 | `migration-drift-check.yml` | `schedule`, `workflow_dispatch`, `push` | `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` | |
 | `db-backup.yml` | `schedule`, `workflow_dispatch` | R2 keys, `SUPABASE_DB_PASSWORD`, `BACKUP_PASSPHRASE` | |
 | `refresh-mercadona-catalog.yml`, `refresh-consum-catalog.yml`, `refresh-supermarket-prices.yml` | `schedule` / `workflow_dispatch` | `CATALOG_REFRESH_TOKEN`; `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` | |

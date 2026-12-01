@@ -8,7 +8,7 @@ How to use it:
 2. A finding of a family below is accepted only while its check query returns **no rows**. A row is a regression: investigate it.
 3. A finding of a family that is not below is new: investigate, then either fix it or add its family here with the reason and a check.
 
-The page lists families and invariants, never the current count or the table names, because those change with every migration (the advisor and the queries are the source of truth). The queries are read-only and run through `execute_sql`; they touch no data.
+The page lists families and invariants, never the current count or the table names, because those change with every migration (the advisor and the queries are the source of truth). The queries are read-only and run through `execute_sql`; they touch no data. `bun scripts/check-supabase-advisor-invariants.ts` runs every `sql` block of this page against the linked hosted project every week (`.github/workflows/hosted-advisor-invariants.yml`, FRESCO-1356) and fails on a violation, so add a new family's check as one more `sql` block with a single statement. A block returns no rows, or only `false` columns.
 
 ## `authenticated_security_definer_function_executable` (WARN)
 
@@ -24,7 +24,7 @@ where n.nspname = 'public' and p.prosecdef
 
 ## `auth_allow_anonymous_sign_ins` (WARN)
 
-**Accepted because** a guest (ADR-0003) signs in anonymously and gets the `authenticated` role with an `is_anonymous` claim, so the advisor flags every policy `TO authenticated`. Those policies are either own-row (`auth.uid()` in the check or the filter) or `SELECT`-only on shared catalog tables (supermarket data and the ingredient-to-product match), which hold no personal data. The two `cron` tables it also lists belong to the `pg_cron` extension; `anon` and `authenticated` have no `USAGE` on the `cron` schema, so the API roles cannot reach them.
+**Accepted because** a guest (ADR-0003) signs in anonymously and gets the `authenticated` role with an `is_anonymous` claim, so the advisor flags every policy `TO authenticated`. Those policies are either own-row (`auth.uid()` in the check or the filter) or `SELECT`-only on shared catalog tables (supermarket data, the ingredient-to-product match and the recipe catalogue), which hold no personal data. The recipe catalogue is open to every session since migration `20261126210000` (FRESCO-1315): menus already generated point to recipes that were later retired, so a signed-in user must be able to read all of them, not only the active ones. The policy is `SELECT` only and the table has no personal column. The two `cron` tables it also lists belong to the `pg_cron` extension; `anon` and `authenticated` have no `USAGE` on the `cron` schema, so the API roles cannot reach them.
 
 ```sql
 -- policies TO authenticated that are neither own-row nor a SELECT on the shared catalog tables
@@ -33,9 +33,12 @@ from pg_policies
 where schemaname = 'public' and roles::text = '{authenticated}'
   and ((cmd <> 'SELECT' and coalesce(qual, '') !~ 'auth\.uid\(\)' and coalesce(with_check, '') !~ 'auth\.uid\(\)')
     or (cmd = 'SELECT' and coalesce(qual, '') !~ 'auth\.uid\(\)'
-        and tablename not like 'supermarket\_%' and tablename <> 'ingredient_product_match'));
+        and tablename not like 'supermarket\_%' and tablename not in ('ingredient_product_match', 'recipes')));
+```
 
--- the cron schema stays unreachable for the API roles (both must be false)
+The `cron` schema stays unreachable for the API roles (both columns must be `false`):
+
+```sql
 select has_schema_privilege('anon', 'cron', 'usage') as anon_usage,
        has_schema_privilege('authenticated', 'cron', 'usage') as authenticated_usage;
 ```
@@ -60,5 +63,6 @@ where n.nspname = 'public' and c.relkind = 'r' and c.relrowsecurity
 ## Related
 
 - `docs/workflows/hosted-auth-settings.md`: the weekly check of the hosted Auth settings.
+- `.github/workflows/hosted-advisor-invariants.yml`: the weekly run of the queries above. While a run is red it keeps one open issue labelled `hosted-advisor-drift` and comments on it each week; the first green run closes it.
 - `.context/ADR/ADR-0020-single-supabase-project-until-pro.md`: why the project is on the Free plan.
 - `.agents/project.yaml` → `git_strategy.policy.accepted_divergences`: the same pattern for the host's branch rules.
