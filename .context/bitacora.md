@@ -234,3 +234,8 @@ Historia archivada:
 - Qué: 86 ingredientes de recetas activas salían en «Otros»; ya tienen pasillo y dos pruebas lo vigilan (PR #1136, 24f65996). Función desplegada y promoción a main con git:promote, que subió también FRESCO-1303 (Bun 1.4.4). Retest en hosted superado.
 - Por qué: el mapa de pasillos busca el nombre exacto y no había crecido con el catálogo; el dueño aprobó merge, promoción y cierre.
 - Siguiente: la e2e «Con todo comprado la lista ofrece los siguientes pasos» falló una vez en staging y pasó al repetir; FRESCO-1333 sin empezar; con Bun 1.4.4 ya en main, mirar la próxima corrida de los workflows programados.
+
+## 2026-12-01 - FRESCO-1333 Finalizada y en producción
+- Qué: el hogar (adultos y niños) se edita desde /profile/preferences y cambiarlo marca como desactualizadas las listas de la semana en curso y siguientes (PR #1137, f56972d2). Migración 20261130160000 aplicada a mano antes de promover; promoción con git:promote a a0400378, que subió también las dos PRs de FRESCO-1286. Retest en fresco-pre superado.
+- Por qué: el hogar solo se podía fijar en el onboarding y una lista ya generada quedaba escalada para el hogar anterior; el dueño aprobó merge, migración, promoción y cierre.
+- Siguiente: el retest no fue independiente. Sin probar: conservar productos añadidos desde sugerencias y las listas de semanas pasadas en hosted. El aviso promete conservar lo marcado como comprado, pero desmarca si la cantidad crece (diseño de FRESCO-1010); sin ticket.
