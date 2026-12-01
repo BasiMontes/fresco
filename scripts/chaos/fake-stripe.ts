@@ -6,7 +6,8 @@
  * sessions, billing portal) from memory, delivers signed webhooks like Stripe would, and can stop answering on
  * demand. Refunds, disputes and the reconcile cron's customer read are not served. The app talks to it through
  * `STRIPE_FAKE_API_URL` (`lib/stripe.ts`). It listens on 127.0.0.1 only, refuses any key that is not `sk_test_`
- * and only delivers webhooks to this machine. Project-owned, `bun run up` does not overwrite it.
+ * and only delivers webhooks to this machine. It signs them with its own fixed secret (`whsec_fake_local`), never
+ * with one from the shell, which may be a real one. Project-owned, `bun run up` does not overwrite it.
  *
  *   POST /_control/fault                      {"mode": "ok" | "silent" | "slow", "delayMs": 6000, "match": "GET /v1/subscriptions/"}
  *   GET  /_control/requests                   every /v1 call received, with the mode it got
@@ -219,7 +220,6 @@ if (import.meta.main) {
   const fake = startFakeStripe({
     port: Number(process.env.STRIPE_FAKE_PORT ?? 12_111),
     webhookUrl: process.env.STRIPE_FAKE_WEBHOOK_URL,
-    webhookSecret: process.env.STRIPE_WEBHOOK_SECRET_DEV,
   });
   console.log(`fake Stripe listening on ${fake.url}`);
 }

@@ -19,7 +19,8 @@ import { STRIPE_API_VERSION } from '../../lib/stripe-api-version';
 import { startFakeStripe } from './fake-stripe';
 
 const KEY = 'sk_test_fake_unit';
-const SECRET = 'whsec_fake_unit';
+// The fake's own secret: it must never sign with one taken from the shell, which may be a real one.
+const SECRET = 'whsec_fake_local';
 const PRICE = 'price_fake_month';
 
 const nativeFetch = (globalThis as { __FRESCO_NATIVE_FETCH__?: typeof fetch }).__FRESCO_NATIVE_FETCH__ ?? fetch;
@@ -62,7 +63,7 @@ async function control<T>(path: string, body?: unknown): Promise<T> {
 beforeAll(async () => {
   await new Promise<void>(resolve => webhook.listen(0, '127.0.0.1', resolve));
   const child = Bun.spawn([process.execPath, join(import.meta.dir, 'fake-stripe.ts')], {
-    env: { ...process.env, STRIPE_FAKE_PORT: '0', STRIPE_FAKE_WEBHOOK_URL: `http://127.0.0.1:${(webhook.address() as AddressInfo).port}/api/stripe/webhook`, STRIPE_WEBHOOK_SECRET_DEV: SECRET },
+    env: { ...process.env, STRIPE_FAKE_PORT: '0', STRIPE_FAKE_WEBHOOK_URL: `http://127.0.0.1:${(webhook.address() as AddressInfo).port}/api/stripe/webhook`, STRIPE_WEBHOOK_SECRET_DEV: 'whsec_from_the_shell' },
     stdout: 'pipe',
   });
   const { value } = await child.stdout.getReader().read();
