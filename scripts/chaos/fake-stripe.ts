@@ -2,8 +2,9 @@
 /**
  * FRESCO-1286: a fake Stripe for the local stack. `bun run chaos:fake-stripe`
  *
- * It answers the calls the app makes (customers, subscriptions, Checkout sessions, billing portal) from memory,
- * delivers signed webhooks like Stripe would, and can stop answering on demand. The app talks to it through
+ * It answers the calls of the checkout, portal and webhook flows (prices, customers, subscriptions, Checkout
+ * sessions, billing portal) from memory, delivers signed webhooks like Stripe would, and can stop answering on
+ * demand. Refunds, disputes and the reconcile cron's customer read are not served. The app talks to it through
  * `STRIPE_FAKE_API_URL` (`lib/stripe.ts`). It listens on 127.0.0.1 only, refuses any key that is not `sk_test_`
  * and only delivers webhooks to this machine. Project-owned, `bun run up` does not overwrite it.
  *
@@ -33,6 +34,12 @@ function stripeError(status: number, message: string, code?: string): Response {
   return Response.json({ error: { type: 'invalid_request_error', message, code } }, { status });
 }
 
+/** A Pro price in euros. The id gives the period: one with "year" or "anual" is the yearly price, any other the monthly. */
+function proPrice(id: string) {
+  const yearly = /year|anual/i.test(id);
+  return { id, object: 'price', livemode: false, unit_amount: yearly ? 3999 : 499, currency: 'eur', tax_behavior: 'inclusive', recurring: { interval: yearly ? 'year' : 'month', interval_count: 1 } };
+}
+
 export function startFakeStripe({ port = 0, webhookUrl = 'http://127.0.0.1:3100/api/stripe/webhook', webhookSecret = 'whsec_fake_local' } = {}) {
   if (!LOCAL_HOSTS.has(new URL(webhookUrl).hostname)) {
     throw new Error(`the fake Stripe only delivers webhooks to this machine, not to ${webhookUrl}`);
@@ -60,6 +67,9 @@ export function startFakeStripe({ port = 0, webhookUrl = 'http://127.0.0.1:3100/
       const created = { id: newId('cus'), object: 'customer', livemode: false, email: params.get('email'), metadata: { supabase_user_id: params.get('metadata[supabase_user_id]') ?? '' } };
       customers.set(created.id, created);
       return created;
+    }
+    if (method === 'GET' && path.startsWith('/v1/prices/')) {
+      return proPrice(path.slice('/v1/prices/'.length));
     }
     if (call === 'GET /v1/subscriptions') {
       return list([...subscriptions.values()].filter(s => s.customer === customer));
@@ -104,7 +114,7 @@ export function startFakeStripe({ port = 0, webhookUrl = 'http://127.0.0.1:3100/
 
   /** What Stripe does when the person pays: a subscription exists and `checkout.session.completed` is emitted. */
   function complete(session: Session): Json {
-    const yearly = /year|anual/i.test(session.priceId);
+    const price = proPrice(session.priceId);
     const trialEnd = session.trialDays ? nowSeconds() + session.trialDays * 86_400 : null;
     const subscription = {
       id: newId('sub'),
@@ -116,8 +126,8 @@ export function startFakeStripe({ port = 0, webhookUrl = 'http://127.0.0.1:3100/
       cancel_at_period_end: false,
       items: list([{
         id: newId('si'),
-        current_period_end: trialEnd ?? nowSeconds() + (yearly ? 365 : 30) * 86_400,
-        price: { id: session.priceId, unit_amount: yearly ? 3999 : 499, currency: 'eur', tax_behavior: 'inclusive', recurring: { interval: yearly ? 'year' : 'month' } },
+        current_period_end: trialEnd ?? nowSeconds() + (price.recurring.interval === 'year' ? 365 : 30) * 86_400,
+        price,
       }]),
     };
     subscriptions.set(subscription.id, subscription);

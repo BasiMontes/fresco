@@ -107,6 +107,12 @@ describe('fake Stripe (FRESCO-1286)', () => {
     expect((await stripe.billingPortal.sessions.create({ customer })).url).toBe(`${fake.url}/portal`);
   });
 
+  test('serves both Pro prices with the fields the app reads before checkout', async () => {
+    const { prices } = client();
+    expect(await prices.retrieve(PRICE)).toMatchObject({ id: PRICE, unit_amount: 499, currency: 'eur', tax_behavior: 'inclusive', recurring: { interval: 'month', interval_count: 1 } });
+    expect(await prices.retrieve('price_fake_year')).toMatchObject({ id: 'price_fake_year', unit_amount: 3999, currency: 'eur', tax_behavior: 'inclusive', recurring: { interval: 'year', interval_count: 1 } });
+  });
+
   test('answers like Stripe for what it does not have, and refuses a live key', async () => {
     expect(await retrieveLiveSubscription(client(), 'sub_missing')).toBeNull();
     await expect(client().charges.list()).rejects.toThrow('fake Stripe has no handler for GET /v1/charges');
