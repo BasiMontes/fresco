@@ -912,6 +912,13 @@ Característica: Flujo completo de usuario en Fresco
     # "Tiempo recuperado" (~3h) eran placeholders sin fuente iguales para todos
     # los usuarios y se retiraron. Sin menú no se muestra ninguna cifra.
 
+  @panel-inicio @automatizado
+  # Automatizado: tests/steps/panel-inicio.steps.ts (FRESCO-1340)
+  Escenario: El aviso de presupuesto se puede cerrar y queda en un icono de información
+    Dado que el usuario tiene un menú que supera su presupuesto semanal
+    Cuando cierra el aviso de presupuesto en Inicio y recarga
+    Entonces no vuelve el aviso y un icono de información junto al gasto enseña el mensaje
+
   @panel-inicio @verificado-manual-2026-08-03 @automatizado
   # Automatizado: tests/steps/panel-inicio.steps.ts (FRESCO-355)
   Escenario: Inicio muestra las últimas recetas añadidas al catálogo, dentro del perfil del usuario

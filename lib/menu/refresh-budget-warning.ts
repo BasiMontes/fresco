@@ -6,7 +6,7 @@ import { getIsoWeek } from '@/lib/date/iso-week';
 import { householdServings } from '@/lib/grocery/household-servings';
 import { perfilCompraDesde } from '@/lib/grocery/product-compatibility';
 import { costeSemanalEstimado } from '@/lib/grocery/weekly-cost';
-import { advertenciasConPresupuesto, avisoPresupuesto } from '@/lib/menu/budget-warning';
+import { advertenciasConPresupuesto, avisoPresupuesto, separarAvisoPresupuesto } from '@/lib/menu/budget-warning';
 import { snapshotBudgetWarning } from '@/lib/menu/snapshot-budget-warning';
 
 interface RefreshBudgetWarningArgs {
@@ -27,10 +27,10 @@ interface RefreshBudgetWarningArgs {
 export function refreshBudgetWarning(
   supabase: SupabaseClient<Database>,
   { semanaIso, plan, userId, dietaryPreferences, presupuestoSemanaEuros }: RefreshBudgetWarningArgs,
-): { costeEstimado: number | undefined, advertencias: string[] } {
+): { costeEstimado: number | undefined, advertencias: string[], avisoDePresupuesto: string | null } {
   const stored = plan.advertencias ?? [];
   if (semanaIso < getIsoWeek()) {
-    return { costeEstimado: undefined, advertencias: stored };
+    return { costeEstimado: undefined, ...separarAvisoPresupuesto(stored) };
   }
   const costeEstimado = costeSemanalEstimado(plan.menu, {
     numPersonas: householdServings(dietaryPreferences),
@@ -39,5 +39,5 @@ export function refreshBudgetWarning(
   const advertencias = advertenciasConPresupuesto(stored, avisoPresupuesto(costeEstimado, presupuestoSemanaEuros));
   snapshotBudgetWarning(supabase, { mealPlanId: plan.mealPlanId, userId, stored, shown: advertencias });
 
-  return { costeEstimado, advertencias };
+  return { costeEstimado, ...separarAvisoPresupuesto(advertencias) };
 }

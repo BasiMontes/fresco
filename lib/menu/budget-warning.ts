@@ -35,3 +35,14 @@ export function advertenciasConPresupuesto(advertencias: readonly string[], avis
 
   return aviso === null ? resto : [...resto, aviso];
 }
+
+/**
+ * `advertencias` split in two (FRESCO-1340): the budget warning, which the screens show as a note that can be
+ * closed, and the rest, which stay in the `AlertBanner`.
+ */
+export function separarAvisoPresupuesto(advertencias: readonly string[]): { avisoDePresupuesto: string | null, advertencias: string[] } {
+  return {
+    avisoDePresupuesto: advertencias.find(a => a.startsWith(PREFIJO_EXCESO)) ?? null,
+    advertencias: advertencias.filter(a => !a.startsWith(PREFIJO_EXCESO)),
+  };
+}
