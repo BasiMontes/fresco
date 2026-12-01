@@ -168,8 +168,9 @@ checks it forward only, from the day the convention started, and never backfills
 project = FRESCO AND created >= "2026-11-24" AND status not in (Aplazada, Rechazos) AND description !~ "Criterio de cierre"
 ```
 
-It must return **0**. Run it with `acli jira workitem search --jql '<query>'` in every audit pass and fix whatever
-it lists. Jira's text search is fuzzy: it can miss a card that mentions the words without the section, so a 0
+It must return **0**. `bun run jira:closure-evidence` runs this same query (it reads it from this section) and exits 1
+when it lists a card (FRESCO-1351); run it in every audit pass, or the query by hand with
+`acli jira workitem search --jql '<query>'`, and fix whatever it lists. Jira's text search is fuzzy: it can miss a card that mentions the words without the section, so a 0
 is a screen, not a proof.
 
 `Verificación` is not a closing-criteria heading. Where cards use it, it holds a measurement taken after the work
