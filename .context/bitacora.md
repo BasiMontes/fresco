@@ -256,3 +256,9 @@ Historia archivada:
 - Qué: promoción de 8 commits a `main` y `dev` (despliegue `8194994343`, `/` y `/login` 200). Incluye el webhook de Stripe ante un error de base vacío (1335), `/menu` solo con las comidas del día (1338) y los PR #1143 y #1144 de la otra terminal. Publicadas además 4 imágenes de arcilla.
 - Por qué: un pago podía quedarse sin reintento y `/menu` enseñaba una tarjeta vacía.
 - Siguiente: imágenes 4, 7 y 13 con cupo nuevo; fusionar #1127, aplicar la migración `20261130150000` y las imágenes de los desayunos.
+
+## 2026-12-01 - Menú más limpio en producción (FRESCO-1339 a 1342)
+
+- Qué: producción en `668ffbfa`. Menú de cuenta alineado y con iconos (#1146); aviso de presupuesto cerrable con icono de información, con una cookie técnica nueva en la política de cookies (#1147); fuera la tarjeta «Ver mi plan semanal» (#1145); menos espacio en `/menu` para que asomen las últimas recetas (#1148). Las cuatro en Finalizada. Un relanzamiento de e2e en `faa08d1f` (Supabase local del runner, anotado en FRESCO-1219). Limpieza: worktrees y ramas fusionadas borrados, y `BasiMontes-patch-1` (quitaba el copyright de UPEX Galaxy de `LICENSE`).
+- Por qué: peticiones del owner sobre las pantallas, y dejar el repo ordenado antes de una auditoría.
+- Siguiente: auditoría. Quedan abiertos #1127 (18 desayunos, migración `20261201121957` sin aplicar, espera la imagen 13), las imágenes 4, 7 y 13, el enlace que le falta a FRESCO-1330 y el esqueleto de carga de `/menu` sin recapturar.
