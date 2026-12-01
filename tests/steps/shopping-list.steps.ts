@@ -93,7 +93,11 @@ Given(/^que el usuario tiene una lista de la compra generada$/, async ({ page, r
 });
 
 When(/^marca un producto como comprado$/, async ({ page }) => {
+  // FRESCO-1336: the box shows checked before `jsonb_set_comprado` answers, and a later reload cuts the write.
+  const saved = page.waitForResponse(res => res.url().includes('/rest/v1/rpc/jsonb_set_comprado') && res.request().method() === 'POST');
   await page.getByTestId('shopping_list_item_0_0').check();
+  const response = await saved;
+  expect(response.ok(), `jsonb_set_comprado answered ${response.status()}: the bought mark was not saved`).toBe(true);
 });
 
 Then(/^el producto se muestra visualmente como comprado$/, async ({ page }) => {
