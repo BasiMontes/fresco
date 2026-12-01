@@ -89,7 +89,8 @@ export default async function MenuPage() {
   const isAnonymous = user?.is_anonymous ?? false;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-8">
+    // FRESCO-1342: a tighter rhythm, so a laptop-height window shows that the latest recipes follow.
+    <div className="mx-auto max-w-3xl space-y-4">
       <PushOpenedTracker />
       <MenuHeader nombre={nombre} hasUnseenNotifications={hasUnseenNotifications} />
 
