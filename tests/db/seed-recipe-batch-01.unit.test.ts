@@ -8,7 +8,7 @@ import { describe, expect, test } from 'bun:test';
 import { parseSeedRecipes } from '../../scripts/recipe-duplicates';
 
 const seed = readFileSync(new URL('../../supabase/seed.sql', import.meta.url), 'utf8');
-const migration = readFileSync(new URL('../../supabase/migrations/20261130150000_recipe_batch_vegan_breakfasts.sql', import.meta.url), 'utf8');
+const migration = readFileSync(new URL('../../supabase/migrations/20261201121957_recipe_batch_vegan_breakfasts.sql', import.meta.url), 'utf8');
 
 const BATCH = [
   '8447eff9-158a-56f9-a66f-edb7672f4ed4', // Pan sin gluten con tomate y orégano
