@@ -262,3 +262,9 @@ Historia archivada:
 - Qué: producción en `668ffbfa`. Menú de cuenta alineado y con iconos (#1146); aviso de presupuesto cerrable con icono de información, con una cookie técnica nueva en la política de cookies (#1147); fuera la tarjeta «Ver mi plan semanal» (#1145); menos espacio en `/menu` para que asomen las últimas recetas (#1148). Las cuatro en Finalizada. Un relanzamiento de e2e en `faa08d1f` (Supabase local del runner, anotado en FRESCO-1219). Limpieza: worktrees y ramas fusionadas borrados, y `BasiMontes-patch-1` (quitaba el copyright de UPEX Galaxy de `LICENSE`).
 - Por qué: peticiones del owner sobre las pantallas, y dejar el repo ordenado antes de una auditoría.
 - Siguiente: auditoría. Quedan abiertos #1127 (18 desayunos, migración `20261201121957` sin aplicar, espera la imagen 13), las imágenes 4, 7 y 13, el enlace que le falta a FRESCO-1330 y el esqueleto de carga de `/menu` sin recapturar.
+
+## 2026-12-01 - Corrección: el aviso de UPEX Galaxy ya estaba fuera de main (FRESCO-1347)
+
+- Qué: la entrada del 2026-12-01 (línea 262) decía que `BasiMontes-patch-1` quitaba el copyright de UPEX Galaxy de `LICENSE`, como si borrar la rama conservara la línea. No era así: el cambio ya estaba en `main` (commit `1cfac440`, edición web directa) cuando se borró la rama. Se restaura la línea 3 de `LICENSE` y un test (`scripts/license-notice.test.ts`) falla si desaparece.
+- Por qué: la limpieza no miró `main` antes de borrar. La licencia MIT exige conservar el aviso y el repositorio, público, distribuye código del boilerplate (`cli/`). Hallazgo F1 de las auditorías 12 y 13.
+- Siguiente: fusionar el PR a `staging` y promover a `main` en el siguiente lote; la tarjeta pasa a Finalizada cuando `origin/main` lleve las dos líneas.
