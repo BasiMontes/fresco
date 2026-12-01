@@ -28,7 +28,7 @@ describe('ShoppingListStaleBanner', () => {
   test('says the menu changed and keeps the person\'s marks', () => {
     renderWithProviders(<ShoppingListStaleBanner mealPlanId="plan-1" />);
 
-    expect(screen.getByTestId('shopping_list_stale_banner')).toHaveTextContent('Tu menú ha cambiado');
+    expect(screen.getByTestId('shopping_list_stale_banner')).toHaveTextContent('Tu menú o tu hogar han cambiado');
     expect(screen.getByTestId('shopping_list_stale_banner')).toHaveTextContent('comprado');
   });
 

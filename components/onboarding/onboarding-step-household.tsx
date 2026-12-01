@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { PlanningSelectionGrid } from '@/components/onboarding/planning-selection-grid';
 import { Input } from '@/components/ui/input';
 import { NumberStepper } from '@/components/ui/number-stepper';
+import { householdEffectHint } from '@/lib/onboarding/household-effect-hint';
 import { useOnboardingStore } from '@/lib/store/onboarding-store';
 import { HOUSEHOLD_FIELD_MAX } from '@/lib/validation/onboarding';
 
@@ -65,9 +66,7 @@ export function OnboardingStepHousehold({ headingRef, household, presupuestoVali
       {/* Verified in generate-meal-plan/menu-selector.ts and generate-shopping-list:
           adult servings scale quantities and the budget comparison, a child counting as 0.7. */}
       <p data-testid="household_effect_hint" className="mt-2 text-body-sm text-tertiary">
-        {ninos > 0
-          ? 'Esto cambia tu menú: las cantidades y el coste cuentan cada niño como 0,7 raciones de adulto.'
-          : `Esto cambia tu menú: las cantidades y el coste se calculan para ${personasLabel}.`}
+        {householdEffectHint({ adultos, ninos })}
       </p>
 
       {/* FRESCO-371 (A4-H14): budget is optional again. The engine

@@ -836,7 +836,8 @@ The prior version (2026-08-07) predated six epics and one re-audit remediation w
 | **UI** | `PreferencesForm` — `/profile` |
 | **Evidence** | `components/profile/preferences-form.tsx`; FRESCO-70 |
 
-- [x] Edit diet flags + allergens post-onboarding; round-trips household/disliked/cuisines unchanged (no silent wipe)
+- [x] Edit diet flags + allergens post-onboarding; round-trips disliked/cuisines unchanged (no silent wipe)
+- [x] Edit the household (adults, children) post-onboarding on its own card, which marks the current and later shopping lists stale (FRESCO-1333)
 - [x] Same `vegano ⇒ vegetariano` + dieta-lock invariants as onboarding (FEAT-019)
 - [x] Once allergies or diet are filled in, the form shows the same `HealthConsentBlock` as onboarding; the database refuses to store health data without a `health_data` consent (FEAT-098, FRESCO-917). A legacy profile with no consent can still edit its name or plan, and is asked the moment it edits allergies or diet
 - [x] Free-text and list sizes are capped by CHECK constraints (30 elements / 2400 bytes per list, 80-char name, 500-char free text — FRESCO-914)

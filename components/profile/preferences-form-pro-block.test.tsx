@@ -96,7 +96,6 @@ describe('PreferencesForm — Pro edits goal, level and cuisines', () => {
     expect(sent.objetivo).toBe('ahorrar_dinero');
     expect(sent.nivel_experiencia).toBe('chef');
     expect([...sent.cocinas_favoritas].sort()).toEqual(['española', 'italiana']);
-    expect(sent.num_personas).toBe(3);
     expect(sent.ingredientes_odiados).toEqual(['cebolla']);
   });
 
