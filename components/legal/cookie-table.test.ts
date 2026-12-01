@@ -22,4 +22,11 @@ describe('COOKIE_TABLE', () => {
     expect(row?.type).toBe('Técnica');
     expect(row?.purpose).toContain('No contiene datos personales');
   });
+
+  test('FRESCO-1340: declares the cookie that remembers a closed budget warning', () => {
+    const row = COOKIE_TABLE.find(item => item.name === 'budget_warning_dismissed');
+
+    expect(row?.type).toBe('Técnica');
+    expect(row?.purpose).toContain('aviso de presupuesto');
+  });
 });

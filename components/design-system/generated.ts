@@ -100,6 +100,7 @@ export const ICON_NAMES = [
   'History',
   'Home',
   'ImageOff',
+  'Info',
   'KeyRound',
   'Lightbulb',
   'Loader2',

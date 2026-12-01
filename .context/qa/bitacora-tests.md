@@ -784,6 +784,19 @@ Escenario: "Ver más recetas" del scroll horizontal y "cargar más" de la lista 
 
 **Automatización:** Manual, no automatizado aún.
 
+### 4.13 El aviso de presupuesto se puede cerrar y queda en un icono de información
+
+**Tags:** `@panel-inicio` `@automatizado`
+
+```gherkin
+Escenario: El aviso de presupuesto se puede cerrar y queda en un icono de información
+  Dado que el usuario tiene un menú que supera su presupuesto semanal
+  Cuando cierra el aviso de presupuesto en Inicio y recarga
+  Entonces no vuelve el aviso y un icono de información junto al gasto enseña el mensaje
+```
+
+**Automatización:** `tests/steps/panel-inicio.steps.ts` (FRESCO-1340).
+
 ---
 
 ## 5. Control del Menú Semanal (EPIC-FRESCO-60 / STORY-FRESCO-61/62/63)

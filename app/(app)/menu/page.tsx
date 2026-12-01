@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
 import { AvailableRecipesCard } from '@/components/menu/available-recipes-card';
+import { BudgetWarningInfo, BudgetWarningNote } from '@/components/menu/budget-warning';
 import { LatestRecipesSection } from '@/components/menu/latest-recipes-section';
 import { MenuHeader } from '@/components/menu/menu-header';
 import { MenuNoPlanView } from '@/components/menu/menu-no-plan-view';
@@ -12,6 +14,7 @@ import { AllergenReminder } from '@/components/ui/allergen-reminder';
 import { getAuthUser } from '@/lib/auth/current-user';
 import { getDateFromIsoWeek, getIsoWeek } from '@/lib/date/iso-week';
 import { hoyEnMadrid } from '@/lib/date/madrid-date';
+import { BUDGET_WARNING_DISMISSED_COOKIE, budgetWarningProps } from '@/lib/menu/budget-warning-preference';
 import { loadMenuPageData } from '@/lib/menu/load-menu-page-data';
 import { refreshBudgetWarning } from '@/lib/menu/refresh-budget-warning';
 import { snapshotWeeklyCost } from '@/lib/menu/snapshot-weekly-cost';
@@ -77,7 +80,9 @@ export default async function MenuPage() {
   // a price, and it is labelled as such. `undefined` (calculation failed)
   // hides the tile.
   // FRESCO-1269 (QAFRESCO-2): the budget warning comes from that same figure.
-  const { costeEstimado, advertencias } = refreshBudgetWarning(supabase, { semanaIso, plan, userId: user?.id, dietaryPreferences, presupuestoSemanaEuros });
+  const { costeEstimado, advertencias, avisoDePresupuesto } = refreshBudgetWarning(supabase, { semanaIso, plan, userId: user?.id, dietaryPreferences, presupuestoSemanaEuros });
+  // FRESCO-1340: read on the server so a closed warning never flashes back on load.
+  const budgetWarning = budgetWarningProps({ cookie: (await cookies()).get(BUDGET_WARNING_DISMISSED_COOKIE), aviso: avisoDePresupuesto, semanaIso });
 
   snapshotWeeklyCost(supabase, { userId: user?.id, semanaIso, costeEstimado, spendTrend });
 
@@ -101,10 +106,16 @@ export default async function MenuPage() {
         <SavingsEstimateCards
           costeEstimado={costeEstimado}
           comparison={costeEstimado === undefined ? null : formatSpendVsAverage(costeEstimado, spendTrend)}
+          labelAddon={<BudgetWarningInfo {...budgetWarning} />}
         />
       </div>
 
-      <MenuNotices plan={{ ...plan, advertencias }} isAnonymous={isAnonymous} proPreview={proPreview} />
+      <MenuNotices
+        plan={{ ...plan, advertencias }}
+        isAnonymous={isAnonymous}
+        proPreview={proPreview}
+        budgetNote={avisoDePresupuesto ? <BudgetWarningNote {...budgetWarning} /> : undefined}
+      />
 
       {/* FRESCO-1000: the promise is "we filter by what each recipe declares", never "this is safe". */}
       <AllergenReminder />
