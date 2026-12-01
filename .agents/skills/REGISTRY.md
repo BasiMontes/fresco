@@ -1,6 +1,6 @@
 # Skill Registry (auto-generated)
 
-> Generated: `2026-11-23T21:44:16.606Z`
+> Generated: `2026-12-01T22:27:17.942Z`
 > Generator: `bun scripts/build-skill-registry.ts`
 > Protocol: `.agents/skills/agentic-dev-core/references/skill-resolver.md`
 
@@ -679,6 +679,7 @@ Skills indexed: 35
 - **Atomic commits**, semantic prefixes, no AI-attribution lines, never `--no-verify`, never force-push a pushed branch, never push to `main` without explicit confirmation.
 - **Scope discipline**: touch only what the story states. No "while I'm here" refactors.
 - **Reviewer findings are adjudicated**, not auto-applied: each is verified against the diff + AC, or dismissed with a one-line reason.
+- **A `feat` or `fix` PR carries its review record in its description** (FRESCO-1348): a `## Spec compliance` section with the verdict, each review finding with its decision, and a matrix row per closing criterion. The `spec-compliance` PR check fails the PR without it; the format is under Stage 3.
 - **No terminal status without a closing comment.** Before moving ANY ticket to `Finalizada` (or another done status), post a comment carrying the evidence: the PR or commit, and the check that proves the work (test, query result, screenshot). A ticket with zero comments is not closable. `bun run jira:closure-evidence` measures it (tickets resolved in the last 7 days with no comment must be 0). FRESCO-812.
 
 **Read full SKILL.md when**: the stage you are running needs its full walkthrough, a gate fires, or the briefing tells you to load the full skill.

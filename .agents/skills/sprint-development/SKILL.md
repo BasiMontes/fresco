@@ -31,6 +31,7 @@ compact_rules: |
   - **Atomic commits**, semantic prefixes, no AI-attribution lines, never `--no-verify`, never force-push a pushed branch, never push to `main` without explicit confirmation.
   - **Scope discipline**: touch only what the story states. No "while I'm here" refactors.
   - **Reviewer findings are adjudicated**, not auto-applied: each is verified against the diff + AC, or dismissed with a one-line reason.
+  - **A `feat` or `fix` PR carries its review record in its description** (FRESCO-1348): a `## Spec compliance` section with the verdict, each review finding with its decision, and a matrix row per closing criterion. The `spec-compliance` PR check fails the PR without it; the format is under Stage 3.
   - **No terminal status without a closing comment.** Before moving ANY ticket to `Finalizada` (or another done status), post a comment carrying the evidence: the PR or commit, and the check that proves the work (test, query result, screenshot). A ticket with zero comments is not closable. `bun run jira:closure-evidence` measures it (tickets resolved in the last 7 days with no comment must be 0). FRESCO-812.
 metadata:
   kind: workflow
@@ -73,6 +74,7 @@ The same pipeline runs whether the input is a new story, a bug fix, or a resume 
 - **Atomic commits**, semantic prefixes, no AI-attribution lines, never `--no-verify`, never force-push a pushed branch, never push to `main` without explicit confirmation.
 - **Scope discipline**: touch only what the story states. No "while I'm here" refactors.
 - **Reviewer findings are adjudicated**, not auto-applied: each is verified against the diff + AC, or dismissed with a one-line reason.
+- **A `feat` or `fix` PR carries its review record in its description** (FRESCO-1348): a `## Spec compliance` section with the verdict, each review finding with its decision, and a matrix row per closing criterion. The `spec-compliance` PR check fails the PR without it; the format is under Stage 3.
 
 **Read full SKILL.md when**: the stage you are running needs its full walkthrough, a gate fires, or the briefing tells you to load the full skill.
 
@@ -472,6 +474,23 @@ Hand-off: `/git-flow-master` for PR creation, merge ops, and conflict resolution
 
 #### Spec Compliance Matrix (required output of Stage 3)
 
+**The record lives in the PR description (FRESCO-1348, audits 12 and 13 finding F3).** With one maintainer and no required approvals, the PR body is the only durable proof that the review ran, so a PR whose title starts with `feat` or `fix` carries this section, and the `spec-compliance` check (`.github/workflows/pr-spec-compliance.yml`, `scripts/check-pr-spec-compliance.ts`) fails it without one:
+
+```
+## Spec compliance
+
+Review: <verdict: who or what reviewed (independent reviewer, or a fresh-eyes pass in Solo) and how many findings>.
+- <finding, with severity> — legitimate: fixed in <commit> | false-positive: <one-line reason>
+  (or "No review findings.")
+
+| Closing criterion | covered_by | evidence | status |
+| --- | --- | --- | --- |
+| <one row per criterion of the card's `## Criterio de cierre`> | <type:id> | <link or path> | <status> |
+```
+
+The check enforces what a machine can see: the heading, and at least one row under the table header. Whether the rows are true is the reviewer's call. A change with a criterion that only holds after promotion says so in `status` (for example `pending promotion`), it does not drop the row.
+
+
 After the static code review checklist passes, the reviewer/orchestrator generates a Spec Compliance Matrix — one row per AC scenario from the story, mapping each scenario to the evidence that proves it works:
 
 ```
@@ -690,7 +709,7 @@ If any required var is unset, ensure `.agents/project.yaml` exists (clone the fu
 - **S1.** NEVER push to `main` without explicit user confirmation. PR flow targets `staging`; production is gated Stage 5.
 - **S2.** NEVER skip the Stage 1 implementation plan and jump straight to code. Plan → Code → Review is a hard order; even bug fixes get a one-paragraph root-cause analysis first.
 - **S3.** NEVER declare a story done without verification green across tests + types + lint (parallel cap=3). No "I'll fix the lint after merge".
-- **S4.** NEVER bypass code review on a PR that touches production behavior. Review checklist + Spec Compliance Matrix gate the merge.
+- **S4.** NEVER bypass code review on a PR that touches production behavior. Review checklist + Spec Compliance Matrix gate the merge, and the matrix lives in the PR description under `## Spec compliance` (the `spec-compliance` check enforces it on `feat` and `fix` PRs, FRESCO-1348).
 - **S5.** NEVER include "Generated with Claude Code", "Co-Authored-By: Claude", or similar AI-attribution lines in commit messages or PR bodies.
 - **S6.** NEVER force-push, amend, or rewrite history on pushed commits in shared branches (`main`, `staging`, any branch with an open PR).
 - **S7.** NEVER commit credentials, secrets, or `.env` content. Read credentials from `.env` at runtime; never inline them in code, plans, or commit messages.

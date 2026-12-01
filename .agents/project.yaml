@@ -114,7 +114,14 @@ git_strategy:
     direct_push_to_protected: allowed # forbidden | confirm | allowed — matches observed practice: direct pushes to main happen routinely, no confirm ceremony
     admin_bypass: false # team POLICY: may a repo admin bypass PR/protection for urgent changes? actual capability still depends on the GitHub user's role — the skill re-confirms at runtime
     require_pr_reviews: 0 # null | 0 | N — min approvals before merge to a protected branch (informational) — solo maintainer, no reviewers
-    required_checks: [repo:check, test:unit, test:e2e, test:db-integration, deno:check] # FRESCO-781 (audit-6 A6-T3/A6-D4): status checks a PR must pass on every protected branch. `git:policy` does NOT manage these (it carries them forward), so `bun run git:checks verify` compares this list to the classic branch protection and `apply --yes` only ADDS what is missing. Job names must match the `name:` in .github/workflows/pr-check.yml
+    required_checks: [
+        repo:check,
+        test:unit,
+        test:e2e,
+        test:db-integration,
+        deno:check,
+        spec-compliance,
+      ] # FRESCO-781 (audit-6 A6-T3/A6-D4): status checks a PR must pass on every protected branch. `git:policy` does NOT manage these (it carries them forward), so `bun run git:checks verify` compares this list to the classic branch protection and `apply --yes` only ADDS what is missing. Job names must match the `name:` of the job in .github/workflows/pr-check.yml (`spec-compliance`: pr-spec-compliance.yml, FRESCO-1348)
     docs_changes: direct-to-main-ok # FRESCO-314: docs-only changes (docs/**, .context/**, root *.md, .agents/*.md) MAY land on `main` directly through the dev->ff->main mirror, no PR required. A doc that documents a specific code change SHOULD ride in that change's PR instead (sprint-development gotcha #6). Session logs (.context/bitacora.md), ADRs, and business/PBI cache updates are the standing direct-to-main case
     # Differences between what `policy:` declares and what the host does, ACCEPTED in writing by the owner so a later session does not re-raise them as drift (git-flow-master Step 1b, option c). FRESCO-959: `git:policy verify` marks an entry accepted when its `field` equals a drift finding's field (scripts/git-policy.ts, classifyAccepted). This entry has no `field` because verify has no finding for classic `enforce_admins`; people and the git-flow-master skill read it.
     accepted_divergences:
