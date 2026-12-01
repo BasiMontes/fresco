@@ -15,7 +15,7 @@ The gate is simple: **no row may sit at `uncovered` when the PR merges**. Anythi
 
 ## When the matrix is generated
 
-At the **end of Stage 3 (Code Review)**, after the static review checklist passes and before the PR is merged to `staging`. The reviewer subagent (or orchestrator, when reviewing inline) produces it. It lands in the PR description or as a comment on the PR (the durable copy); a working copy also lands in the gitignored `.context/PBI/` cache at `epics/EPIC-<KEY>-<epic>/stories/STORY-<KEY>-<slug>/compliance-matrix.md` with topic_key `pbi/{ticket}/compliance-matrix`.
+At the **end of Stage 3 (Code Review)**, after the static review checklist passes and before the PR is merged to `staging`. The reviewer subagent (or orchestrator, when reviewing inline) produces it. It lands in the PR description under `## Spec compliance` (the durable copy; a `feat` or `fix` PR without that section fails the `spec-compliance` check, FRESCO-1348, format in `SKILL.md` Stage 3); a working copy also lands in the gitignored `.context/PBI/` cache at `epics/EPIC-<KEY>-<epic>/stories/STORY-<KEY>-<slug>/compliance-matrix.md` with topic_key `pbi/{ticket}/compliance-matrix`.
 
 If the matrix exposes any `uncovered` row, the PR loops back to Stage 2 with a TODO list (add test, add manual evidence, or reclassify with a real reason). The matrix is never green-lit by hand-waving; the reviewer either edits one of the cells with a real evidence pointer or writes a concrete `exempt:<reason>`.
 
