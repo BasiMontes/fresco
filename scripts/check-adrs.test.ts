@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { checkAdrs, MAX_PROPOSED_DAYS, statusWord } from './check-adrs';
+import { checkAdrs, latestReviewDate, MAX_PROPOSED_DAYS, overdueReviews, statusWord } from './check-adrs';
 
 const TODAY = new Date('2026-10-02T12:00:00Z');
 
@@ -67,5 +67,38 @@ describe('checkAdrs', () => {
     const files = [{ name: 'ADR-0001-a.md', content: '# no status here' }];
     const readme = readmeWith([{ name: 'ADR-0001-a.md', status: 'Accepted' }]);
     expect(checkAdrs(files, readme, TODAY)).toEqual(['ADR-0001-a.md has no parseable "- **Status:**" line']);
+  });
+});
+
+describe('review dates (FRESCO-1350)', () => {
+  const withReviews = (status: string, ...dates: string[]) => ({
+    name: 'ADR-0037-x.md',
+    content: `# x\n\n- **Status:** ${status}\n- **Date:** 2026-10-01\n\n${dates.map(date => `- **Review date.** ${date}, or earlier if asked.`).join('\n\n## Update\n\n')}\n`,
+  });
+
+  it('reads the last review date of the file', () => {
+    expect(latestReviewDate(withReviews('Accepted', '2026-11-06', '2026-12-23').content)).toBe('2026-12-23');
+    expect(latestReviewDate('# no review here')).toBeNull();
+  });
+
+  it('warns about an ADR whose review date has passed', () => {
+    const warnings = overdueReviews([withReviews('Accepted', '2026-10-01')], TODAY);
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toContain('ADR-0037-x.md: review date 2026-10-01 has passed');
+  });
+
+  it('stays quiet when a later update set a date still ahead', () => {
+    expect(overdueReviews([withReviews('Accepted', '2026-09-15', '2026-12-23')], TODAY)).toEqual([]);
+  });
+
+  it('stays quiet on the review day itself and for ADRs with no date or not Accepted', () => {
+    expect(overdueReviews([withReviews('Accepted', '2026-10-02')], TODAY)).toEqual([]);
+    expect(overdueReviews([adr('ADR-0001-a.md', 'Accepted')], TODAY)).toEqual([]);
+    expect(overdueReviews([withReviews('Superseded by ADR-0099', '2026-09-01')], TODAY)).toEqual([]);
+  });
+
+  it('never turns into a finding, so repo:check does not fail on it', () => {
+    const files = [{ ...withReviews('Accepted', '2026-09-01'), name: 'ADR-0001-a.md' }];
+    expect(checkAdrs(files, readmeWith([{ name: 'ADR-0001-a.md', status: 'Accepted' }]), TODAY)).toEqual([]);
   });
 });
