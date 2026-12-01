@@ -25,11 +25,14 @@ afterEach(() => {
 });
 
 describe('ShoppingListStaleBanner', () => {
-  test('says the menu changed and keeps the person\'s marks', () => {
+  test('says the menu changed and what the refresh keeps, unchecks and removes', () => {
     renderWithProviders(<ShoppingListStaleBanner mealPlanId="plan-1" />);
 
-    expect(screen.getByTestId('shopping_list_stale_banner')).toHaveTextContent('Tu menú o tu hogar han cambiado');
-    expect(screen.getByTestId('shopping_list_stale_banner')).toHaveTextContent('comprado');
+    const banner = screen.getByTestId('shopping_list_stale_banner');
+    expect(banner).toHaveTextContent('Tu menú o tu hogar han cambiado');
+    expect(banner).toHaveTextContent('Lo que añadiste tú se queda');
+    expect(banner).toHaveTextContent('lo comprado sigue marcado si con eso te llega; si ahora necesitas más, volverá a salir sin marcar');
+    expect(banner).toHaveTextContent('Lo que ya no haga falta desaparecerá');
   });
 
   test('"Actualizar lista" asks for a refresh of that plan and re-reads the page', async () => {
