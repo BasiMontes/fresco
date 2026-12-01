@@ -17,6 +17,12 @@
  * N days, and the closed history from before it stays as it is (decision recorded in
  * `.context/backlog/definition-of-done.md`).
  *
+ * FRESCO-1351 (audits 12 and 13, finding F4): the same run also executes the query of section 5 of
+ * `.context/audits/audit-process.md` (cards created since the closing-criteria convention that have no
+ * `Criterio de cierre`) and exits 1 when it lists any card. The query is read from that page, never
+ * copied here, so the audit and this script cannot drift. Jira's text search is fuzzy, so a 0 is a
+ * screen, as the page says.
+ *
  * `acli` cannot return comments from a search, so this reads the REST search endpoint
  * (`comment.total`) with the same credentials as the other jira scripts. The host comes
  * from `.agents/project.yaml` through `cli/lib/atlassian-instance.ts`, never from the env.
@@ -81,6 +87,21 @@ export function findDefectsWithoutTraceability(issues: ClosedIssue[]): Untraceab
     .filter(entry => entry.missing.length > 0);
 }
 
+/** The JQL in the code fence of section 5 ("The closing criterion on new cards") of audit-process.md. */
+export function extractClosingCriteriaQuery(markdown: string): string {
+  const section = /^## 5\.[^\n]*\n([\s\S]*?)(?=^## \d+\.|(?![\s\S]))/m.exec(markdown)?.[1] ?? '';
+  const jql = /```[a-z]*\n([\s\S]*?)```/.exec(section)?.[1]?.trim();
+  if (!jql) {
+    throw new Error('section 5 of .context/audits/audit-process.md has no query fence');
+  }
+  return jql;
+}
+
+/** 0 when nothing is flagged, 1 otherwise. Every list is a gap the audit would otherwise find by hand. */
+export function exitCodeFor(gaps: { withoutEvidence: unknown[], untraceable: unknown[], withoutCriteria: unknown[] }): number {
+  return gaps.withoutEvidence.length + gaps.untraceable.length + gaps.withoutCriteria.length === 0 ? 0 : 1;
+}
+
 export function parseDays(argv: string[]): number {
   const index = argv.indexOf('--days');
   if (index === -1) {
@@ -143,7 +164,8 @@ async function main(): Promise<number> {
   const days = parseDays(process.argv.slice(2));
   const { baseUrl } = resolveAtlassianInstance();
   const jql = `project = ${readProjectKey()} AND resolved >= -${days}d ORDER BY key ASC`;
-  const closed = await fetchResolved(baseUrl, Buffer.from(`${email}:${token}`).toString('base64'), jql);
+  const auth = Buffer.from(`${email}:${token}`).toString('base64');
+  const closed = await fetchResolved(baseUrl, auth, jql);
   const missing = findClosedWithoutEvidence(closed);
   const untraceable = findDefectsWithoutTraceability(closed);
 
@@ -155,7 +177,15 @@ async function main(): Promise<number> {
   for (const { issue, missing: gaps } of untraceable) {
     console.log(`  ${issue.key}  missing ${gaps.join(' + ')}  ${issue.summary.slice(0, 70)}`);
   }
-  return missing.length === 0 && untraceable.length === 0 ? 0 : 1;
+
+  const criteriaQuery = extractClosingCriteriaQuery(readFileSync('.context/audits/audit-process.md', 'utf8'));
+  const withoutCriteria = await fetchResolved(baseUrl, auth, criteriaQuery);
+  console.log(`Cards without a "Criterio de cierre" (query of audit-process.md section 5): ${withoutCriteria.length}.`);
+  for (const issue of withoutCriteria) {
+    console.log(`  ${issue.key}  ${issue.issueType}  ${issue.summary.slice(0, 80)}`);
+  }
+
+  return exitCodeFor({ withoutEvidence: missing, untraceable, withoutCriteria });
 }
 
 if (import.meta.main) {

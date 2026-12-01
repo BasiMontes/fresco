@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'bun:test';
-import { findClosedWithoutEvidence, findDefectsWithoutTraceability, parseDays } from './check-closure-evidence';
+import { exitCodeFor, extractClosingCriteriaQuery, findClosedWithoutEvidence, findDefectsWithoutTraceability, parseDays } from './check-closure-evidence';
 
 /** FRESCO-812: the closure-evidence check keeps the ticket's metric reproducible. */
 
@@ -73,5 +74,41 @@ describe('findDefectsWithoutTraceability', () => {
     const result = findDefectsWithoutTraceability([defect('FRESCO-7'), defect('FRESCO-8', { linkCount: 0 }), defect('FRESCO-9', { hasParent: false }), defect('FRESCO-10')]);
 
     expect(result.map(r => r.issue.key)).toEqual(['FRESCO-8', 'FRESCO-9']);
+  });
+});
+
+/**
+ * FRESCO-1351 (audits 12 and 13, finding F4): `jira:closure-evidence` also runs the query of section 5 of
+ * audit-process.md and fails when it lists a card. The script ran only the other two checks, so eight
+ * cards without a `Criterio de cierre` went unseen until the audit.
+ */
+describe('extractClosingCriteriaQuery', () => {
+  test('reads the query from the real audit-process.md', () => {
+    const jql = extractClosingCriteriaQuery(readFileSync(new URL('../.context/audits/audit-process.md', import.meta.url), 'utf8'));
+    expect(jql).toContain('description !~ "Criterio de cierre"');
+    expect(jql).toStartWith('project = ');
+  });
+
+  test('takes the fence of section 5 and not the one of another section', () => {
+    const md = '## 4. x\n\n```\nwrong\n```\n\n## 5. The closing criterion\n\ntext\n\n```\nproject = X AND a\n```\n\n## 6. next\n\n```\nalso wrong\n```\n';
+    expect(extractClosingCriteriaQuery(md)).toBe('project = X AND a');
+  });
+
+  test('throws when section 5 has no query, so a rewritten page never reads as clean', () => {
+    expect(() => extractClosingCriteriaQuery('## 5. empty\n\ntext only\n')).toThrow('no query fence');
+  });
+});
+
+describe('exitCodeFor', () => {
+  const none = { withoutEvidence: [], untraceable: [], withoutCriteria: [] };
+
+  test('is 0 when no list has a card', () => {
+    expect(exitCodeFor(none)).toBe(0);
+  });
+
+  test('is 1 when the criteria query lists a card, and for any other gap too', () => {
+    expect(exitCodeFor({ ...none, withoutCriteria: [issue('FRESCO-1', 1)] })).toBe(1);
+    expect(exitCodeFor({ ...none, withoutEvidence: [issue('FRESCO-1', 0)] })).toBe(1);
+    expect(exitCodeFor({ ...none, untraceable: [{}] })).toBe(1);
   });
 });
