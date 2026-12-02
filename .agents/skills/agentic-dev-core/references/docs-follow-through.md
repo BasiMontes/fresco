@@ -15,12 +15,13 @@ A doc drifts in the PR that changed the thing it describes, and it stays drifted
 
 ## 2. When it runs
 
-Two triggers, either one is enough:
+Three triggers, any one is enough:
 
 - the change adds, renames or retires any of: a skill or a skill mode, a `package.json` script, a doc or `.context/` path, an MCP server, an env var, a harness surface;
 - the change alters a BEHAVIOUR some page describes in prose: what a gate checks, what the installer asks or offers, which files a contract covers, how a rule is applied.
+- the change introduces or changes a DOMAIN term or rule of the product (a label the app shows, a quantity rule, a state a person sees): review `.context/business/domain-glossary.md` and the business maps before the story closes.
 
-The second trigger is the one the measured drift came through: a PR updates the page its author remembered, and a parallel page that describes the same behaviour keeps the old sentence. A change that does neither needs nothing here.
+The second trigger is the one the measured drift came through: a PR updates the page its author remembered, and a parallel page that describes the same behaviour keeps the old sentence. A change that does none of these needs nothing here.
 
 ## 3. The surfaces
 
@@ -33,6 +34,7 @@ The second trigger is the one the measured drift came through: a PR updates the 
 | `docs/**` | the same facts; `docs/onboarding.html` is hand-maintained HTML: patch text nodes only (`<code>`, `<td>`, inline spans, a repo-file `href`), never `<head>`, `<script>`, `<style>`, the sidebar or attributes | regenerate a page |
 | `CLAUDE.md` | nothing: operational prose found there is structural drift, report it and run `bun run agents:compat` | propagate that prose anywhere |
 | Generated files (`REGISTRY.md`, `.claude/skills`) | regenerate with their command | hand-edit |
+| `.context/business/domain-glossary.md` | the term or rule the story introduced, in the same PR, as its §5 Change Protocol asks: a new entry under the matching section, an existing entry corrected in place when the source it traces to changed, and the anti-glossary row when a word the app now says was banned there. Then ask whether a business map section is stale (`bun run context:stale`) | invent a term the app does not say; delete an entry to tidy up |
 | `.context/` maps and roadmaps | owned by `project-context` modes | rewrite their content from here |
 | `.claude/commands/`, `.opencode/commands/` | the project's own commands, if it keeps any | name one like a skill: it hides the skill (`agents:compat` moves it to `.backups/shadowing-commands/`) |
 
