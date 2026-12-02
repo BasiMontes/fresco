@@ -77,6 +77,22 @@ On 2026-10-13 and 2026-10-14 production got 3 and 2 deployments a day and all en
 
 **Revisit** if a day gets near 100 deployments, if a second committer joins, or if a promoted SHA reaches `main` with a red staging run despite `git:promote`.
 
+## Backstop: a check on every push to `main` (FRESCO-1355)
+
+`git:promote` is a script, not a host rule. The accepted divergence `admin-bypass-on-promotion` in `git_strategy.policy.accepted_divergences` of `.agents/project.yaml` says why: the admin who promotes skips the required checks, so a hand-typed `git push origin main` or an edit in the GitHub web UI reaches production without the gate. That is what happened on 2026-11-27 with `1cfac440`: no PR, no trailers, no staging PR Check, and a merge commit to repair the mirror in a repository that only allows squash.
+
+The workflow `.github/workflows/main-push-staging-gate.yml` does not stop that push. It makes it visible. On every push to `main` it runs `scripts/check-staging-run.ts` for the pushed SHA, which asks GitHub for the `pr-check.yml` push run on `staging` and applies the same rule as the table above (`scripts/lib/staging-run.ts`): the latest run must be finished and `success`.
+
+| Outcome | What happens |
+|---|---|
+| Green staging run | The job passes. Every promotion made with `git:promote` ends here. |
+| No run, a pending run, or a run that did not succeed | The job fails and opens an issue labelled `promotion-gate`, one per SHA (a re-run comments on it). |
+| The run list cannot be read | The job fails (exit 2): nothing was checked, so it never reads as clean. |
+
+Answering an issue: read `git log -1 --format=fuller <sha>` to see who pushed it and how. A deliberate `--override-reason` promotion leaves a `promote-override/*` tag (see Usage) and still opens an issue, because the staging run was not green: close it with the reason. Anything else reached production without the gate, so review it and fix forward or revert through a PR.
+
+What it does not cover: it checks the head SHA of the push, not each commit of a batch (a fast-forward of several commits is one push, and those commits already went through `staging` history); it does not look at identity or `(#PR)`, which stay the job of `git:promote`; and it runs after the push, so the deployment has already started when the issue opens. It is the detective control of the accepted divergence, not a preventive one.
+
 ## Related
 
 - Required checks on the protected branches: `bun run git:checks verify` (FRESCO-781).
