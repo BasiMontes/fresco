@@ -63,6 +63,11 @@ over the same window, the defects (`Error`) resolved with no epic or no link, sa
 of the two is missing, and exits 1 while there is any. Run it after a batch of closures,
 next to the closing-comment check; it must print 0 for both.
 
+The same run lists the defects resolved in the window with no Root Cause (`root_cause`, FRESCO-1354,
+audits 12 and 13 finding F6) and exits 1 while there is any: FRESCO-1300, 1302 and 1337 had closed
+without one because nothing measured it. It is forward only too. A wider window (`--days 90`) still lists
+15 older defects with no Root Cause, and they stay as they are for the same reason as above.
+
 **The history is not repaired.** On 2026-10-14, 136 of the 165 `Error` tickets had no
 `parent`, and none of the 136 was open. Closed work that nobody depends on is not worth 122
 case-by-case judgments about which feature each one regressed, and the answer would not

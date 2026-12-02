@@ -23,6 +23,11 @@
  * copied here, so the audit and this script cannot drift. Jira's text search is fuzzy, so a 0 is a
  * screen, as the page says.
  *
+ * FRESCO-1354 (audits 12 and 13, finding F6): the same window also lists the DEFECTS (`Error`) with no
+ * Root Cause, because line 36 of `.context/backlog/definition-of-done.md` asks for it at close and nothing
+ * measured it (FRESCO-1300, 1302 and 1337 closed without one). The field id comes from the `root_cause`
+ * slug of `.agents/jira-fields.json`, never written here.
+ *
  * `acli` cannot return comments from a search, so this reads the REST search endpoint
  * (`comment.total`) with the same credentials as the other jira scripts. The host comes
  * from `.agents/project.yaml` through `cli/lib/atlassian-instance.ts`, never from the env.
@@ -38,6 +43,8 @@ export interface ClosedIssue {
   commentCount: number
   hasParent: boolean
   linkCount: number
+  /** The Root Cause option the card carries (`code_error`, ...), or null when the field is empty. */
+  rootCause: string | null
 }
 
 export type TraceabilityGap = 'epic' | 'link';
@@ -55,6 +62,8 @@ interface SearchIssue {
     comment?: { total?: number }
     parent?: { key?: string } | null
     issuelinks?: unknown[]
+    // The Root Cause custom field, addressed by the id the slug catalog gives (a select: `{ value }`).
+    [customField: string]: unknown
   }
 }
 
@@ -87,6 +96,20 @@ export function findDefectsWithoutTraceability(issues: ClosedIssue[]): Untraceab
     .filter(entry => entry.missing.length > 0);
 }
 
+/** The defects closed with no Root Cause. Other ticket kinds are never judged here, as above. */
+export function findDefectsWithoutRootCause(issues: ClosedIssue[]): ClosedIssue[] {
+  return issues.filter(issue => issue.issueType === DEFECT_ISSUE_TYPE && !issue.rootCause);
+}
+
+/** The id of the Root Cause custom field, from the `root_cause` slug of the field catalog. */
+export function readRootCauseFieldId(catalogJson: string): string {
+  const id = (JSON.parse(catalogJson) as Record<string, { id?: string } | undefined>).root_cause?.id;
+  if (!id) {
+    throw new Error('slug root_cause not found in .agents/jira-fields.json (run bun run jira:sync-fields)');
+  }
+  return id;
+}
+
 /** The JQL in the code fence of section 5 ("The closing criterion on new cards") of audit-process.md. */
 export function extractClosingCriteriaQuery(markdown: string): string {
   const section = /^## 5\.[^\n]*\n([\s\S]*?)(?=^## \d+\.|(?![\s\S]))/m.exec(markdown)?.[1] ?? '';
@@ -98,8 +121,8 @@ export function extractClosingCriteriaQuery(markdown: string): string {
 }
 
 /** 0 when nothing is flagged, 1 otherwise. Every list is a gap the audit would otherwise find by hand. */
-export function exitCodeFor(gaps: { withoutEvidence: unknown[], untraceable: unknown[], withoutCriteria: unknown[] }): number {
-  return gaps.withoutEvidence.length + gaps.untraceable.length + gaps.withoutCriteria.length === 0 ? 0 : 1;
+export function exitCodeFor(gaps: { withoutEvidence: unknown[], untraceable: unknown[], withoutCriteria: unknown[], withoutRootCause: unknown[] }): number {
+  return gaps.withoutEvidence.length + gaps.untraceable.length + gaps.withoutCriteria.length + gaps.withoutRootCause.length === 0 ? 0 : 1;
 }
 
 export function parseDays(argv: string[]): number {
@@ -123,11 +146,11 @@ function readProjectKey(): string {
   return match[1];
 }
 
-async function fetchResolved(baseUrl: string, auth: string, jql: string): Promise<ClosedIssue[]> {
+async function fetchResolved(baseUrl: string, auth: string, jql: string, rootCauseField: string): Promise<ClosedIssue[]> {
   const issues: ClosedIssue[] = [];
   let pageToken: string | undefined;
   do {
-    const params = new URLSearchParams({ jql, fields: 'summary,issuetype,comment,parent,issuelinks', maxResults: '100' });
+    const params = new URLSearchParams({ jql, fields: `summary,issuetype,comment,parent,issuelinks,${rootCauseField}`, maxResults: '100' });
     if (pageToken) {
       params.set('nextPageToken', pageToken);
     }
@@ -146,6 +169,7 @@ async function fetchResolved(baseUrl: string, auth: string, jql: string): Promis
         commentCount: issue.fields.comment?.total ?? 0,
         hasParent: Boolean(issue.fields.parent?.key),
         linkCount: issue.fields.issuelinks?.length ?? 0,
+        rootCause: (issue.fields[rootCauseField] as { value?: string } | null | undefined)?.value ?? null,
       });
     }
     pageToken = page.nextPageToken;
@@ -165,9 +189,11 @@ async function main(): Promise<number> {
   const { baseUrl } = resolveAtlassianInstance();
   const jql = `project = ${readProjectKey()} AND resolved >= -${days}d ORDER BY key ASC`;
   const auth = Buffer.from(`${email}:${token}`).toString('base64');
-  const closed = await fetchResolved(baseUrl, auth, jql);
+  const rootCauseField = readRootCauseFieldId(readFileSync('.agents/jira-fields.json', 'utf8'));
+  const closed = await fetchResolved(baseUrl, auth, jql, rootCauseField);
   const missing = findClosedWithoutEvidence(closed);
   const untraceable = findDefectsWithoutTraceability(closed);
+  const withoutRootCause = findDefectsWithoutRootCause(closed);
 
   console.log(`Closed in the last ${days} days: ${closed.length}. Without any comment: ${missing.length}.`);
   for (const issue of missing) {
@@ -178,14 +204,19 @@ async function main(): Promise<number> {
     console.log(`  ${issue.key}  missing ${gaps.join(' + ')}  ${issue.summary.slice(0, 70)}`);
   }
 
+  console.log(`Defects closed without a Root Cause: ${withoutRootCause.length}.`);
+  for (const issue of withoutRootCause) {
+    console.log(`  ${issue.key}  ${issue.summary.slice(0, 80)}`);
+  }
+
   const criteriaQuery = extractClosingCriteriaQuery(readFileSync('.context/audits/audit-process.md', 'utf8'));
-  const withoutCriteria = await fetchResolved(baseUrl, auth, criteriaQuery);
+  const withoutCriteria = await fetchResolved(baseUrl, auth, criteriaQuery, rootCauseField);
   console.log(`Cards without a "Criterio de cierre" (query of audit-process.md section 5): ${withoutCriteria.length}.`);
   for (const issue of withoutCriteria) {
     console.log(`  ${issue.key}  ${issue.issueType}  ${issue.summary.slice(0, 80)}`);
   }
 
-  return exitCodeFor({ withoutEvidence: missing, untraceable, withoutCriteria });
+  return exitCodeFor({ withoutEvidence: missing, untraceable, withoutCriteria, withoutRootCause });
 }
 
 if (import.meta.main) {
