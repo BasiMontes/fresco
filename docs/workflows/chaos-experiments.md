@@ -15,7 +15,7 @@ Solo herramientas gratuitas: `docker pause`, `docker stop`, `docker restart` y `
 
 ## Cómo ejecutar uno
 
-1. Arranca Docker y la pila como lo hace el CI: `supabase start -x realtime,storage-api,imgproxy,studio,inbucket,logflare,vector`.
+1. Arranca Docker y la pila como lo hace el CI: `supabase start -x realtime,storage-api,imgproxy,studio,mailpit,logflare,vector`.
 2. Ejecuta el escenario: `scripts/chaos/local.sh <baseline|rest-pause|db-restart|edge-stop>`.
 3. Lee la tabla que imprime: una fila por segundo con `<código HTTP>/<segundos>` de tres sondas. `000` es "no hubo respuesta antes del límite de la sonda".
 4. Para la pila (`supabase stop`) cuando termines.
@@ -303,7 +303,7 @@ Un Stripe de mentira en la propia máquina para ejecutar de punta a punta el pag
 
 Desde una copia del repositorio **sin** `.env`, `.env.local` ni `.env.development*` (un worktree nuevo vale), en tres terminales:
 
-1. `supabase start -x realtime,storage-api,imgproxy,studio,inbucket,logflare,vector` (en una base recién creada, `supabase db reset`).
+1. `supabase start -x realtime,storage-api,imgproxy,studio,mailpit,logflare,vector` (en una base recién creada, `supabase db reset`).
 2. `bun run chaos:fake-stripe`: escucha en `127.0.0.1:12111`.
 3. `scripts/chaos/stripe-app.sh`: la aplicación en el puerto 3100. Se niega a arrancar si hay un fichero `.env` que Next cargaría y solo le pasa las variables que lista al final.
 

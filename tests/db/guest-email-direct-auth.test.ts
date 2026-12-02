@@ -39,8 +39,9 @@ const mails = RUN && reachable ? await authMailsConfirmations() : false;
 
 /**
  * Registers the suite only when the stack mails confirmations. Not `describe.skipIf`: the CI job
- * refuses any `skip` line (FRESCO-781), and its stack has no inbox (`-x inbucket`), so there Auth
- * would fail to send. Run it by hand with `[auth.email] enable_confirmations = true` and the
+ * refuses any `skip` line (FRESCO-781). The CI stack autoconfirms signups (`enable_confirmations = false`
+ * in `supabase/config.toml`, so `mailer_autoconfirm` is true) and sends no confirmation mail, so the suite
+ * is not registered there. Run it by hand with `[auth.email] enable_confirmations = true` and the
  * default stack (`RUN_DB_INTEGRATION=1 bun test tests/db/guest-email-direct-auth.test.ts`).
  */
 function registerWhenAuthMails(name: string, suite: () => void) {

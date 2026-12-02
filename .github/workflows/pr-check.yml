@@ -182,7 +182,7 @@ jobs:
       - name: Start local Supabase
         # Same `-x` exclusions as the `e2e` job — Postgres + Auth (GoTrue) +
         # PostgREST are all these tests touch.
-        run: supabase start -x realtime,storage-api,imgproxy,studio,inbucket,logflare,vector
+        run: supabase start -x realtime,storage-api,imgproxy,studio,mailpit,logflare,vector
 
       - name: Apply migrations + seed
         # Rebuilds the DB from every migration, then loads supabase/seed.sql
@@ -430,7 +430,7 @@ jobs:
         # still lets a slow pull finish but stops a stuck one from burning the
         # 6-hour default.
         timeout-minutes: 8
-        run: supabase start -x realtime,storage-api,imgproxy,studio,inbucket,logflare,vector
+        run: supabase start -x realtime,storage-api,imgproxy,studio,mailpit,logflare,vector
 
       - name: Save Supabase images
         if: >-
