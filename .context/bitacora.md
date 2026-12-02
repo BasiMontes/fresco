@@ -16,6 +16,7 @@ Historia archivada:
 - `.context/bitacora-2026-10-06-to-10-13.md` — 44 entradas, 2026-10-06 → 2026-10-13.
 - `.context/bitacora-2026-10-13-to-10-17.md` — 54 entradas, 2026-10-13 → 2026-10-17.
 - `.context/bitacora-2026-10-16-to-10-30.md` — 51 entradas, 2026-10-16 → 2026-10-30.
+- `.context/bitacora-2026-10-26-a-2026-11-11.md` — 50 entradas, 2026-10-26 → 2026-11-11.
 
 ---
 - `.context/bitacora-2026-11-09-a-2026-11-25.md` — 51 entradas, 2026-11-09 → 2026-11-25.
