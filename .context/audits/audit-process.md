@@ -103,6 +103,30 @@ measured with `git log --all` on 2026-11-23.
 
 Both are closed at the source. Nothing is done to the history.
 
+**Pull requests without a review record (FRESCO-1349, audits 12 and 13, finding F3).** Nineteen
+`feat` or `fix` pull requests, from #1121 to #1148, merged without a `## Spec compliance` section,
+because the check that requires it (FRESCO-1348) did not exist yet. Three of them touched a risk area
+(#1141 the Stripe webhook, #1137 a migration on the shared database with the household editor, #1133 the
+child serving in the shopping list and the cost) and got an independent review from a reviewer with fresh
+context after the fact: the verdict, with each finding and the decision on it, is a comment on each of the
+three. The other 16 are accepted as history, grouped by what they changed (the file lists were read on
+2026-12-02):
+
+| Group | Pull requests | Why accepted |
+|---|---|---|
+| Recipe catalogue data | #1124, #1126, #1128, #1130, #1132 | Each carries one migration that only updates recipe rows (no DDL), with the owner's approval of the texts or the table on 2026-11-30 written in its header; four change a row only while it still holds the old value. Applied once and finished. #1126 is the one that touches integrity (it sets `app.mpr_trusted_write` and moves menu slots, three in total, all of test accounts, per its own header); it is the weakest acceptance of the sixteen and a review today could change nothing in what ran |
+| Catalogue guard and photos | #1123, #1125 | No migration. Scripts (photo replacement; a check for repeated recipe names) with their own tests, and one DB unit test |
+| Shopping-list aisles | #1136 | Adds ingredient names to an aisle table of one Edge Function, with a test that every catalogue name is covered |
+| Screens, copy and layout | #1129, #1142, #1144, #1145, #1146, #1147, #1148 | None touches payments, a migration or authentication. They change what a person sees; the smallest, #1148, is a one-line layout change with no test |
+| CI | #1121 | Test infrastructure (the CI workflow and the test user factory), no application behaviour |
+
+The three reviews found no blocker. Their legitimate findings are the cards FRESCO-1358, FRESCO-1359 and
+FRESCO-1360, under the remediation epic of audits 12 and 13.
+
+No pull request of the sixteen is reviewed retroactively: they have been in production since, and the check of
+FRESCO-1348 stops the gap from reopening. The rule for payments, migrations and authentication that applies from now on
+is in `.agents/instructions/agent-project.md`.
+
 ## 3. Hard definition of "Finalizada" (DoD)
 
 A ticket does **not** move to `Finalizada` until the problem that created it is
