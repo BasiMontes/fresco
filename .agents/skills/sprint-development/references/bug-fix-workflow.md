@@ -377,7 +377,7 @@ A defect with no link to the story/epic it regressed is invisible to defect-dens
    ```
    `Relates` is symmetric — flag order does not matter. For an asymmetric type (`Blocks`, `Causes`) mind the empirical `--out`/`--in` inversion and verify with `link list` — see `.agents/skills/acli/references/workitem.md` § Directionality. Resolve the link-type name via `{{jira.link_types.<slug>}}` against `.agents/jira-required.yaml` (`relates`, `blocks`, `causes`), never hardcode.
 
-2. **Attach minimal evidence.** A screenshot ALWAYS; additionally a HAR / network capture when the defect is a network or API defect (`error_type` ∈ `integration | data | performance`, or any 4xx/5xx / payload-shape symptom). Upload the file and populate `{{jira.evidence}}`:
+2. **Attach minimal evidence.** Evidence of the kind the defect has (definition of done, FRESCO-1372): a screenshot for a screen defect, the query or reproduction and its result for a data, catalog, security or integration defect; additionally a HAR / network capture when the defect is a network or API defect (`error_type` ∈ `integration | data | performance`, or any 4xx/5xx / payload-shape symptom). Upload the file and populate `{{jira.evidence}}`:
 
    ```
    bun .agents/skills/acli/scripts/jira-attach-media.ts [BUG_ID] ./repro.png --caption "Repro — <state>" --publish
@@ -824,7 +824,7 @@ Next steps:
 
 **Confirm Severity + Error Type are set** (FRESCO-281 contract). They should already be filled from Phase 1 Step 2b; if either is still empty, set it now before transitioning — a closed bug with a blank Severity or Error Type breaks the defect-density-per-feature dashboards this contract exists to enable.
 
-**Confirm the feature link + evidence are in place** (FRESCO-282 contract). The defect must carry a `Relates` link (or `parent`) to the story/epic it regressed, and `{{jira.evidence}}` (or its fallback comment) must hold at least a screenshot — plus a HAR for network/API defects. Root-cause analysis (Phase 4) has now named the affected file/feature, so if the link was deferred at intake, create it now — before transitioning. A closed defect with no feature link cannot be counted in defect-density-per-feature.
+**Confirm the feature link + evidence are in place** (FRESCO-282 contract). The defect must carry a `Relates` link (or `parent`) to the story/epic it regressed, and `{{jira.evidence}}` (or its fallback comment) must hold the evidence of its kind (a screenshot for a screen defect, the query and its result for a data defect, a HAR for network/API defects). Root-cause analysis (Phase 4) has now named the affected file/feature, so if the link was deferred at intake, create it now — before transitioning. A closed defect with no feature link cannot be counted in defect-density-per-feature.
 
 **Confirm reproduction steps or a rejection rationale exist** (FRESCO-313 contract). Do not transition to `Finalizada` / `Rechazos` / `Won't Fix` / `Duplicate` unless the defect carries numbered reproduction steps OR a documented reason it cannot/should not be reproduced (see the reproduction-or-rejection gate in Phase 3). A bare one-line defect is not closable.
 
@@ -1544,7 +1544,7 @@ Before presenting the final report, verify:
 - [ ] Reproduction documented
 - [ ] Triage decision made and documented
 - [ ] `{{jira.severity}}` + `{{jira.error_type}}` set (backfilled at intake if empty) — FRESCO-281
-- [ ] Defect linked (`Relates` or `parent`) to the affected story/epic + `{{jira.evidence}}` holds a screenshot (HAR too for network/API defects) — FRESCO-282
+- [ ] Defect linked (`Relates` or `parent`) to the affected story/epic + `{{jira.evidence}}` holds the evidence of its kind (screenshot for a screen defect, query and result for a data defect, HAR for network/API) — FRESCO-282
 - [ ] Reproduction steps OR a documented rejection rationale present before any terminal transition — FRESCO-313
 - [ ] Root Cause custom fields updated
 - [ ] Fix documentation comment added
