@@ -145,6 +145,25 @@ Nuevas debilidades: ninguna, no hay tarjetas. Dos observaciones, que no son hall
 - `abrir-lista` tarda 0,18 s frente a los 0,044 a 0,050 s del 2026-11-24, unas cuatro veces más, y sigue unas diez veces por debajo de su límite de 2 s. No se ha investigado y no se sabe la causa. Desde esa fila cambiaron tres cosas de `generate-shopping-list` o de lo que comparte: FRESCO-1332 (un niño cuenta 0,7 de adulto), FRESCO-1334 (todo ingrediente del catálogo tiene pasillo) y FRESCO-1358 (cuándo se limpia la marca de lista desactualizada). Que la lista tuviera menos productos (36 a 37 frente a 39 a 43) iría en sentido contrario. Para separarlas habría que medir `flows` en el commit anterior a cada cambio. No es `SLOW`; si la próxima fila sigue en 0,18 s, se mira.
 - Arranque: el primer `supabase start`, con `inbucket` en `-x`, avisó de que ese nombre no es válido para excluir (con el CLI 2.109.1 es `mailpit`), dijo `supabase start is already running` y `supabase_db_fresco container is not ready: starting`, y salió con 1. La pila quedó a medias, con el runtime de Edge Functions parado (su contenedor había salido con 137 hacía 23 horas). Un segundo `supabase start`, ya con `mailpit`, devolvió el estado sin arrancarlo, y hizo falta `supabase stop` y volver a arrancar. No se probó por separado si el fallo vino de `inbucket` o de la base de datos todavía no lista.
 
+#### 2026-12-02, por la noche: seguimiento de la lentitud de los flujos (FRESCO-1373)
+
+La fila anterior solo señalaba `abrir-lista`. Mirando los números, `generar-menu` también pasó de 0,064 a 0,072 s a 0,23 a 0,25 s (unas 3,5 veces, en las dos ejecuciones, así que no era un arranque en frío de esa sola llamada), y `generate-meal-plan` no tiene ningún commit desde el 2026-11-24 ni cambió ninguno de sus imports de `_shared`. Los dos flujos que pasan por el runtime de Edge Functions se frenaron en proporción parecida y los dos que no pasan (`login`, `marcar-producto`) se quedaron igual, así que la pista más sólida no era ningún commit de `generate-shopping-list` sino el propio runtime, que esa mañana había salido con 137 y se había reiniciado.
+
+Para comprobarlo se paró la pila y se arrancó de cero (`supabase start -x realtime,storage-api,imgproxy,studio,mailpit,logflare,vector`, 24 s, sin avisos), y se ejecutó `scripts/chaos/local.sh flows` cuatro veces seguidas, la primera justo después del arranque:
+
+| Flujo             | 1.ª, justo tras el arranque | 2.ª a 4.ª, con el runtime caliente  | 2026-11-24      | 2026-12-02 (fila anterior) |
+| ----------------- | --------------------------- | ----------------------------------- | --------------- | -------------------------- |
+| `login`           | 0,116 s                     | 0,119 a 0,121 s                     | 0,118 a 0,124 s | 0,119 s                    |
+| `generar-menu`    | **0,448 s**                 | 0,062 a 0,066 s                     | 0,064 a 0,072 s | 0,23 a 0,25 s              |
+| `abrir-lista`     | **0,204 s**                 | 0,042 a 0,053 s (36 a 37 productos) | 0,044 a 0,050 s | 0,18 s                     |
+| `marcar-producto` | 0,005 s                     | 0,005 s                             | 0,004 a 0,005 s | 0,005 s                    |
+
+Con el mismo código que el 2026-12-02, el runtime caliente vuelve a los números del 2026-11-24, y lo lento es la primera ejecución tras un arranque limpio. Eso apunta al estado del runtime y no a FRESCO-1332, 1334 ni 1358 (la lista de ahora trae 36 a 37 productos y tarda lo mismo que antes con 39 a 43). Es una conclusión por una medición, en una máquina, sin repetir el reinicio con el código anterior: no está probada con un cambio de código en un sentido ni en otro. No hace falta tarjeta.
+
+**Cómo leer desde ahora el estado estable de `flows`:** la primera ejecución después de arrancar la pila es una medida en frío (unas 7 veces más lenta en `generar-menu` y unas 4 en `abrir-lista`) y no se compara con el estado estable; se compara la segunda en adelante. Los dos números se anotan.
+
+**Siguiente medición:** en la fila de la pasada ordinaria de auditoría (hacia el 2026-12-23), con la pila recién arrancada: una ejecución en frío y tres en caliente. Si en caliente `generar-menu` o `abrir-lista` siguen por encima de unas 3 veces el estado estable del 2026-11-24, entonces sí se busca un commit; hasta entonces no.
+
 ---
 
 ## Escrituras con la red cortada (FRESCO-1251, fase 1)
