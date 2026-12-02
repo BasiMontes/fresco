@@ -6,7 +6,7 @@ import { advertenciasConPresupuesto, avisoPresupuesto } from './budget-warning';
 
 describe('avisoPresupuesto', () => {
   test('the finding: 97,32 € against a 90 € budget warns with 7,32 €', () => {
-    expect(avisoPresupuesto(97.32, 90)).toBe('El menú supera tu presupuesto semanal en aproximadamente 7.32€');
+    expect(avisoPresupuesto(97.32, 90)).toBe('El menú supera tu presupuesto semanal en aproximadamente 7,32€');
   });
 
   test('just under the budget does not warn', () => {
@@ -18,7 +18,13 @@ describe('avisoPresupuesto', () => {
   });
 
   test('just over the budget warns, with two decimals', () => {
-    expect(avisoPresupuesto(90.01, 90)).toBe('El menú supera tu presupuesto semanal en aproximadamente 0.01€');
+    expect(avisoPresupuesto(90.01, 90)).toBe('El menú supera tu presupuesto semanal en aproximadamente 0,01€');
+  });
+
+  // FRESCO-1346: every other amount of the app is written with a decimal comma (`formatPrecio`); this one used `toFixed(2)`.
+  test('the excess is written with a decimal comma and two decimals, like every other amount', () => {
+    expect(avisoPresupuesto(102.5, 90)).toBe('El menú supera tu presupuesto semanal en aproximadamente 12,50€');
+    expect(avisoPresupuesto(100, 90)).toBe('El menú supera tu presupuesto semanal en aproximadamente 10,00€');
   });
 
   test('no budget (null or undefined) never warns', () => {

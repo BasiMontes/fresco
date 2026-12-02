@@ -161,9 +161,9 @@ describe('CalendarPage budget warning', () => {
 
     await renderPage(semana);
 
-    expect(note()).toContain(warning('7.32'));
+    expect(note()).toContain(warning('7,32'));
     expect(banner()).toBe('');
-    expect(snapshotSpy.mock.calls[0]?.[1]).toMatchObject({ mealPlanId: 'plan1', userId: 'user-1', shown: [warning('7.32')] });
+    expect(snapshotSpy.mock.calls[0]?.[1]).toMatchObject({ mealPlanId: 'plan1', userId: 'user-1', shown: [warning('7,32')] });
   });
 
   test('estimates with the household and the shopper profile, as the spend tile does', async () => {
@@ -180,7 +180,7 @@ describe('CalendarPage budget warning', () => {
 
     await renderPage(nextWeek);
 
-    expect(note()).toContain(warning('7.32'));
+    expect(note()).toContain(warning('7,32'));
     expect(note()).not.toContain('50.00');
     expect(banner()).toContain('Sin receta segura');
   });

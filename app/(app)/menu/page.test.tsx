@@ -87,7 +87,7 @@ describe('MenuPage', () => {
       loaderSpy.mockResolvedValue(makeData({ presupuestoSemanaEuros: 0.01 }));
       await renderPage();
 
-      expect(screen.getByTestId('budget_warning_note')).toHaveTextContent(/El menú supera tu presupuesto semanal en aproximadamente \d+\.\d{2}€/);
+      expect(screen.getByTestId('budget_warning_note')).toHaveTextContent(/El menú supera tu presupuesto semanal en aproximadamente \d+,\d{2}€/);
       expect(screen.queryByTestId('menu_advertencias_banner')).toBeNull();
     });
 
