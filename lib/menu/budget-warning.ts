@@ -5,6 +5,8 @@
  * 90 € budget while the warning stayed silent. There is one estimate now and this is its only consumer.
  */
 
+import { formatPrecio } from '@/lib/utils';
+
 /** The text every budget warning starts with; also how a stale stored one is recognised and replaced. */
 const PREFIJO_EXCESO = 'El menú supera tu presupuesto semanal';
 
@@ -22,7 +24,7 @@ export function avisoPresupuesto(coste: number | undefined, presupuesto: number 
 
   const exceso = coste - presupuesto;
 
-  return exceso > 0 ? `${PREFIJO_EXCESO} en aproximadamente ${exceso.toFixed(2)}€` : null;
+  return exceso > 0 ? `${PREFIJO_EXCESO} en aproximadamente ${formatPrecio(exceso)}` : null;
 }
 
 /**
