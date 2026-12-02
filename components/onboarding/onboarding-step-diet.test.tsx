@@ -162,7 +162,7 @@ describe('OnboardingStepDiet — favourite cuisines notice (FRESCO-1232)', () =>
 
     expect(notice).toHaveTextContent('Las cocinas favoritas personalizan el menú solo en Pro');
     expect(notice).toHaveTextContent('sin descartar el resto');
-    expect(notice.textContent).not.toMatch(/Esto cambia tu menú/);
+    expect(notice.textContent).not.toMatch(/Esto cambia tu lista y tu gasto/);
   });
 
   test('the free-text cuisines box is not linked to the notice and sits outside it', () => {
