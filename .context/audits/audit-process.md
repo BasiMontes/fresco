@@ -258,6 +258,21 @@ only as current as the last time that script was run. The rule and the conventio
 
 ---
 
+## 9. The LCP budget
+
+Each pass dispatches the `lcp-budget` workflow by hand on the staging URL and reads its output as a **notice, never a
+blocker** (FRESCO-1374, audit 14 F7): `gh workflow run lcp-budget.yml --ref staging -f url=https://fresco-pre.vercel.app/`.
+The workflow measures cold runs of the page under slow-4G and 4x CPU throttling and compares the median with the budget,
+so it is the only measurement of the landing that does not depend on a warm browser. It was left out of the fixed checks
+and went unrun from 2026-10-01 to 2026-12-02, while the landing changed its video and its menu screenshot. The audit reports
+the median, the budget and the individual runs the log printed, and says when a single run sits near the budget.
+
+It is a manual check on purpose: scheduled workflows in this repository run hours late (FRESCO-951), and a landing that
+changes rarely does not need a daily run. A change to the landing hero, video or main image in between is a reason to
+dispatch it earlier.
+
+---
+
 ## Revisit triggers for this doctrine
 
 Loosen or change the above when:
