@@ -127,6 +127,24 @@ Lo que esta ejecución **no** cubre: el caso en que la generación termina en el
 
 Para reproducir un servidor que no contesta usa `docker pause`, no `docker stop`: con un contenedor parado la pasarela acaba rindiéndose sola.
 
+### 2026-12-02: el ejercicio antes de la pasada de auditoría (FRESCO-1357)
+
+Ejecutado el 2026-12-02 (semana 2026-W49), justo antes de lanzar la pasada, con la pila local arrancada como en "Cómo ejecutar uno". Las hipótesis son las de las filas anteriores: ninguna cambió.
+
+| Escenario            | ¿Se cumplió la hipótesis?                   | Qué pasó                                                                                                                                                                                |
+| -------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `flows`              | Sí                                          | Sale con `0` y los cuatro `OK`, dos veces seguidas: `login` 0,119 s, `generar-menu` 0,23 a 0,25 s con 21 franjas, `abrir-lista` 0,18 s con 36 a 37 productos, `marcar-producto` 0,005 s |
+| `rest-pause`         | A medias, igual que el 2026-11-22           | Se recupera sola en la primera sonda tras reanudar. No falla rápido: lectura (`000/5,0` s) y función (`000/8,0` s) esperan hasta que la sonda se rinde. El login no se entera (`200`)   |
+| `db-restart`         | Sí, igual que el 2026-11-22                 | Durante el corte, lectura `400`, login `500` y función `503`; a las 11 s vuelve todo (`200`, `200`, `404`) en la primera sonda tras el reinicio                                         |
+| `edge-stop`          | A medias, igual que el 2026-11-22           | La función no responde (`000/8,0` s) mientras dura el corte, `rest` y `auth` no se enteran. Al arrancar el runtime, la primera sonda ya responde `404` (0,19 s, en frío)                |
+| `edge-pause`         | Sí, igual que el 2026-11-24                 | La función da `000/8,0` s mientras dura el corte, `rest` y `auth` no se enteran, y la primera sonda tras `docker unpause` responde `404` en 0,03 s                                      |
+| `chaos:stripe-stall` | Sí, dentro del límite de `stripe-limits.ts` | Con la configuración real (8 s por intento, 1 reintento) se rinde a los 16,5 s con `StripeConnectionError` y 2 conexiones; el 2026-11-27 fueron 16,6 s                                  |
+
+Nuevas debilidades: ninguna, no hay tarjetas. Dos observaciones, que no son hallazgos:
+
+- `abrir-lista` tarda 0,18 s frente a los 0,044 a 0,050 s del 2026-11-24, unas cuatro veces más, y sigue unas diez veces por debajo de su límite de 2 s. No se ha investigado y no se sabe la causa. Desde esa fila cambiaron tres cosas de `generate-shopping-list` o de lo que comparte: FRESCO-1332 (un niño cuenta 0,7 de adulto), FRESCO-1334 (todo ingrediente del catálogo tiene pasillo) y FRESCO-1358 (cuándo se limpia la marca de lista desactualizada). Que la lista tuviera menos productos (36 a 37 frente a 39 a 43) iría en sentido contrario. Para separarlas habría que medir `flows` en el commit anterior a cada cambio. No es `SLOW`; si la próxima fila sigue en 0,18 s, se mira.
+- Arranque: el primer `supabase start`, con `inbucket` en `-x`, avisó de que ese nombre no es válido para excluir (con el CLI 2.109.1 es `mailpit`), dijo `supabase start is already running` y `supabase_db_fresco container is not ready: starting`, y salió con 1. La pila quedó a medias, con el runtime de Edge Functions parado (su contenedor había salido con 137 hacía 23 horas). Un segundo `supabase start`, ya con `mailpit`, devolvió el estado sin arrancarlo, y hizo falta `supabase stop` y volver a arrancar. No se probó por separado si el fallo vino de `inbucket` o de la base de datos todavía no lista.
+
 ---
 
 ## Escrituras con la red cortada (FRESCO-1251, fase 1)
