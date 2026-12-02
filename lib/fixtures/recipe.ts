@@ -1,6 +1,8 @@
 import type { Recipe } from '@schemas';
 import type { ShoppingListPersistido } from '@/lib/api/shopping-list';
 import type { DiaSemana, EstadoRecetaSlot, TipoPlato } from '@/lib/api/types';
+import type { CompraPorItem } from '@/lib/grocery/compra';
+import { claveItemCompra } from '@/lib/grocery/compra';
 
 /**
  * Sample `Recipe` for boneyard's `fixture` prop — rendered ONLY during
@@ -134,4 +136,23 @@ export function makeFixtureShoppingList(): ShoppingListPersistido {
       moneda: 'EUR',
     },
   };
+}
+
+/**
+ * The purchase data the real page resolves for every row of a list (a price and a supermarket link), so a skeleton
+ * captured from the list has the row a shopper sees. Plain data: `resolverCompra` pulls both chain catalogs and must
+ * not reach a client bundle.
+ */
+export function makeFixtureCompra(list: ShoppingListPersistido): CompraPorItem {
+  const compra: Record<string, CompraPorItem[string]> = {};
+  for (const pasillo of list.pasillos) {
+    for (const item of pasillo.items) {
+      compra[claveItemCompra({ pasillo: pasillo.nombre, item: item.nombre })] = {
+        precio: 1.5,
+        precioEnlazado: 1.5,
+        enlaces: [{ cadena: 'mercadona', nombreCadena: 'Mercadona', url: 'https://example.com/producto', antiguedadDias: 2 }],
+      };
+    }
+  }
+  return compra;
 }
