@@ -3,15 +3,23 @@ name: PR Spec compliance
 # FRESCO-1348 (audits 12 and 13, finding F3). Rule S4 of `sprint-development` says the review and the Spec
 # Compliance Matrix gate the merge, but with one maintainer and no required approvals nothing enforced it:
 # from #1120 on, no feat or fix PR carried the record. This check fails a PR whose title starts with `feat`
-# or `fix` and whose description has no `## Spec compliance` section with at least one matrix row. The
-# format is in `.agents/skills/sprint-development/SKILL.md` (Stage 3).
+# or `fix`, or that touches a clean-context path (below), and whose description has no `## Spec compliance`
+# section with a `Review:` line and at least one matrix row. The format is in
+# `.agents/skills/sprint-development/SKILL.md` (Stage 3).
 #
 # It is its own workflow, not a job of pr-check.yml, because it must re-run when the title or the body is
 # edited (`edited`), and re-running the whole PR Check, e2e included, for a typo in a description would
 # burn minutes. The job name `spec-compliance` is what `git_strategy.policy.required_checks` lists.
 #
-# No secret is read. The title and body reach the script as environment variables, never interpolated
-# into the shell, so a hostile title cannot run code.
+# FRESCO-1368 (audit 14, finding F1): a PR of any type that touches payments, migrations or authentication
+# (the list is `CLEAN_CONTEXT_PATHS` in `scripts/check-pr-spec-compliance.ts`) must also carry a `Review:` line
+# that names a clean-context reviewer. The script needs the files of the PR, so a step lists them with the
+# GitHub API (renames list both paths, so moving a file out of a sensitive path still counts). If the list
+# cannot be read the step fails, and the script exits 2 on a missing or empty list: a gate that cannot see
+# the files must not let a PR through.
+#
+# Only the workflow token is used, read-only on pull requests. The title and body reach the script as
+# environment variables, never interpolated into the shell, so a hostile title cannot run code.
 
 on:
   pull_request:
@@ -20,6 +28,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   spec-compliance:
@@ -36,8 +45,25 @@ jobs:
         with:
           bun-version: '1.4.4'
 
-      - name: Require the Spec compliance record on feat and fix PRs
+      - name: List the files of the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          # The files endpoint returns at most 3000 files and --paginate stops there with exit 0, so a
+          # sensitive file past the cut would never be seen. Refuse to pass rather than check a partial list.
+          changed=$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq '.changed_files')
+          if [ "$changed" -ge 3000 ]; then
+            echo "::error::The PR changes $changed files; the API lists at most 3000, so the clean-context paths cannot be checked. Split the PR."
+            exit 1
+          fi
+          gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" \
+            --jq '.[] | .filename, (.previous_filename // empty)' > "$RUNNER_TEMP/pr-files.txt"
+
+      - name: Require the Spec compliance record on feat and fix PRs, and a clean-context review on sensitive paths
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_BODY: ${{ github.event.pull_request.body }}
+          PR_FILES_FILE: ${{ runner.temp }}/pr-files.txt
         run: bun scripts/check-pr-spec-compliance.ts
