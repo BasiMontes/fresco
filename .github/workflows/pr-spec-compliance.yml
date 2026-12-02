@@ -53,13 +53,28 @@ jobs:
         run: |
           # The files endpoint returns at most 3000 files and --paginate stops there with exit 0, so a
           # sensitive file past the cut would never be seen. Refuse to pass rather than check a partial list.
-          changed=$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq '.changed_files')
+          #
+          # The first run on the probe PR of FRESCO-1368 failed here, with no message, seconds after the PR
+          # was opened, and passed on re-run. So each call is tried three times, and a failure that persists
+          # says so in the log instead of ending the step silently.
+          list_files() {
+            changed=$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq '.changed_files') &&
+              gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" \
+                --jq '.[] | .filename, (.previous_filename // empty)' > "$RUNNER_TEMP/pr-files.txt"
+          }
+          for attempt in 1 2 3; do
+            list_files && break
+            echo "::warning::Listing the files of the PR failed (attempt $attempt of 3)"
+            if [ "$attempt" = 3 ]; then
+              echo "::error::The files of the PR could not be listed, so the clean-context paths cannot be checked. Re-run the job."
+              exit 1
+            fi
+            sleep 5
+          done
           if [ "$changed" -ge 3000 ]; then
             echo "::error::The PR changes $changed files; the API lists at most 3000, so the clean-context paths cannot be checked. Split the PR."
             exit 1
           fi
-          gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" \
-            --jq '.[] | .filename, (.previous_filename // empty)' > "$RUNNER_TEMP/pr-files.txt"
 
       - name: Require the Spec compliance record on feat and fix PRs, and a clean-context review on sensitive paths
         env:
