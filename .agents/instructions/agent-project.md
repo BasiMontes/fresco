@@ -2,7 +2,7 @@
 id: project
 title: "Project instructions"
 load_when: "anything specific to this project: its own rules, conventions, exceptions and its reading of shared doctrine"
-triggers: ["bit[aá]cora", "feature[- ]?map", "git:promote", "promot(e|ion)", "promoci[oó]n"]
+triggers: ["bit[aá]cora", "feature[- ]?map", "git:promote", "promot(e|ion)", "promoci[oó]n", "\\bhandoff\\b", "\\brelevo\\b"]
 paths: [".context/bitacora.md"]
 ---
 
@@ -35,6 +35,22 @@ Whatever `git_strategy.policy.direct_push_to_protected` resolves to, a promotion
 ### Supabase MCP is read-only and scoped to one project (narrows `[DB_TOOL]`, Rule 9)
 
 `.mcp.json` launches the Supabase MCP with `--read-only --project-ref=<db_project_ref of .agents/project.yaml>` and an exact package version (FRESCO-1017). Reads (`execute_sql` with a `SELECT`, `list_tables`, `get_advisors`, `query_logs`, `list_migrations`) work; `apply_migration`, `deploy_edge_function` and any write do not. A schema change goes through the Supabase CLI (`stack.database.migrations_tool: supabase-cli`: `supabase db push --linked`, dry run first), and an Edge Function deploys from CI. Account tools (`list_projects`) are off because the server is project-scoped. The pins live in `cli/lib/agent-compatibility-contracts.ts` (on `updater.protected_paths`) and `scripts/mcp-pinned-versions.test.ts` fails on an unpinned package, so a bump is a reviewed diff there plus the three MCP configs.
+
+## Agent discipline: read the destination, keep deviations, get a clean-context review
+
+<!-- binds-in-section: project-owned discipline rules from audits 12 and 13 (FRESCO-1353); Rule #16 carries the read-the-destination principle, and the review record they name is the `## Spec compliance` of `/sprint-development` Stage 3 -->
+
+### Read the destination before saying something is protected (narrows Rule 16)
+
+Before saying that a change, a line or a file is protected, kept or safe, read it where it lives: `git show origin/main:<file>` for a file on `main`, the host setting for a branch rule, the deployed page for something served. A local branch, a handoff note or the memory of an earlier check is not the destination. It applies to the cleanup before an audit, to deleting a branch, and to any closing: a session that cleaned up on 2026-12-01 called a copyright line protected without reading `main`, where the same change had already landed.
+
+### A deviation noted in a handoff is copied where git sees it
+
+A handoff under `.session/` is git-ignored, so a deviation from a project rule that only the handoff holds disappears with the session. When a handoff notes one (a skill not loaded, a gate skipped, a rule bent for the session), the session also writes it in `.context/bitacora.md` or in the description of the PR it affected: the rule bent, why, and who was told. The 2026-12-01 interface cards loaded only `frontend-design` instead of the design set of Rule 14, and that deviation is recorded in the log.
+
+### A PR that touches payments, migrations or authentication gets a clean-context review
+
+A session that wrote a diff does not review it alone: the audits of 2026-12 found that agent sessions wrote nearly every commit of their window, so no second pair of eyes exists unless the workflow makes one. A PR whose diff touches payments (`lib/billing/`, `app/api/stripe/`, the reconcile job), a database migration (`supabase/migrations/`) or authentication (`app/auth/`, `app/api/auth/`, `lib/auth/`, `proxy.ts`) is reviewed by a reviewer with fresh context: a subagent, or a session that did not write the diff. The verdict goes in the PR description as the `Review:` line of `## Spec compliance` with each finding and its decision (a PR whose type is not `feat` or `fix` puts it in a comment). The reviewer proposes and does not apply. A fresh-eyes pass by the session that wrote the diff does not satisfy this rule for these three areas.
 
 ## Browser support (read by `modern-web-guidance`)
 
