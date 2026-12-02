@@ -63,18 +63,17 @@ export function OnboardingStepHousehold({ headingRef, household, presupuestoVali
           {household.message}
         </p>
       )}
-      {/* Verified in generate-meal-plan/menu-selector.ts and generate-shopping-list:
-          adult servings scale quantities and the budget comparison, a child counting as 0.7. */}
+      {/* Who uses the household (FRESCO-1359): `generate-shopping-list` and `lib/menu/refresh-budget-warning.ts` turn it
+          into adult servings (`householdServings`, a child counting as 0.7), which scale the list quantities and the
+          weekly cost. The menu generator does not read it. */}
       <p data-testid="household_effect_hint" className="mt-2 text-body-sm text-tertiary">
         {householdEffectHint({ adultos, ninos })}
       </p>
 
-      {/* FRESCO-371 (A4-H14): budget is optional again. The engine
-          never gates on it — `generate-meal-plan/menu-selector.ts`
-          only appends one advisory string to `advertencias` if the
-          finished plan's summed price exceeds it, and tolerates
-          null. Making it required (FRESCO-263) cost a wizard step
-          the PRD does not allow. */}
+      {/* FRESCO-371 (A4-H14): budget is optional again. Nothing gates on it: the over-budget warning is worked out on
+          `/menu` and `/calendar` from the weekly cost estimate (`lib/menu/budget-warning.ts`, FRESCO-1269) and says
+          nothing when the budget is null. The menu generator no longer reads it. Making it required (FRESCO-263) cost
+          a wizard step the PRD does not allow. */}
       <label className="mt-4 flex flex-col gap-1">
         <span className="text-body-sm text-tertiary">Presupuesto semanal (opcional)</span>
         <span className="flex items-center gap-2">
