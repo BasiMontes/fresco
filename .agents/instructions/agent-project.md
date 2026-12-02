@@ -74,9 +74,9 @@ Append one entry to `.context/bitacora.md` ONLY when a session completes a Jira 
 - **Rotate** when the file passes 50 entries: `mv` it to `.context/bitacora-<range>.md` and restart `bitacora.md` with its header plus the last ~15 entries, never empty.
 - The parent `CLAUDE.md` and `AGENTS.md` ("Session logging") point here as the source of truth for the trigger. If one says "every session", that is drift: fix it toward this section.
 
-## Feature map sync: `business-feature-map.md`
+## Feature map sync: the business feature map
 
-Update the business feature map ONLY when an entire Epic closes or a major new business capability ships. Never for bugs, refactors or UI tweaks.
+The map is the HTML one inside the `business-feature-context` skill (read it with `bun run context:map business-feature-context`); the old `.context/business/business-feature-map.md` is superseded (FRESCO-1274) and is never updated. Update the business feature map ONLY when an entire Epic closes or a major new business capability ships. Never for bugs, refactors or UI tweaks.
 
 <!-- binds-in-section: project-owned trigger for the feature map; no shared rule carries it -->
 
