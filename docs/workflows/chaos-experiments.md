@@ -352,7 +352,7 @@ Lo ejecuta la sesión de trabajo justo antes de la auditoría, con la pila local
 
 1. `scripts/chaos/local.sh flows` debe salir con `0`, con los cuatro flujos en `OK`. Si uno sale `SLOW` o `FAIL`, es un hallazgo.
 2. `edge-pause`, `rest-pause`, `db-restart` y `edge-stop`: se leen las tablas y se comparan con la fila del registro de la última vez. Un comportamiento distinto es un hallazgo.
-3. `bun run chaos:stripe-stall`, con la configuración real: debe rendirse dentro del límite que acuerde FRESCO-1285, no en 241 s.
+3. `bun run chaos:stripe-stall`, con la configuración real: debe rendirse dentro del límite que fija `lib/billing/stripe-limits.ts`, ya acordado (FRESCO-1285, aprobado por el dueño el 2026-11-27), no en 241 s.
 4. Se apunta una fila nueva en el registro con la fecha, y una card por cada debilidad nueva.
 
 ### Cuándo reabrir esta decisión

@@ -216,6 +216,14 @@ weakness are written down. The audit then reads that row: dated in the same week
 missing is a finding. A pass without it leaves resilience unmeasured, the same way the e2e wall-clock was before
 `bun run ci:e2e-wallclock`.
 
+**An off-cycle pass** (one outside the regular cadence, such as audit 13, which re-ran the commit of audit 12 the
+same day) does not run the chaos exercise, and an old or missing row is not a finding for it. The auditor reads the last
+row of the registry, says how old it is and which regular pass it belongs to, and leaves the exercise to the next regular
+pass. Why: the exercise needs the local stack and a working session, and an off-cycle pass looks at a commit that a regular
+pass has covered or will cover. The exception is a pass opened because of a change to what the exercise measures (the
+Stripe limits, how the Edge Functions fail, the database restart path): it runs the affected experiments and writes their
+row (FRESCO-1357, audits 12 and 13, findings F10 and F11).
+
 ---
 
 ## 7. The staleness notice of the business maps
