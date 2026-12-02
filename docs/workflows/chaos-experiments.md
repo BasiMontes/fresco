@@ -28,10 +28,10 @@ El script crea un usuario desechable, lo borra al salir y deshace el fallo al sa
 
 Antes de romper nada, `baseline` mide lo que significa "todo va bien". El criterio de cada sonda:
 
-| Sonda | Qué hace | Estado estable |
-|---|---|---|
-| `rest` | Lee una fila de `recipes` por PostgREST | 200, en milisegundos |
-| `auth` | Inicia sesión con correo y contraseña en GoTrue | 200, en décimas de segundo |
+| Sonda      | Qué hace                                                          | Estado estable                                                                                       |
+| ---------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `rest`     | Lee una fila de `recipes` por PostgREST                           | 200, en milisegundos                                                                                 |
+| `auth`     | Inicia sesión con correo y contraseña en GoTrue                   | 200, en décimas de segundo                                                                           |
 | `function` | Llama a `get-shopping-list-suggestions` con una lista inexistente | 404 (la función llega a la base de datos y no encuentra la lista); cualquier otro código es el fallo |
 
 ---
@@ -44,23 +44,23 @@ Son flujos **a nivel de API** contra la pila local. El tiempo que tarda la inter
 
 ### Expectativa (escrita antes de medir, 2026-11-24)
 
-| Flujo | Qué hace | Qué espero que sea "todo va bien" |
-|---|---|---|
-| `login` | Concesión por contraseña de Auth, lo que hace el formulario de acceso | `200` con un token de acceso, en menos de 1 s |
-| `generar-menu` | Llama a `generate-meal-plan` (el perfil se guarda antes, como hace el onboarding, y no se mide) | `200` con un `meal_plan_id` y 21 franjas en la base de datos, en menos de 5 s (ADR-0005: la selección es determinista y se observó ~2-3 s) |
-| `abrir-lista` | `generate-shopping-list` y la lectura que hace la página | `200` y una lista con al menos un producto leída de la base de datos, en menos de 3 s |
-| `marcar-producto` | `jsonb_set_comprado` sobre el primer producto | `204` y, al leerlo de vuelta, `comprado = true`, en menos de 1 s |
+| Flujo             | Qué hace                                                                                        | Qué espero que sea "todo va bien"                                                                                                          |
+| ----------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `login`           | Concesión por contraseña de Auth, lo que hace el formulario de acceso                           | `200` con un token de acceso, en menos de 1 s                                                                                              |
+| `generar-menu`    | Llama a `generate-meal-plan` (el perfil se guarda antes, como hace el onboarding, y no se mide) | `200` con un `meal_plan_id` y 21 franjas en la base de datos, en menos de 5 s (ADR-0005: la selección es determinista y se observó ~2-3 s) |
+| `abrir-lista`     | `generate-shopping-list` y la lectura que hace la página                                        | `200` y una lista con al menos un producto leída de la base de datos, en menos de 3 s                                                      |
+| `marcar-producto` | `jsonb_set_comprado` sobre el primer producto                                                   | `204` y, al leerlo de vuelta, `comprado = true`, en menos de 1 s                                                                           |
 
 ### Criterio medible y medición (2026-11-24)
 
 `scripts/chaos/local.sh flows`: una cuenta desechable, los cuatro flujos en orden y una línea por flujo con `OK`, `SLOW` (resultado correcto pero fuera de tiempo) o `FAIL` (resultado incorrecto). Sale con `0` si todo va bien y con `1` si algún flujo no. Medido tres veces seguidas en la pila local, en caliente:
 
-| Flujo | Criterio de "todo va bien" | Medido |
-|---|---|---|
-| `login` | `200` con un token de acceso, en 1 s o menos | 0,118 a 0,124 s |
-| `generar-menu` | `200`, un `meal_plan_id` y 21 franjas en la base de datos, en 3 s o menos | 0,064 a 0,072 s (0,25 s la primera vez, en frío) |
-| `abrir-lista` | `generate-shopping-list` `200` y la lectura de la página `200` con al menos un producto, en 2 s o menos entre las dos | 0,044 a 0,050 s, con 39 a 43 productos |
-| `marcar-producto` | `204` y, al leerlo de vuelta, `comprado = true`, en 1 s o menos | 0,004 a 0,005 s |
+| Flujo             | Criterio de "todo va bien"                                                                                            | Medido                                           |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `login`           | `200` con un token de acceso, en 1 s o menos                                                                          | 0,118 a 0,124 s                                  |
+| `generar-menu`    | `200`, un `meal_plan_id` y 21 franjas en la base de datos, en 3 s o menos                                             | 0,064 a 0,072 s (0,25 s la primera vez, en frío) |
+| `abrir-lista`     | `generate-shopping-list` `200` y la lectura de la página `200` con al menos un producto, en 2 s o menos entre las dos | 0,044 a 0,050 s, con 39 a 43 productos           |
+| `marcar-producto` | `204` y, al leerlo de vuelta, `comprado = true`, en 1 s o menos                                                       | 0,004 a 0,005 s                                  |
 
 **Mi expectativa estaba equivocada por un orden de magnitud.** Esperaba 5 s para generar el menú y salen unos 0,07 s: los 2-3 s que cita la ADR-0005 eran el recorrido completo en el navegador, no la función.
 
@@ -72,15 +72,15 @@ Son flujos **a nivel de API** contra la pila local. El tiempo que tarda la inter
 
 ## Escenarios disponibles
 
-| Comando | Fallo que provoca | Hipótesis escrita antes de ejecutar |
-|---|---|---|
-| `rest-pause` | Congela PostgREST ~14 s | Las lecturas y la función fallan rápido y todo vuelve solo en 2 s o menos |
-| `db-restart` | Reinicia el contenedor de la base de datos | PostgREST y las funciones se reconectan solas en menos de 15 s |
-| `edge-stop` | Para el runtime de Edge Functions ~19 s | Las funciones fallan rápido con un 5xx y vuelven en menos de 5 s |
-| `flows` | Ninguno: mide los cuatro flujos completos | Los cuatro terminan bien y dentro de su criterio (véase arriba) |
-| `edge-pause` | Congela el runtime de Edge Functions ~18 s (`docker pause`) | La sonda de la función no recibe respuesta (`000`) mientras dure el corte, y la primera sonda tras reanudar ya responde `404` |
-| `webhook-db-down` | Para la base de datos antes de que llegue el webhook de Stripe | `500`, y el reenvío con la base de vuelta concede Pro (véase S2) |
-| `webhook-db-drop` | Para la base de datos mientras se trata el webhook (tarda algo más de 5 minutos) | `500`, `409` durante 5 minutos y después Pro (véase S2) |
+| Comando           | Fallo que provoca                                                                | Hipótesis escrita antes de ejecutar                                                                                           |
+| ----------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `rest-pause`      | Congela PostgREST ~14 s                                                          | Las lecturas y la función fallan rápido y todo vuelve solo en 2 s o menos                                                     |
+| `db-restart`      | Reinicia el contenedor de la base de datos                                       | PostgREST y las funciones se reconectan solas en menos de 15 s                                                                |
+| `edge-stop`       | Para el runtime de Edge Functions ~19 s                                          | Las funciones fallan rápido con un 5xx y vuelven en menos de 5 s                                                              |
+| `flows`           | Ninguno: mide los cuatro flujos completos                                        | Los cuatro terminan bien y dentro de su criterio (véase arriba)                                                               |
+| `edge-pause`      | Congela el runtime de Edge Functions ~18 s (`docker pause`)                      | La sonda de la función no recibe respuesta (`000`) mientras dure el corte, y la primera sonda tras reanudar ya responde `404` |
+| `webhook-db-down` | Para la base de datos antes de que llegue el webhook de Stripe                   | `500`, y el reenvío con la base de vuelta concede Pro (véase S2)                                                              |
+| `webhook-db-drop` | Para la base de datos mientras se trata el webhook (tarda algo más de 5 minutos) | `500`, `409` durante 5 minutos y después Pro (véase S2)                                                                       |
 
 Los dos escenarios `webhook-*` necesitan además el Stripe falso y la aplicación en marcha (véase "Stripe falso").
 
@@ -92,11 +92,11 @@ Cada fila es una ejecución fechada. Los resultados son de esa fecha y de esa m�
 
 ### 2026-11-22: primeros tres experimentos
 
-| Escenario | ¿Se cumplió la hipótesis? | Qué pasó |
-|---|---|---|
-| `rest-pause` | A medias | Se recupera sola y de inmediato al reanudar. Pero **no falla rápido**: lectura y función se quedan sin respuesta hasta que el cliente se rinde. El login no se ve afectado |
-| `db-restart` | Sí | Todo vuelve solo a la primera sonda tras el reinicio. Durante el corte, los códigos engañan: lectura `400`, login `500` y la función `401` |
-| `edge-stop` | A medias | Vuelve solo a la primera sonda. Pero **no falla rápido**: la llamada a la función se queda sin respuesta (la pasarela no devuelve un 5xx) |
+| Escenario    | ¿Se cumplió la hipótesis? | Qué pasó                                                                                                                                                                   |
+| ------------ | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rest-pause` | A medias                  | Se recupera sola y de inmediato al reanudar. Pero **no falla rápido**: lectura y función se quedan sin respuesta hasta que el cliente se rinde. El login no se ve afectado |
+| `db-restart` | Sí                        | Todo vuelve solo a la primera sonda tras el reinicio. Durante el corte, los códigos engañan: lectura `400`, login `500` y la función `401`                                 |
+| `edge-stop`  | A medias                  | Vuelve solo a la primera sonda. Pero **no falla rápido**: la llamada a la función se queda sin respuesta (la pasarela no devuelve un 5xx)                                  |
 
 #### Hallazgos
 
@@ -107,9 +107,9 @@ El estado de cada card vive en Jira, no aquí.
 
 ### 2026-11-22: `db-restart` repetido tras corregir FRESCO-1250
 
-| Escenario | ¿Se cumplió la hipótesis? | Qué pasó |
-|---|---|---|
-| `db-restart` | Sí | Hipótesis: durante el corte la función ya no responde `401` sino `503`, y se recupera igual. Resultado: `503` durante el corte, `404` al volver la base. Lectura `400` y login `500` no cambian: son de PostgREST y GoTrue, no de nuestro código |
+| Escenario    | ¿Se cumplió la hipótesis? | Qué pasó                                                                                                                                                                                                                                         |
+| ------------ | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `db-restart` | Sí                        | Hipótesis: durante el corte la función ya no responde `401` sino `503`, y se recupera igual. Resultado: `503` durante el corte, `404` al volver la base. Lectura `400` y login `500` no cambian: son de PostgREST y GoTrue, no de nuestro código |
 
 El helper es `sessionCheckFailure` en `supabase/functions/_shared/auth.ts`: solo un error de red de Auth o una respuesta 5xx cuenta como transitorio; cualquier otro, y cualquier error ambiguo, sigue siendo `401`. Lo usan `requireAuthenticatedUser`, `reassign-guest-data` y `delete-account`.
 
@@ -117,11 +117,11 @@ El helper es `sessionCheckFailure` en `supabase/functions/_shared/auth.ts`: solo
 
 Las dos primeras filas se ejecutaron a mano en el navegador sobre la pila local: se pulsa "Generar mi menú" con el runtime de Edge Functions averiado y se mide cuánto tarda en salir un mensaje.
 
-| Escenario | ¿Se cumplió la hipótesis? | Qué pasó |
-|---|---|---|
-| `docker stop` del runtime | Matiz sobre el hallazgo 1 | Hipótesis: la llamada se queda colgada. Resultado: la pasarela acaba respondiendo `502 Bad Gateway` a los ~25 s y la pantalla muestra el aviso genérico con la opción de reintentar. El `edge-stop` del script parecía no fallar nunca porque su sonda se rinde a los 8 s |
-| `docker pause` del runtime | Sí | Hipótesis: con el límite de FRESCO-1249 la pantalla ya no espera sin fin. Resultado: la pasarela no responde, y a los 30 s sale "Está tardando más de lo normal. Puede que ya se haya generado: recarga la página." con el botón activo. Al `docker unpause` y reintentar, el menú se genera (0 planes antes, 1 después) y la pantalla pasa a `/calendar` |
-| `edge-pause` (script) | Sí | Hipótesis: la sonda de la función no recibe respuesta mientras dure el corte y la primera tras reanudar ya responde `404`. Resultado: durante el corte las dos sondas de la función dieron `000/8.0` s (sin respuesta antes de su límite), `rest` y `auth` no se enteraron (`200`), y a la primera sonda tras `docker unpause` la función volvió a responder `404` en 0,04 s |
+| Escenario                  | ¿Se cumplió la hipótesis? | Qué pasó                                                                                                                                                                                                                                                                                                                                                                     |
+| -------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docker stop` del runtime  | Matiz sobre el hallazgo 1 | Hipótesis: la llamada se queda colgada. Resultado: la pasarela acaba respondiendo `502 Bad Gateway` a los ~25 s y la pantalla muestra el aviso genérico con la opción de reintentar. El `edge-stop` del script parecía no fallar nunca porque su sonda se rinde a los 8 s                                                                                                    |
+| `docker pause` del runtime | Sí                        | Hipótesis: con el límite de FRESCO-1249 la pantalla ya no espera sin fin. Resultado: la pasarela no responde, y a los 30 s sale "Está tardando más de lo normal. Puede que ya se haya generado: recarga la página." con el botón activo. Al `docker unpause` y reintentar, el menú se genera (0 planes antes, 1 después) y la pantalla pasa a `/calendar`                    |
+| `edge-pause` (script)      | Sí                        | Hipótesis: la sonda de la función no recibe respuesta mientras dure el corte y la primera tras reanudar ya responde `404`. Resultado: durante el corte las dos sondas de la función dieron `000/8.0` s (sin respuesta antes de su límite), `rest` y `auth` no se enteraron (`200`), y a la primera sonda tras `docker unpause` la función volvió a responder `404` en 0,04 s |
 
 Lo que esta ejecución **no** cubre: el caso en que la generación termina en el servidor después de un corte **por tiempo** y el reintento recibe `409`. Aquí el primer intento, abortado por el cliente, no llegó a generar nada, así que ese camino lo cubren solo las pruebas unitarias de `generate-week-button` y de `use-generate-meal-plan`. Con un error de red sí se ejecutó, en E1 más abajo, y ahí la recuperación no existe (FRESCO-1283).
 
@@ -142,23 +142,23 @@ Hay dos formas de corte y no son lo mismo:
 
 Leídas del código, no medidas:
 
-| # | Escritura | Corte | Hipótesis |
-|---|---|---|---|
-| E1 | Generar un menú (`GenerateWeekButton`) | Respuesta perdida | La pantalla dice "No pudimos generar tu menú. Intenta de nuevo." aunque el menú ya existe en la base de datos. Al reintentar, el servidor responde `409` y la pantalla dice "Ya existe un menú para esta semana. Elimínalo antes de generar uno nuevo.", en vez de enseñarlo. Es el mismo problema que FRESCO-1249 arregló para los cortes **por tiempo**, sin arreglar para un error de red, porque aquella recuperación solo se activa tras un `EdgeFunctionTimeoutError` |
-| E2 | Marcar una franja como cocinada (`update-recipe-status`) | Respuesta perdida | La marca optimista se revierte y sale "No se pudo guardar el estado del plato. Vuelve a intentarlo.", pero la base de datos ya la tiene como cocinada. Al reintentar sale el `409` "Este plato ya fue marcado. Actualiza la página para ver su estado actual." Recuperable, pero la pantalla mintió un momento |
-| E3 | Marcar un producto de la lista (`jsonb_set_comprado`) | Sin conexión antes de enviar | El producto se queda marcado, aparece el aviso de falta de conexión, y al volver la conexión se envía una sola vez; el servidor lo tiene como comprado y nada se duplica (cola de FRESCO-1014) |
-| E4 | Marcar un producto de la lista (`jsonb_set_comprado`) | Respuesta perdida | La cola solo se usa si `navigator.onLine` es falso. Con la conexión "viva" el código entra en la rama de error del servidor: desmarca el producto y dice "No se pudo guardar el cambio. Vuelve a intentarlo.", pero la base de datos ya lo tiene comprado. Reintentar lo corrige y no duplica nada, porque la operación fija un valor explícito |
+| #   | Escritura                                                | Corte                        | Hipótesis                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| --- | -------------------------------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| E1  | Generar un menú (`GenerateWeekButton`)                   | Respuesta perdida            | La pantalla dice "No pudimos generar tu menú. Intenta de nuevo." aunque el menú ya existe en la base de datos. Al reintentar, el servidor responde `409` y la pantalla dice "Ya existe un menú para esta semana. Elimínalo antes de generar uno nuevo.", en vez de enseñarlo. Es el mismo problema que FRESCO-1249 arregló para los cortes **por tiempo**, sin arreglar para un error de red, porque aquella recuperación solo se activa tras un `EdgeFunctionTimeoutError` |
+| E2  | Marcar una franja como cocinada (`update-recipe-status`) | Respuesta perdida            | La marca optimista se revierte y sale "No se pudo guardar el estado del plato. Vuelve a intentarlo.", pero la base de datos ya la tiene como cocinada. Al reintentar sale el `409` "Este plato ya fue marcado. Actualiza la página para ver su estado actual." Recuperable, pero la pantalla mintió un momento                                                                                                                                                              |
+| E3  | Marcar un producto de la lista (`jsonb_set_comprado`)    | Sin conexión antes de enviar | El producto se queda marcado, aparece el aviso de falta de conexión, y al volver la conexión se envía una sola vez; el servidor lo tiene como comprado y nada se duplica (cola de FRESCO-1014)                                                                                                                                                                                                                                                                              |
+| E4  | Marcar un producto de la lista (`jsonb_set_comprado`)    | Respuesta perdida            | La cola solo se usa si `navigator.onLine` es falso. Con la conexión "viva" el código entra en la rama de error del servidor: desmarca el producto y dice "No se pudo guardar el cambio. Vuelve a intentarlo.", pero la base de datos ya lo tiene comprado. Reintentar lo corrige y no duplica nada, porque la operación fija un valor explícito                                                                                                                             |
 
 ### Resultados (ejecutados el 2026-11-24)
 
 Pila local, cuenta Free sembrada, navegador con Playwright. Las cuatro hipótesis se cumplieron; en E1, E2 y E4 lo que se cumplió es la debilidad que se sospechaba.
 
-| # | ¿Se cumplió? | Qué pasó |
-|---|---|---|
-| E1 | Sí | La pantalla dijo "No pudimos generar tu menú. Intenta de nuevo." y la base de datos ya tenía el plan (0 antes, 1 después). Al reintentar, la pantalla dijo "Ya existe un menú para esta semana. Elimínalo antes de generar uno nuevo." Debilidad: FRESCO-1283 |
-| E2 | Sí | Tras la respuesta perdida la pantalla volvió a ofrecer "Cocinado" y dijo "No se pudo guardar el estado del plato. Vuelve a intentarlo.", con la base de datos ya en `cocinada`. Al reintentar salió "Este plato ya fue marcado. Actualiza la página para ver su estado actual." y tras recargar salió "Cocinado". Debilidad menor: FRESCO-1284 |
-| E3 | Sí | Sin conexión, el producto quedó marcado y salió el aviso "Sin conexión. Hemos dejado marcado el producto y lo guardaremos cuando vuelva la señal. Mantén esta pantalla abierta." La base de datos seguía en `false`. Al volver la señal el aviso desapareció y quedó `true`. Salieron exactamente dos peticiones: una fallida (`ERR_INTERNET_DISCONNECTED`, no llegó al servidor) y una `204` al reconectar |
-| E4 | Sí | La pantalla desmarcó el producto y dijo "No se pudo guardar el cambio. Vuelve a intentarlo.", con la base de datos ya en `true`. Al volver a marcarlo quedó coherente y sin duplicados, porque `jsonb_set_comprado` fija un valor explícito. Debilidad menor: FRESCO-1284 |
+| #   | ¿Se cumplió? | Qué pasó                                                                                                                                                                                                                                                                                                                                                                                                    |
+| --- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| E1  | Sí           | La pantalla dijo "No pudimos generar tu menú. Intenta de nuevo." y la base de datos ya tenía el plan (0 antes, 1 después). Al reintentar, la pantalla dijo "Ya existe un menú para esta semana. Elimínalo antes de generar uno nuevo." Debilidad: FRESCO-1283                                                                                                                                               |
+| E2  | Sí           | Tras la respuesta perdida la pantalla volvió a ofrecer "Cocinado" y dijo "No se pudo guardar el estado del plato. Vuelve a intentarlo.", con la base de datos ya en `cocinada`. Al reintentar salió "Este plato ya fue marcado. Actualiza la página para ver su estado actual." y tras recargar salió "Cocinado". Debilidad menor: FRESCO-1284                                                              |
+| E3  | Sí           | Sin conexión, el producto quedó marcado y salió el aviso "Sin conexión. Hemos dejado marcado el producto y lo guardaremos cuando vuelva la señal. Mantén esta pantalla abierta." La base de datos seguía en `false`. Al volver la señal el aviso desapareció y quedó `true`. Salieron exactamente dos peticiones: una fallida (`ERR_INTERNET_DISCONNECTED`, no llegó al servidor) y una `204` al reconectar |
+| E4  | Sí           | La pantalla desmarcó el producto y dijo "No se pudo guardar el cambio. Vuelve a intentarlo.", con la base de datos ya en `true`. Al volver a marcarlo quedó coherente y sin duplicados, porque `jsonb_set_comprado` fija un valor explícito. Debilidad menor: FRESCO-1284                                                                                                                                   |
 
 **Lo que aguanta:** la cola sin conexión de la lista de la compra (E3) hace lo que promete: ni pierde la marca ni la envía dos veces.
 
@@ -173,20 +173,20 @@ Cómo se reproduce el corte de respuesta perdida: en una sesión de Playwright, 
 
 Misma pila y misma forma de corte que el 2026-11-24, con el código de `staging` que ya lleva #1078. Cuenta Free sembrada, `/menu`, Playwright; sin Turnstile (`NEXT_PUBLIC_TURNSTILE_SITE_KEY` vacío).
 
-| Paso | Qué pasó |
-|---|---|
-| Antes | La pantalla dijo "Todavía no tienes un menú para esta semana" y la base tenía 0 planes del usuario |
-| Primer intento, respuesta perdida | La petición a `generate-meal-plan` llegó y el navegador vio `ERR_CONNECTION_RESET`. La pantalla dijo "No pudimos generar tu menú. Intenta de nuevo." y la base ya tenía 1 plan |
-| Reintento con el corte quitado | El servidor respondió `409 Conflict`. La pantalla pasó a `/calendar` ("Calendario semanal") y enseñó el menú. No salió "Ya existe un menú para esta semana. Elimínalo antes de generar uno nuevo." y la base siguió en 1 plan, sin duplicar |
+| Paso                              | Qué pasó                                                                                                                                                                                                                                    |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Antes                             | La pantalla dijo "Todavía no tienes un menú para esta semana" y la base tenía 0 planes del usuario                                                                                                                                          |
+| Primer intento, respuesta perdida | La petición a `generate-meal-plan` llegó y el navegador vio `ERR_CONNECTION_RESET`. La pantalla dijo "No pudimos generar tu menú. Intenta de nuevo." y la base ya tenía 1 plan                                                              |
+| Reintento con el corte quitado    | El servidor respondió `409 Conflict`. La pantalla pasó a `/calendar` ("Calendario semanal") y enseñó el menú. No salió "Ya existe un menú para esta semana. Elimínalo antes de generar uno nuevo." y la base siguió en 1 plan, sin duplicar |
 
 **Resultado:** la debilidad de E1 ya no se reproduce. El primer mensaje ("Intenta de nuevo") sigue saliendo, y es cierto: el cliente no sabe si el menú llegó. Lo que cambió es el reintento, que ya no pide eliminar el menú que la persona quería. Capturas en FRESCO-1283.
 
 **Las otras dos ramas del criterio de FRESCO-1283, vistas en vivo el mismo día** (misma pila; la cuenta de prueba se dejó sin plan o sin perfil con SQL local antes de cada una):
 
-| Rama | Qué pasó |
-|---|---|
-| Onboarding, respuesta perdida | En el resumen, "Empezar" con el corte puesto: la base pasó de 0 a 1 plan y la pantalla dijo "No pudimos conectar con el servidor. Revisa tu conexión a internet e inténtalo de nuevo." Con el corte quitado, el reintento recibió `409` y el asistente siguió a `/menu` con el menú ("¡Hola!"), sin mensaje de eliminarlo y con la base en 1 plan |
-| Calendario, `409` sin fallo previo | Con el botón visible y sin ninguna petición fallida antes, el navegador recibió un `409 Conflict` del servidor y la pantalla dijo "Ya existe un menú para esta semana. Elimínalo antes de generar uno nuevo." El mensaje se conserva |
+| Rama                               | Qué pasó                                                                                                                                                                                                                                                                                                                                          |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Onboarding, respuesta perdida      | En el resumen, "Empezar" con el corte puesto: la base pasó de 0 a 1 plan y la pantalla dijo "No pudimos conectar con el servidor. Revisa tu conexión a internet e inténtalo de nuevo." Con el corte quitado, el reintento recibió `409` y el asistente siguió a `/menu` con el menú ("¡Hola!"), sin mensaje de eliminarlo y con la base en 1 plan |
+| Calendario, `409` sin fallo previo | Con el botón visible y sin ninguna petición fallida antes, el navegador recibió un `409 Conflict` del servidor y la pantalla dijo "Ya existe un menú para esta semana. Elimínalo antes de generar uno nuevo." El mensaje se conserva                                                                                                              |
 
 Para ver el `409` limpio sin una segunda pestaña (que se refresca sola al recuperar el foco y pierde el botón viejo), `page.route` llama dos veces a `route.fetch()` y entrega la segunda respuesta con `route.fulfill({ response })`: la primera crea el plan y la segunda es el `409` real.
 
@@ -194,10 +194,10 @@ Para ver el `409` limpio sin una segunda pestaña (que se refresca sola al recup
 
 Pila local recién sembrada, cuenta Free, misma forma de corte (la petición llega y el navegador pierde la respuesta), `next dev` en el puerto 3100 porque otro proyecto ocupaba el 3000, y sin Turnstile.
 
-| # | Respuesta del servidor | Qué se vio | Base de datos |
-|---|---|---|---|
-| E2 | `200`, descartada | La franja se quedó en "Cocinado", sin ningún aviso | `cocinada` |
-| E4 | `204`, descartada | El producto se quedó marcado, sin ningún aviso | `comprado = true` |
+| #   | Respuesta del servidor | Qué se vio                                         | Base de datos     |
+| --- | ---------------------- | -------------------------------------------------- | ----------------- |
+| E2  | `200`, descartada      | La franja se quedó en "Cocinado", sin ningún aviso | `cocinada`        |
+| E4  | `204`, descartada      | El producto se quedó marcado, sin ningún aviso     | `comprado = true` |
 
 **Resultado:** las debilidades de E2 y E4 ya no se reproducen. El caso en que tampoco se puede leer la base solo está cubierto por pruebas. Capturas en FRESCO-1284.
 
@@ -214,23 +214,23 @@ Dos preguntas distintas, porque Stripe habla con nosotros en dos direcciones:
 
 Leídas del código, no medidas. Hechos de partida: el cliente de Stripe se crea solo con `apiVersion` (`lib/stripe.ts`), sin `timeout` ni `maxNetworkRetries` propios; el SDK instalado (23.2.0) trae un `timeout` por defecto de 80 s; la ruta hace varias llamadas a Stripe en serie; y antes de la primera solo lee (el perfil y el registro de consentimientos), no escribe.
 
-| # | Hipótesis |
-|---|---|
-| S1a | Con la configuración real, una llamada a Stripe que no contesta tarda **más de 80 s** en rendirse, más con los reintentos por defecto del SDK. Es mucho más de lo que espera quien paga |
-| S1b | Mientras tanto la pantalla se queda en estado "pendiente" sin ningún límite en el cliente: `fetch('/api/stripe/checkout')` en `use-pro-checkout.ts` no lleva `AbortSignal` |
+| #   | Hipótesis                                                                                                                                                                                                                                           |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S1a | Con la configuración real, una llamada a Stripe que no contesta tarda **más de 80 s** en rendirse, más con los reintentos por defecto del SDK. Es mucho más de lo que espera quien paga                                                             |
+| S1b | Mientras tanto la pantalla se queda en estado "pendiente" sin ningún límite en el cliente: `fetch('/api/stripe/checkout')` en `use-pro-checkout.ts` no lleva `AbortSignal`                                                                          |
 | S1c | Cuando Stripe por fin falla, la ruta contesta `500` "No se pudo iniciar el pago." y la pantalla dice "No se pudo iniciar el pago. Inténtalo de nuevo.". No cambia el plan ni deja una suscripción a medias, porque antes de Stripe no escribió nada |
-| S1d | Reintentar dentro de la ventana de idempotencia no crea una segunda sesión de pago |
+| S1d | Reintentar dentro de la ventana de idempotencia no crea una segunda sesión de pago                                                                                                                                                                  |
 
 ### Resultados de S1 (2026-11-24)
 
 `bun run chaos:stripe-stall` construye un cliente de Stripe con **las mismas opciones que la aplicación** (solo `apiVersion`) y lo apunta a un socket local que acepta la conexión y no escribe nada, que es el Stripe mudo. Hace una llamada y mide.
 
-| # | ¿Se cumplió? | Qué pasó |
-|---|---|---|
-| S1a | Sí, y más de lo que decía | La llamada tardó **241,0 s** en rendirse: `StripeConnectionError: Request aborted due to timeout being reached (80000ms)`. Abrió 3 conexiones, una más los 2 reintentos que el SDK trae por defecto en Node, de 80 s cada una. Son cuatro minutos esperando en una llamada, y la ruta hace varias en serie. Debilidad: FRESCO-1285 |
-| S1b | Sí (leído en el código, no ejecutado) | `use-pro-checkout.ts` hace `fetch('/api/stripe/checkout')` sin `AbortSignal` y deja `isRedirecting` en `true` hasta que vuelve. Quien paga ve el botón en espera sin ninguna salida propia. Mismo hallazgo: FRESCO-1285 |
-| S1c | Sí (leído en el código y en `route.test.ts`, no ejecutado) | Cuando Stripe por fin falla, la ruta contesta `500` "No se pudo iniciar el pago." y la pantalla dice "No se pudo iniciar el pago. Inténtalo de nuevo.". Antes de llamar a Stripe la ruta solo lee, así que el plan no cambia y no queda nada a medias |
-| S1d | Matiz | La ventana de idempotencia es de **un minuto** (`BUCKET_SECONDS = 60` en `checkout-guard.ts`). Tras una espera de cuatro minutos un reintento ya usa otra clave, así que la coherencia no la da la idempotencia sino `expireOtherOpenCheckoutSessions`, que deja una sola sesión de pago abierta. Leído en el código, no ejecutado |
+| #   | ¿Se cumplió?                                               | Qué pasó                                                                                                                                                                                                                                                                                                                           |
+| --- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S1a | Sí, y más de lo que decía                                  | La llamada tardó **241,0 s** en rendirse: `StripeConnectionError: Request aborted due to timeout being reached (80000ms)`. Abrió 3 conexiones, una más los 2 reintentos que el SDK trae por defecto en Node, de 80 s cada una. Son cuatro minutos esperando en una llamada, y la ruta hace varias en serie. Debilidad: FRESCO-1285 |
+| S1b | Sí (leído en el código, no ejecutado)                      | `use-pro-checkout.ts` hace `fetch('/api/stripe/checkout')` sin `AbortSignal` y deja `isRedirecting` en `true` hasta que vuelve. Quien paga ve el botón en espera sin ninguna salida propia. Mismo hallazgo: FRESCO-1285                                                                                                            |
+| S1c | Sí (leído en el código y en `route.test.ts`, no ejecutado) | Cuando Stripe por fin falla, la ruta contesta `500` "No se pudo iniciar el pago." y la pantalla dice "No se pudo iniciar el pago. Inténtalo de nuevo.". Antes de llamar a Stripe la ruta solo lee, así que el plan no cambia y no queda nada a medias                                                                              |
+| S1d | Matiz                                                      | La ventana de idempotencia es de **un minuto** (`BUCKET_SECONDS = 60` en `checkout-guard.ts`). Tras una espera de cuatro minutos un reintento ya usa otra clave, así que la coherencia no la da la idempotencia sino `expireOtherOpenCheckoutSessions`, que deja una sola sesión de pago abierta. Leído en el código, no ejecutado |
 
 **Lo que no se midió:** qué corta primero, el SDK o el límite de duración de la función en Vercel. Esta medición es del SDK, solo; el límite de la plataforma depende del plan y no se ha comprobado.
 
@@ -238,9 +238,9 @@ Leídas del código, no medidas. Hechos de partida: el cliente de Stripe se crea
 
 #### Repetición tras el arreglo (FRESCO-1285, 2026-11-27)
 
-| # | Resultado |
-|---|---|
-| S1a | `bun run chaos:stripe-stall` con la configuración real (8 s por intento, 1 reintento, `lib/billing/stripe-limits.ts`): se rinde a los **16,6 s** con `StripeConnectionError` y 2 conexiones |
+| #   | Resultado                                                                                                                                                                                                               |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S1a | `bun run chaos:stripe-stall` con la configuración real (8 s por intento, 1 reintento, `lib/billing/stripe-limits.ts`): se rinde a los **16,6 s** con `StripeConnectionError` y 2 conexiones                             |
 | S1b | Los botones de pago y de gestión de la suscripción cortan a los 20 s con "Está tardando más de lo normal. Inténtalo de nuevo.". Las rutas fijan `maxDuration = 30`. Cubierto por pruebas, no ejecutado de punta a punta |
 
 Los 8, 20 y 30 s son topes aprobados por el dueño. La latencia real de Stripe no se ha medido.
@@ -280,23 +280,23 @@ El Stripe falso se maneja con `POST /_control/fault` (`{"mode": "ok" | "silent" 
 
 Cuenta Free, `/profile`, resumen previo al pago abierto con el Stripe falso respondiendo; el fallo se activa antes de pulsar el botón de pago.
 
-| # | Stripe falso | Hipótesis |
-|---|---|---|
-| S1e | responde | El botón lleva a la página de pago del Stripe falso y el plan sigue en Free (aún no ha llegado el webhook) |
-| S1f | mudo | A unos 17 s sale "No se pudo iniciar el pago. Inténtalo de nuevo.", el botón vuelve a funcionar y el plan sigue en Free |
+| #   | Stripe falso           | Hipótesis                                                                                                                                                                              |
+| --- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S1e | responde               | El botón lleva a la página de pago del Stripe falso y el plan sigue en Free (aún no ha llegado el webhook)                                                                             |
+| S1f | mudo                   | A unos 17 s sale "No se pudo iniciar el pago. Inténtalo de nuevo.", el botón vuelve a funcionar y el plan sigue en Free                                                                |
 | S1g | lento, 6 s por llamada | A los 20 s sale "Está tardando más de lo normal. Inténtalo de nuevo.". El servidor sigue trabajando después y puede crear la sesión de pago que ya nadie espera. El plan sigue en Free |
-| S1h | responde otra vez | El reintento llega a la página de pago y queda una sola sesión de pago abierta |
+| S1h | responde otra vez      | El reintento llega a la página de pago y queda una sola sesión de pago abierta                                                                                                         |
 
 ### Resultados de S1 desde la pantalla (ejecutados el 2026-12-01)
 
 Pila local, cuenta Free sembrada, `next dev` en el puerto 3100 con `scripts/chaos/stripe-app.sh`, Playwright. Las cuatro hipótesis se cumplieron.
 
-| # | ¿Se cumplió? | Qué pasó |
-|---|---|---|
-| S1e | Sí | Precios y resumen servidos por el Stripe falso; el botón llegó a la página de pago falsa en 0,9 s y el plan siguió en Free |
-| S1f | Sí | A los 17,2 s salió "No se pudo iniciar el pago. Inténtalo de nuevo." con el botón activo. El falso recibió 2 intentos de `customers/search` (8 s cada uno) y la ruta contestó `500` |
-| S1g | Sí | A los 20,9 s salió "Está tardando más de lo normal. Inténtalo de nuevo.". El servidor siguió: creó la sesión de pago unos 3 s antes de que la pantalla se rindiera y mandó la llamada que expira la anterior unos 3 s después. Son 5 llamadas en serie, unos 30 s en total |
-| S1h | Sí | El reintento llegó a la página de pago. En el falso quedaron 2 sesiones expiradas y 1 abierta; en la base, `plan = free` y sin suscripción |
+| #   | ¿Se cumplió? | Qué pasó                                                                                                                                                                                                                                                                   |
+| --- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S1e | Sí           | Precios y resumen servidos por el Stripe falso; el botón llegó a la página de pago falsa en 0,9 s y el plan siguió en Free                                                                                                                                                 |
+| S1f | Sí           | A los 17,2 s salió "No se pudo iniciar el pago. Inténtalo de nuevo." con el botón activo. El falso recibió 2 intentos de `customers/search` (8 s cada uno) y la ruta contestó `500`                                                                                        |
+| S1g | Sí           | A los 20,9 s salió "Está tardando más de lo normal. Inténtalo de nuevo.". El servidor siguió: creó la sesión de pago unos 3 s antes de que la pantalla se rindiera y mandó la llamada que expira la anterior unos 3 s después. Son 5 llamadas en serie, unos 30 s en total |
+| S1h | Sí           | El reintento llegó a la página de pago. En el falso quedaron 2 sesiones expiradas y 1 abierta; en la base, `plan = free` y sin suscripción                                                                                                                                 |
 
 **Sin llamadas a terceros:** con la aplicación en marcha, las conexiones TCP establecidas de su grupo de procesos, miradas dos veces, iban solo a `127.0.0.1`.
 
@@ -306,18 +306,18 @@ Pila local, cuenta Free sembrada, `next dev` en el puerto 3100 con `scripts/chao
 
 Leídas del código, no medidas. El webhook comprueba el modo de Stripe (lee la base) antes de reclamar el evento.
 
-| # | Corte | Hipótesis |
-|---|---|---|
-| S2a | Base parada antes de que llegue el evento | `500`, sin llamadas a Stripe y sin reclamación guardada. Con la base de vuelta, el reenvío contesta `200` y la cuenta pasa a Pro |
+| #   | Corte                                                                          | Hipótesis                                                                                                                                                                                                                                                                                                                                                                         |
+| --- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S2a | Base parada antes de que llegue el evento                                      | `500`, sin llamadas a Stripe y sin reclamación guardada. Con la base de vuelta, el reenvío contesta `200` y la cuenta pasa a Pro                                                                                                                                                                                                                                                  |
 | S2b | Base parada mientras se trata (Stripe falso lento en `subscriptions.retrieve`) | `500`. La reclamación no se puede devolver, así que un reenvío en los 5 minutos siguientes recibe `409` y, pasado ese plazo, `200` y Pro. Riesgo: si el error de la base no se reconoce como pasajero (`lib/billing/db-errors.ts`; el 2026-11-22 una base reiniciándose contestó `400` en lecturas), el webhook contesta `200`, Stripe no reintenta y quien pagó se queda en Free |
 
 ### Resultados de S2 (ejecutados el 2026-12-01)
 
 Pila local, `scripts/chaos/local.sh webhook-db-down` y `webhook-db-drop`, con una cuenta desechable; el plan y la reclamación se leen de la base.
 
-| # | ¿Se cumplió? | Qué pasó |
-|---|---|---|
-| S2a | Sí | `500` "No se pudo comprobar el modo de Stripe.", 0 llamadas a Stripe y sin reclamación. Con la base de vuelta, el reenvío contestó `200`, la cuenta pasó a Pro y la reclamación quedó completada |
+| #   | ¿Se cumplió?             | Qué pasó                                                                                                                                                                                                                                        |
+| --- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S2a | Sí                       | `500` "No se pudo comprobar el modo de Stripe.", 0 llamadas a Stripe y sin reclamación. Con la base de vuelta, el reenvío contestó `200`, la cuenta pasó a Pro y la reclamación quedó completada                                                |
 | S2b | No: se cumplió el riesgo | La primera entrega contestó `200`, con `plan = free` y la reclamación abierta (`completed_at` vacío). El reenvío inmediato recibió `409` y el de los 314 s, `200` y Pro. Los reenvíos los hace el script: tras un `200`, Stripe no reintentaría |
 
 **Debilidad: FRESCO-1335.** El error de la base llegó con `code` y `message` vacíos y `isTransientDatabaseError` lo tomó por definitivo. Devolver la reclamación también falló, esta vez con `PGRST001`. Leído en el código, no ejecutado: el barrido diario de `stripe-reconcile` (ventana de 48 h) concedería Pro más tarde.
@@ -326,9 +326,9 @@ Pila local, `scripts/chaos/local.sh webhook-db-down` y `webhook-db-drop`, con un
 
 ### 2026-12-01: `webhook-db-drop` repetido tras corregir FRESCO-1335
 
-| Escenario | ¿Se cumplió la hipótesis? | Qué pasó |
-|---|---|---|
-| S2b (`webhook-db-drop`) | Sí | Hipótesis: la base se para mientras se trata el evento y la primera entrega ya contesta `500`. Resultado: `500` "Servicio no disponible, se reintentará.", el reenvío inmediato `409` y el de los 314 s `200`, con `plan = pro` y la reclamación completada. La aplicación registró el mismo error vacío que en la ejecución anterior (`code` y `message` vacíos), y devolver la reclamación volvió a fallar con `PGRST001` |
+| Escenario               | ¿Se cumplió la hipótesis? | Qué pasó                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ----------------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S2b (`webhook-db-drop`) | Sí                        | Hipótesis: la base se para mientras se trata el evento y la primera entrega ya contesta `500`. Resultado: `500` "Servicio no disponible, se reintentará.", el reenvío inmediato `409` y el de los 314 s `200`, con `plan = pro` y la reclamación completada. La aplicación registró el mismo error vacío que en la ejecución anterior (`code` y `message` vacíos), y devolver la reclamación volvió a fallar con `PGRST001` |
 
 **Causa:** con una pareja desechable de Postgres y PostgREST (las imágenes de la pila local), ese objeto vacío llegó con estado `400` mientras la base se paraba, en 2 de 5 pasadas y solo en escrituras. En esta pila apareció unos segundos después de la parada; por qué ahí no sale al instante no está explicado. `isTransientDatabaseError` (`lib/billing/db-errors.ts`) trata ahora como pasajero un error de base sin mensaje.
 
