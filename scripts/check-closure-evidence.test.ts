@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'bun:test';
-import { exitCodeFor, extractClosingCriteriaQuery, findClosedWithoutEvidence, findDefectsWithoutTraceability, parseDays } from './check-closure-evidence';
+import { exitCodeFor, extractClosingCriteriaQuery, findClosedWithoutEvidence, findDefectsWithoutRootCause, findDefectsWithoutTraceability, parseDays, readRootCauseFieldId } from './check-closure-evidence';
 
 /** FRESCO-812: the closure-evidence check keeps the ticket's metric reproducible. */
 
-const issue = (key: string, commentCount: number) => ({ key, summary: `summary ${key}`, issueType: 'Tarea', commentCount, hasParent: true, linkCount: 1 });
+const issue = (key: string, commentCount: number) => ({ key, summary: `summary ${key}`, issueType: 'Tarea', commentCount, hasParent: true, linkCount: 1, rootCause: null });
 
 describe('findClosedWithoutEvidence', () => {
   test('keeps only the closed tickets with zero comments', () => {
@@ -37,13 +37,14 @@ describe('parseDays', () => {
  * link to what it regressed. The Definition of Done already asked for it; this measures it
  * the way the closure-evidence rule is measured, over the same recent window.
  */
-const defect = (key: string, extra: { hasParent?: boolean, linkCount?: number, issueType?: string } = {}) => ({
+const defect = (key: string, extra: { hasParent?: boolean, linkCount?: number, issueType?: string, rootCause?: string | null } = {}) => ({
   key,
   summary: `summary ${key}`,
   issueType: extra.issueType ?? 'Error',
   commentCount: 1,
   hasParent: extra.hasParent ?? true,
   linkCount: extra.linkCount ?? 1,
+  rootCause: extra.rootCause === undefined ? 'code_error' : extra.rootCause,
 });
 
 describe('findDefectsWithoutTraceability', () => {
@@ -99,8 +100,46 @@ describe('extractClosingCriteriaQuery', () => {
   });
 });
 
+/**
+ * FRESCO-1354 (audits 12 and 13, finding F6): the Definition of Done asks for a Root Cause when a defect
+ * closes, and FRESCO-1300, 1302 and 1337 closed without one because nothing measured it.
+ */
+describe('findDefectsWithoutRootCause', () => {
+  test('flags a closed defect whose Root Cause is empty', () => {
+    expect(findDefectsWithoutRootCause([defect('FRESCO-1', { rootCause: null })]).map(i => i.key)).toEqual(['FRESCO-1']);
+  });
+
+  test('a defect that carries a Root Cause is fine, whatever the option', () => {
+    expect(findDefectsWithoutRootCause([defect('FRESCO-2'), defect('FRESCO-3', { rootCause: 'working_as_designed' })])).toEqual([]);
+  });
+
+  test('never looks at other ticket kinds, which have no Root Cause field to fill', () => {
+    expect(findDefectsWithoutRootCause([defect('FRESCO-4', { issueType: 'Tarea', rootCause: null }), issue('FRESCO-5', 1)])).toEqual([]);
+  });
+
+  test('reports only the defects without one, in order', () => {
+    const result = findDefectsWithoutRootCause([defect('FRESCO-6'), defect('FRESCO-7', { rootCause: null }), defect('FRESCO-8', { rootCause: null })]);
+
+    expect(result.map(i => i.key)).toEqual(['FRESCO-7', 'FRESCO-8']);
+  });
+});
+
+describe('readRootCauseFieldId', () => {
+  test('takes the id from the root_cause slug of the field catalog', () => {
+    expect(readRootCauseFieldId('{"root_cause":{"id":"customfield_10196"},"severity":{"id":"customfield_10194"}}')).toBe('customfield_10196');
+  });
+
+  test('reads the real catalog, so a renamed slug fails here and not as a silent empty list', () => {
+    expect(readRootCauseFieldId(readFileSync(new URL('../.agents/jira-fields.json', import.meta.url), 'utf8'))).toMatch(/^customfield_\d+$/);
+  });
+
+  test('throws when the slug is missing, so a stale catalog never reads as "no gaps"', () => {
+    expect(() => readRootCauseFieldId('{"severity":{"id":"customfield_10194"}}')).toThrow('slug root_cause not found');
+  });
+});
+
 describe('exitCodeFor', () => {
-  const none = { withoutEvidence: [], untraceable: [], withoutCriteria: [] };
+  const none = { withoutEvidence: [], untraceable: [], withoutCriteria: [], withoutRootCause: [] };
 
   test('is 0 when no list has a card', () => {
     expect(exitCodeFor(none)).toBe(0);
@@ -110,5 +149,9 @@ describe('exitCodeFor', () => {
     expect(exitCodeFor({ ...none, withoutCriteria: [issue('FRESCO-1', 1)] })).toBe(1);
     expect(exitCodeFor({ ...none, withoutEvidence: [issue('FRESCO-1', 0)] })).toBe(1);
     expect(exitCodeFor({ ...none, untraceable: [{}] })).toBe(1);
+  });
+
+  test('is 1 when a defect closed without a Root Cause', () => {
+    expect(exitCodeFor({ ...none, withoutRootCause: [defect('FRESCO-1', { rootCause: null })] })).toBe(1);
   });
 });
