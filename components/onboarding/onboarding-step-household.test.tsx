@@ -61,7 +61,7 @@ describe('OnboardingStepHousehold', () => {
 
   test('says household size changes the menu, with the right head count', () => {
     renderStep();
-    expect(screen.getByTestId('household_effect_hint')).toHaveTextContent('Esto cambia tu menú');
+    expect(screen.getByTestId('household_effect_hint')).toHaveTextContent('Esto cambia tu lista y tu gasto');
     expect(screen.getByTestId('household_effect_hint')).toHaveTextContent('2 personas');
   });
 
@@ -74,12 +74,12 @@ describe('OnboardingStepHousehold', () => {
   test('with children, says how much each one counts', () => {
     useOnboardingStore.getState().setNinos(2);
     renderStep();
-    expect(screen.getByTestId('household_effect_hint')).toHaveTextContent('Esto cambia tu menú: las cantidades y el coste cuentan cada niño como 0,7 raciones de adulto.');
+    expect(screen.getByTestId('household_effect_hint')).toHaveTextContent('Esto cambia tu lista y tu gasto: las cantidades y el coste cuentan cada niño como 0,7 raciones de adulto.');
   });
 
   test('without children, names the household as before', () => {
     renderStep();
-    expect(screen.getByTestId('household_effect_hint')).toHaveTextContent('Esto cambia tu menú: las cantidades y el coste se calculan para 2 personas.');
+    expect(screen.getByTestId('household_effect_hint')).toHaveTextContent('Esto cambia tu lista y tu gasto: las cantidades y el coste se calculan para 2 personas.');
   });
 
   test('the budget shows an EUR suffix and a per-person help line once filled', () => {

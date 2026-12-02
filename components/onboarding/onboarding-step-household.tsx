@@ -96,8 +96,8 @@ export function OnboardingStepHousehold({ headingRef, household, presupuestoVali
       </label>
       <p id="presupuesto_help" data-testid="presupuesto_help" className="mt-1 text-body-sm text-tertiary">
         {perPersonaEuros !== null
-          ? `Son unos ${perPersonaEuros.toLocaleString('es-ES', { maximumFractionDigits: 1 })} EUR por persona y semana (${personasLabel}). Esto cambia tu menú: te avisamos si se pasa de ese importe.`
-          : `Opcional. Esto cambia tu menú: si lo indicas, te avisamos cuando el menú de ${personasLabel} se pase.`}
+          ? `Son unos ${perPersonaEuros.toLocaleString('es-ES', { maximumFractionDigits: 1 })} EUR por persona y semana (${personasLabel}). Esto cambia tu lista y tu gasto: te avisamos si se pasa de ese importe.`
+          : `Opcional. Esto cambia tu lista y tu gasto: si lo indicas, te avisamos cuando el menú de ${personasLabel} se pase.`}
       </p>
       {!presupuestoValid && presupuestoTouched && (
         <p data-testid="presupuesto_validation_message" role="alert" aria-live="polite" className="mt-2 text-body-sm text-error">
