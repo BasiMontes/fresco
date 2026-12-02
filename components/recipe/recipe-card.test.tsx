@@ -1,17 +1,10 @@
 import type { RecipeCardData } from './recipe-card';
-import { describe, expect, mock, test } from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import { renderWithProviders, screen, setupUser } from '@/tests/component-render';
+import '@/tests/mocks/next-image';
 
-/**
- * `next/image` reads `window.location` during render and pulls the Next
- * image loader — neither is worth booting for a card unit test. A plain
- * `<img>` passthrough keeps the photo-vs-placeholder branch assertion
- * honest without the framework weight. Local to this file; no other
- * component test renders `next/image`.
- */
-void mock.module('next/image', () => ({
-  default: ({ src, alt }: { src: string, alt: string }) => <img src={src} alt={alt} />,
-}));
+// `next/image` is stubbed by the shared `tests/mocks/next-image.tsx` (FRESCO-1366): `mock.module` is
+// process-global, so the stub is the same for every file of the run.
 
 const { RecipeCard } = await import('./recipe-card');
 

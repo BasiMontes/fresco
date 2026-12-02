@@ -4,6 +4,7 @@ import { HowItWorks, STEPS } from './how-it-works';
 import { LearnsPro, TIMELINE } from './learns-pro';
 import { PainPoints } from './pain-points';
 import { Pricing } from './pricing';
+import '@/tests/mocks/next-image';
 
 /**
  * FRESCO-1134 — the shape of the restructured sections (ratified mockup,

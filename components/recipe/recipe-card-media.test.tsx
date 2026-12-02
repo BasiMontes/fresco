@@ -1,16 +1,8 @@
-import { describe, expect, mock, test } from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import { renderWithProviders, screen } from '@/tests/component-render';
+import '@/tests/mocks/next-image';
 
-/**
- * `next/image` boots the Next image loader + reads `window.location`. A plain
- * `<img>` passthrough that keeps `className` is enough to assert the shared
- * crop + grade contract. Local to this file.
- */
-void mock.module('next/image', () => ({
-  default: ({ src, alt, className }: { src: string, alt: string, className?: string }) => (
-    <img src={src} alt={alt} className={className} />
-  ),
-}));
+// `next/image` is stubbed by the shared `tests/mocks/next-image.tsx` (FRESCO-1366), which keeps `className`.
 
 const { RecipeCardMedia } = await import('./recipe-card-media');
 
