@@ -34,14 +34,12 @@
  * This script is project-owned, `bun run up` does not overwrite it.
  */
 
+import type { RunInfo } from './lib/staging-run';
+
 import process from 'node:process';
 
 import pc from 'picocolors';
-
-interface RunInfo {
-  status: string
-  conclusion: string | null
-}
+import { STAGING_WORKFLOW, stagingRunProblem } from './lib/staging-run';
 
 interface CommitInfo {
   sha: string
@@ -62,7 +60,7 @@ interface PromotionInput {
 }
 
 const TARGETS = ['dev', 'main'] as const;
-const WORKFLOW = 'pr-check.yml';
+const WORKFLOW = STAGING_WORKFLOW;
 
 // ---------------------------------------------------------------------------
 // Pure helpers (unit-tested in git-promote.test.ts)
@@ -81,11 +79,8 @@ export function hasPullRequestRef(subject: string): boolean {
 }
 
 function runProblem(runs: RunInfo[]): Problem | null {
-  const latest = runs[0];
-  if (!latest) { return { kind: 'run', message: `no ${WORKFLOW} run exists for this SHA on staging` }; }
-  if (latest.status !== 'completed') { return { kind: 'run', message: `latest ${WORKFLOW} run is ${latest.status}, not finished` }; }
-  if (latest.conclusion !== 'success') { return { kind: 'run', message: `latest ${WORKFLOW} run concluded ${latest.conclusion ?? 'unknown'}, not success` }; }
-  return null;
+  const message = stagingRunProblem(runs);
+  return message ? { kind: 'run', message } : null;
 }
 
 function commitProblems(commits: CommitInfo[]): Problem[] {
