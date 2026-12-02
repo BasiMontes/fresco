@@ -26,7 +26,9 @@ interface Config {
 
 let config: Config
 let inserted: Array<Record<string, unknown>>
-let updated: Array<{ payload: Record<string, unknown>, id: unknown }>
+let updated: Array<{ payload: Record<string, unknown>, id: unknown, onlyIfNull?: string }>
+/** The order of reads of the data a refresh rebuilds from and of writes, to prove what happens before what (FRESCO-1358). */
+let events: string[]
 let planUserFilters: unknown[]
 let rpcCalls: Array<[string, unknown]>
 
@@ -45,6 +47,7 @@ function client() {
     },
     from: (table: string) => ({
       select: () => {
+        events.push(`read:${table}`)
         const result = reads[table]()
         const chain: Record<string, unknown> = {
           eq: (column: string, value: unknown) => {
@@ -59,9 +62,21 @@ function client() {
         return chain
       },
       update: (payload: Record<string, unknown>) => ({
-        eq: async (_column: string, id: unknown) => {
-          updated.push({ payload, id })
-          return { error: config.refreshError ?? null }
+        eq: (_column: string, id: unknown) => {
+          let onlyIfNull: string | undefined
+          const write = () => {
+            events.push(`update:${Object.keys(payload).join(',')}`)
+            updated.push({ payload, id, onlyIfNull })
+            return { error: config.refreshError ?? null }
+          }
+          const chain = {
+            is: (column: string, value: unknown) => {
+              if (value === null) onlyIfNull = column
+              return chain
+            },
+            then: (f: (v: unknown) => unknown) => Promise.resolve(write()).then(f),
+          }
+          return chain
         },
       }),
       insert: (payload: Record<string, unknown>) => {
@@ -109,6 +124,7 @@ function namesOf(items: unknown): string[] {
 beforeEach(() => {
   inserted = []
   updated = []
+  events = []
   planUserFilters = []
   rpcCalls = []
   config = { plan: PLAN, profile: { num_personas: 2 }, slots: [slot('lunes', 'tortilla', ['huevo', 'patata'])] }
@@ -287,8 +303,15 @@ describe('generate-shopping-list/index.ts', () => {
       expect(updated).toEqual([])
     })
 
+    // FRESCO-1358: a refresh only runs when the list is stale, so the flag holds the first moment the plan or the household
+    // changed. The triggers keep that first moment (`coalesce`), so a change that lands while the list is being rebuilt cannot
+    // be told apart from the one that started it. The flag is therefore cleared BEFORE anything is read and left alone at the end.
+    const STALE_SINCE = '2026-12-01T10:00:00.000Z'
+    const STALE = { ...OLD, desactualizada_desde: STALE_SINCE }
+    const FLAG_UPDATE = 'update:desactualizada_desde'
+
     test('updates the existing list in place: same id, no insert, stale flag cleared, cost refreshed', async () => {
-      config.existingList = OLD
+      config.existingList = STALE
       const res = await refresh()
       expect(res.status).toBe(200)
       const body = await res.json() as { shopping_list_id: string, resumen: { total_items: number, coste_estimado_min: number, coste_estimado_max: number, moneda: string } }
@@ -296,13 +319,52 @@ describe('generate-shopping-list/index.ts', () => {
       expect(body.resumen.moneda).toBe('EUR')
       expect(body.resumen.total_items).toBeGreaterThan(0)
       expect(inserted).toEqual([])
-      expect(updated).toHaveLength(1)
-      expect(updated[0].id).toBe('sl_old')
-      expect(updated[0].payload).toMatchObject({
-        desactualizada_desde: null,
+      expect(updated).toHaveLength(2)
+      expect(updated.map(u => u.id)).toEqual(['sl_old', 'sl_old'])
+      expect(updated[0].payload).toEqual({ desactualizada_desde: null })
+      expect(updated[1].payload).toMatchObject({
         coste_estimado_min: body.resumen.coste_estimado_min,
         coste_estimado_max: body.resumen.coste_estimado_max,
       })
+    })
+
+    test('clears the stale flag before it reads what it rebuilds from, and the final write leaves the flag alone', async () => {
+      config.existingList = STALE
+      expect((await refresh()).status).toBe(200)
+      const clearedAt = events.indexOf(FLAG_UPDATE)
+      expect(clearedAt).toBeGreaterThanOrEqual(0)
+      expect(clearedAt).toBeLessThan(events.indexOf('read:user_profiles'))
+      expect(clearedAt).toBeLessThan(events.indexOf('read:meal_plan_recipes'))
+      // A change that lands while the list is rebuilt sets the flag again; a final `desactualizada_desde: null` would erase it.
+      expect(events.filter(e => e === FLAG_UPDATE)).toHaveLength(1)
+      expect('desactualizada_desde' in updated[1].payload).toBe(false)
+    })
+
+    test('a list that is not stale is refreshed without touching the flag at all', async () => {
+      config.existingList = OLD
+      expect((await refresh()).status).toBe(200)
+      expect(updated).toHaveLength(1)
+      expect('desactualizada_desde' in updated[0].payload).toBe(false)
+    })
+
+    test('puts the flag back, with its first moment, when the refresh fails after clearing it', async () => {
+      config.existingList = STALE
+      config.slots = []
+      expect((await refresh()).status).toBe(404)
+      expect(updated).toHaveLength(2)
+      expect(updated[0].payload).toEqual({ desactualizada_desde: null })
+      expect(updated[1].payload).toEqual({ desactualizada_desde: STALE_SINCE })
+      // Only while it is still empty: a change that arrived meanwhile set a newer flag that must not be overwritten.
+      expect(updated[1].onlyIfNull).toBe('desactualizada_desde')
+    })
+
+    test('a flag that cannot be cleared is a 500 before anything is read, and nothing is put back', async () => {
+      config.existingList = STALE
+      config.refreshError = { message: 'db down' }
+      expect((await refresh()).status).toBe(500)
+      expect(events).not.toContain('read:user_profiles')
+      expect(events).not.toContain('read:meal_plan_recipes')
+      expect(updated).toHaveLength(1)
     })
 
     test('an old list with no items is rebuilt from the plan alone', async () => {
