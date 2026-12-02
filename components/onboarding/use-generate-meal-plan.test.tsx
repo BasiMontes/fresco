@@ -20,7 +20,6 @@ const markShouldReset = mock(() => {});
 
 type SessionResult = Awaited<ReturnType<typeof authApi.getSession>>;
 type MenuResult = Awaited<ReturnType<typeof edgeFunctions.generateMealPlan>>;
-type EdgeErrorBody = ConstructorParameters<typeof edgeFunctions.EdgeFunctionError>[1];
 
 const registeredSession = { access_token: 'access-token', user: { id: 'user-id' } } as unknown as SessionResult;
 const edgeError = (status: number, message = 'server said no') => new edgeFunctions.EdgeFunctionError(status, { error: message });
