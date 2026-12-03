@@ -467,6 +467,8 @@ export function worktreeUnprovisioned(options = {}) {
  *   - RE-SURFACE (Claude Code, `PostToolUse`). The first tool call after the
  *     prompt that reads none of the routed sections, while some are unread,
  *     gets ONE `ROUTE-PENDING:` line naming them. Never repeated in the turn.
+ *     A route still unread when the NEXT prompt arrives is carried into that
+ *     prompt's pending set once (FRESCO-1382), then dropped.
  */
 export const ROUTE_PREFIX = 'ROUTE: read';
 export const ROUTE_OPTIONAL_PREFIX = 'ROUTE-OPTIONAL:';
@@ -888,6 +890,7 @@ export function normalizeRouteRecord(stored) {
     routed: list(stored?.routed),
     offered: list(stored?.offered),
     pending: list(stored?.pending),
+    carried: list(stored?.carried),
     reminded: stored?.reminded === true,
   };
 }
@@ -896,8 +899,10 @@ export function normalizeRouteRecord(stored) {
  * File-backed session record, or null without a session id (no dedupe: each
  * prompt routes what it matches). `routed`: files with a binding line this
  * session. `offered`: files already named in a `ROUTE-OPTIONAL:` line.
- * `pending` + `reminded`: the latest prompt's binding sections not read yet,
- * and whether `ROUTE-PENDING:` already fired for them.
+ * `pending` + `reminded`: the latest prompt's binding sections not read yet
+ * (plus the previous prompt's unread ones, once), and whether `ROUTE-PENDING:`
+ * already fired for them. `carried`: the pending ones that came from the
+ * previous prompt, so they are not carried a second time.
  */
 export function fileRouteState(root, sessionId, temp = tmpdir()) {
   if (!text(sessionId)) { return null; }
@@ -932,7 +937,9 @@ function routerRoot(options) {
  * The routing lines for this prompt: one binding `ROUTE:` line per new file
  * up to the cap, then at most one `ROUTE-OPTIONAL:` line for the new matches
  * past it that were never offered. Empty (0 bytes) when nothing new matches.
- * Every prompt resets the pending set the `PostToolUse` re-surface checks.
+ * Every prompt replaces the pending set the `PostToolUse` re-surface checks with
+ * its own fresh routes plus, once, the previous prompt's unread ones, within the
+ * same cap (FRESCO-1382).
  */
 export function routeLines(options = {}) {
   const root = routerRoot(options);
@@ -949,9 +956,18 @@ export function routeLines(options = {}) {
   const capped = capRoutes(matched);
   const binding = capped.binding.filter(path => !seen.has(path));
   const offer = capped.optional.filter(path => !seen.has(path) && !record.offered.includes(path));
-  const pending = binding.filter(isSection);
+  // An unread route of the previous prompt survives ONE more prompt (FRESCO-1382): a message typed while the agent
+  // works would otherwise wipe the reminder of what the agent still owed the earlier one. `carried` marks the
+  // ones already carried, so a route nobody reads is dropped after that single extra prompt and never nags forever.
+  // The fresh routes keep the cap (`MAX_ROUTED_SECTIONS`) for themselves; carried ones only fill the room left, so a
+  // reminder never names more files than one prompt could have routed (ADR-0018: a lone route is read about half the
+  // time, six almost never).
+  const fresh = binding.filter(isSection);
+  const room = Math.max(0, MAX_ROUTED_SECTIONS - fresh.length);
+  const carriedOver = record.pending.filter(path => isSection(path) && !record.carried.includes(path) && !fresh.includes(path)).slice(0, room);
+  const pending = [...carriedOver, ...fresh];
   if (state && (binding.length > 0 || offer.length > 0 || record.pending.length > 0)) {
-    state.write({ routed: [...record.routed, ...binding], offered: [...record.offered, ...offer], pending, reminded: false });
+    state.write({ routed: [...record.routed, ...binding], offered: [...record.offered, ...offer], pending, carried: carriedOver, reminded: false });
   }
   const lines = binding.map(path => routeLine(router, path));
   if (offer.length > 0) { lines.push(optionalRouteLine(router, offer)); }
@@ -988,7 +1004,7 @@ export function pendingRouteReminder(options = {}) {
     state.write({ ...record, pending, reminded: record.reminded || remind });
   }
   if (!remind) { return ''; }
-  return `${ROUTE_PENDING_PREFIX} routed for this prompt and still unread: ${pending.join(', ')}. Read ${pending.length === 1 ? 'it' : 'them'} before the next step (AGENTS.md LOAD PROTOCOL); this reminder is not repeated.`;
+  return `${ROUTE_PENDING_PREFIX} routed and still unread: ${pending.join(', ')}. Read ${pending.length === 1 ? 'it' : 'them'} before the next step (AGENTS.md LOAD PROTOCOL); this reminder is not repeated.`;
 }
 
 /** After a compaction (or `/clear`) the routed files left the context: route them again on demand. */

@@ -13,6 +13,7 @@ import {
   loadInstructionRouter,
   MAX_ROUTED_SECTIONS,
   neutralizePaths,
+  normalizeRouteRecord,
   parseSectionFrontmatter,
   pendingRouteReminder,
   rearmRoutes,
@@ -363,7 +364,7 @@ describe('adherence: scope, rank and cap, re-surface (ADR-0018)', () => {
     routeLines({ repoRoot: root, prompt: 'gamma beta', routeState: state });
     const call = (toolName: string, toolInput: Record<string, unknown>) => pendingRouteReminder({ repoRoot: root, routeState: state, toolName, toolInput });
     expect(call('Read', { file_path: `${root}/${file('gamma')}` })).toBe('');
-    expect(call('Bash', { command: 'cat NOTES.md && git status' })).toBe(`${ROUTE_PENDING_PREFIX} routed for this prompt and still unread: ${file('beta')}. Read it before the next step (AGENTS.md LOAD PROTOCOL); this reminder is not repeated.`);
+    expect(call('Bash', { command: 'cat NOTES.md && git status' })).toBe(`${ROUTE_PENDING_PREFIX} routed and still unread: ${file('beta')}. Read it before the next step (AGENTS.md LOAD PROTOCOL); this reminder is not repeated.`);
     expect(call('Bash', { command: 'git diff' })).toBe('');
     expect(call('Bash', { command: `cat ${file('beta')}` })).toBe('');
   });
@@ -376,6 +377,83 @@ describe('adherence: scope, rank and cap, re-surface (ADR-0018)', () => {
     expect(pendingRouteReminder({ repoRoot: root, routeState: state, toolName: 'Bash', toolInput: { command: 'ls' } })).toBe('');
     routeLines({ repoRoot: root, prompt: 'nothing routable here', routeState: state });
     expect(pendingRouteReminder({ repoRoot: root, routeState: state, toolName: 'Bash', toolInput: { command: 'ls' } })).toBe('');
+  });
+
+  describe('an unread route survives one more prompt (FRESCO-1382)', () => {
+    const ls = { toolName: 'Bash', toolInput: { command: 'ls' } };
+
+    test('a prompt with no new routes keeps the previous prompt\'s unread one, and the reminder names it', () => {
+      const root = rankFixture();
+      const state = memoryState();
+      routeLines({ repoRoot: root, prompt: 'gamma', routeState: state });
+      routeLines({ repoRoot: root, prompt: 'nothing routable here', routeState: state });
+      expect(pendingRouteReminder({ repoRoot: root, routeState: state, ...ls })).toBe(`${ROUTE_PENDING_PREFIX} routed and still unread: ${file('gamma')}. Read it before the next step (AGENTS.md LOAD PROTOCOL); this reminder is not repeated.`);
+    });
+
+    test('the carried route comes first and the new one after it', () => {
+      const root = rankFixture();
+      const state = memoryState();
+      routeLines({ repoRoot: root, prompt: 'gamma', routeState: state });
+      routeLines({ repoRoot: root, prompt: 'beta', routeState: state });
+      expect(normalizeRouteRecord(state.read()).pending).toEqual([file('gamma'), file('beta')]);
+    });
+
+    test('it is carried once: a second prompt drops it, so a route nobody reads never nags forever', () => {
+      const root = rankFixture();
+      const state = memoryState();
+      routeLines({ repoRoot: root, prompt: 'gamma', routeState: state });
+      routeLines({ repoRoot: root, prompt: 'nothing routable here', routeState: state });
+      expect(normalizeRouteRecord(state.read())).toMatchObject({ pending: [file('gamma')], carried: [file('gamma')] });
+      routeLines({ repoRoot: root, prompt: 'still nothing routable', routeState: state });
+      expect(normalizeRouteRecord(state.read()).pending).toEqual([]);
+      expect(pendingRouteReminder({ repoRoot: root, routeState: state, ...ls })).toBe('');
+    });
+
+    test('reading the carried file drains it, and no reminder follows', () => {
+      const root = rankFixture();
+      const state = memoryState();
+      routeLines({ repoRoot: root, prompt: 'gamma', routeState: state });
+      routeLines({ repoRoot: root, prompt: 'nothing routable here', routeState: state });
+      expect(normalizeRouteRecord(state.read()).pending).toEqual([file('gamma')]);
+      expect(pendingRouteReminder({ repoRoot: root, routeState: state, toolName: 'Read', toolInput: { file_path: `${root}/${file('gamma')}` } })).toBe('');
+      expect(pendingRouteReminder({ repoRoot: root, routeState: state, ...ls })).toBe('');
+      expect(normalizeRouteRecord(state.read()).pending).toEqual([]);
+    });
+
+    test('carried routes only fill the room the fresh ones leave under the cap, so a reminder never names more than one prompt could route', () => {
+      const root = rankFixture();
+      const state = memoryState();
+      routeLines({ repoRoot: root, prompt: 'alpha beta gamma', routeState: state });
+      expect(normalizeRouteRecord(state.read()).pending).toHaveLength(MAX_ROUTED_SECTIONS);
+      routeLines({ repoRoot: root, prompt: 'delta omega', routeState: state });
+      const { pending, carried } = normalizeRouteRecord(state.read());
+      expect(pending).toHaveLength(MAX_ROUTED_SECTIONS);
+      expect(pending.slice(-2)).toEqual([file('delta'), file('omega')]);
+      expect(carried).toHaveLength(MAX_ROUTED_SECTIONS - 2);
+    });
+
+    test('a record written to disk before this change carries its pending route once, then drops it', () => {
+      const root = rankFixture();
+      const temp = temporaryRoot('route state ');
+      const path = routeStatePath(root, 'legacy', temp);
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, `${JSON.stringify({ routed: [file('gamma')], offered: [], pending: [file('gamma')], reminded: false })}\n`);
+      const state = fileRouteState(root, 'legacy', temp)!;
+      routeLines({ repoRoot: root, prompt: 'nothing routable here', routeState: state });
+      expect(normalizeRouteRecord(state.read())).toMatchObject({ pending: [file('gamma')], carried: [file('gamma')] });
+      routeLines({ repoRoot: root, prompt: 'still nothing routable', routeState: state });
+      expect(normalizeRouteRecord(state.read()).pending).toEqual([]);
+    });
+
+    test('a read route is not carried, and a record written before this change still loads', () => {
+      const root = rankFixture();
+      const state = memoryState();
+      routeLines({ repoRoot: root, prompt: 'gamma', routeState: state });
+      pendingRouteReminder({ repoRoot: root, routeState: state, toolName: 'Read', toolInput: { file_path: `${root}/${file('gamma')}` } });
+      routeLines({ repoRoot: root, prompt: 'nothing routable here', routeState: state });
+      expect(normalizeRouteRecord(state.read()).pending).toEqual([]);
+      expect(normalizeRouteRecord({ routed: ['a'], offered: [], pending: ['b'], reminded: false }).carried).toEqual([]);
+    });
   });
 
   test('the Claude Code PostToolUse wire: once per prompt, never for a subagent call, nothing for an unknown event', () => {
