@@ -13,7 +13,7 @@ export interface ConsumMatch {
 }
 
 /** When these prices were observed (FRESCO-1177): the age rules read it. */
-export const CONSUM_CATALOG_FECHA = '2026-11-25T21:19:46.595Z';
+export const CONSUM_CATALOG_FECHA = '2026-12-03T06:55:57.964Z';
 
 /** Real Consum pack size + price, keyed by the same normalized canonical key as RETAIL_PACK_OVERRIDE. */
 export const CONSUM_CATALOG_MATCH: Record<string, ConsumMatch> = {
@@ -47,6 +47,7 @@ export const CONSUM_CATALOG_MATCH: Record<string, ConsumMatch> = {
   "coles de bruselas": {"envaseVenta":{"cantidad":400,"unidad":"g"},"precioConsum":{"precio":2.99},"url":"https://tienda.consum.es/es/p/coles-de-bruselas/7119238"},
   "coliflor": {"envaseVenta":{"cantidad":360,"unidad":"g"},"precioConsum":{"precio":2.29},"url":"https://tienda.consum.es/es/p/coliflor-cocida-frasco/7413164"},
   "comino": {"envaseVenta":{"cantidad":35,"unidad":"g"},"precioConsum":{"precio":2.55},"url":"https://tienda.consum.es/es/p/comino-entero-tarro/552315"},
+  "cordero": {"envaseVenta":{"cantidad":400,"unidad":"g"},"precioConsum":{"precio":24.99},"url":"https://tienda.consum.es/es/p/pierna-cordero-lechal/7487614"},
   "edamame": {"envaseVenta":{"cantidad":250,"unidad":"g"},"precioConsum":{"precio":1.72},"url":"https://tienda.consum.es/es/p/edamame-en-grano/7317956"},
   "eneldo": {"envaseVenta":{"cantidad":20,"unidad":"g"},"precioConsum":{"precio":2.05},"url":"https://tienda.consum.es/es/p/eneldo/7435899"},
   "esparragos": {"envaseVenta":{"cantidad":205,"unidad":"g"},"precioConsum":{"precio":4.39},"url":"https://tienda.consum.es/es/p/esparragos-extra-frasco/7324218"},
