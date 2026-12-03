@@ -937,7 +937,9 @@ function routerRoot(options) {
  * The routing lines for this prompt: one binding `ROUTE:` line per new file
  * up to the cap, then at most one `ROUTE-OPTIONAL:` line for the new matches
  * past it that were never offered. Empty (0 bytes) when nothing new matches.
- * Every prompt resets the pending set the `PostToolUse` re-surface checks.
+ * Every prompt replaces the pending set the `PostToolUse` re-surface checks with
+ * its own fresh routes plus, once, the previous prompt's unread ones, within the
+ * same cap (FRESCO-1382).
  */
 export function routeLines(options = {}) {
   const root = routerRoot(options);
@@ -957,8 +959,12 @@ export function routeLines(options = {}) {
   // An unread route of the previous prompt survives ONE more prompt (FRESCO-1382): a message typed while the agent
   // works would otherwise wipe the reminder of what the agent still owed the earlier one. `carried` marks the
   // ones already carried, so a route nobody reads is dropped after that single extra prompt and never nags forever.
+  // The fresh routes keep the cap (`MAX_ROUTED_SECTIONS`) for themselves; carried ones only fill the room left, so a
+  // reminder never names more files than one prompt could have routed (ADR-0018: a lone route is read about half the
+  // time, six almost never).
   const fresh = binding.filter(isSection);
-  const carriedOver = record.pending.filter(path => !record.carried.includes(path) && !fresh.includes(path));
+  const room = Math.max(0, MAX_ROUTED_SECTIONS - fresh.length);
+  const carriedOver = record.pending.filter(path => isSection(path) && !record.carried.includes(path) && !fresh.includes(path)).slice(0, room);
   const pending = [...carriedOver, ...fresh];
   if (state && (binding.length > 0 || offer.length > 0 || record.pending.length > 0)) {
     state.write({ routed: [...record.routed, ...binding], offered: [...record.offered, ...offer], pending, carried: carriedOver, reminded: false });

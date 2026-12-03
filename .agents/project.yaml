@@ -205,7 +205,7 @@ updater:
     - .agents/skills/product-management/references/story-refinement.md
     - .agents/skills/agentic-dev-core/references/docs-follow-through.md # FRESCO-1352: asks for a glossary and business-map review when a story introduces a domain term or rule; upstream's copy has no such trigger, so a sync would revert it
     - .agents/skills/agentic-dev-core/references/behavioral-layer.md # FRESCO-1376: holds the full text of the AGENTS.md section 2 rules that the trimmed L0 points to; upstream's copy has no such section, so a sync would drop it
-    - .agents/hooks/personality-reinject.mjs # FRESCO-1382: carries an unread route into the next prompt's pending set once (`carried`) and words the reminder "routed and still unread"; upstream's emitter replaces the pending set on every prompt, so a sync would revert it
+    - .agents/hooks/personality-reinject.mjs # FRESCO-1382: carries an unread route into the next prompt's pending set once (`carried`) and words the reminder "routed and still unread"; the emitter is synced from upstream, so a sync restores it without the carry
     - cli/lib/instruction-router.test.ts # FRESCO-1382: the tests of that carry and the reminder text; the `cli` component is synced wholesale, so a sync would drop them and fail against the emitter above
 
 # Where SECRET values come from. `local` (the default) = .env / .env.local.
