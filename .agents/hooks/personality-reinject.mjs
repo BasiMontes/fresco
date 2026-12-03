@@ -900,7 +900,7 @@ export function normalizeRouteRecord(stored) {
     carried: list(stored?.carried),
     reminded: stored?.reminded === true,
     calls: count(stored?.calls),
-    reminders: count(stored?.reminders),
+    reminders: count(stored?.reminders) || (stored?.reminded === true ? 1 : 0),
     lastReminderCall: count(stored?.lastReminderCall),
   };
 }
@@ -1035,7 +1035,7 @@ export function pendingRouteReminder(options = {}) {
   if (again) {
     return `${ROUTE_PENDING_PREFIX} routed and still unread after ${calls - record.lastReminderCall} more tool calls: ${names}. Read ${object} before the next step (AGENTS.md LOAD PROTOCOL); this is the last reminder.`;
   }
-  return `${ROUTE_PENDING_PREFIX} routed and still unread: ${names}. Read ${object} before the next step (AGENTS.md LOAD PROTOCOL); it is repeated once if still unread.`;
+  return `${ROUTE_PENDING_PREFIX} routed and still unread: ${names}. Read ${object} before the next step (AGENTS.md LOAD PROTOCOL); repeated once if still unread after ${ROUTE_REMIND_AGAIN_AFTER} more tool calls.`;
 }
 
 /** After a compaction (or `/clear`) the routed files left the context: route them again on demand. */

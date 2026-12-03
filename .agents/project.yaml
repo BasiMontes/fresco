@@ -207,6 +207,7 @@ updater:
     - .agents/skills/agentic-dev-core/references/behavioral-layer.md # FRESCO-1376: holds the full text of the AGENTS.md section 2 rules that the trimmed L0 points to; upstream's copy has no such section, so a sync would drop it
     - .agents/hooks/personality-reinject.mjs # FRESCO-1382: carries an unread route into the next prompt's pending set once (`carried`) and words the reminder "routed and still unread"; the emitter is synced from upstream, so a sync restores it without the carry
     - cli/lib/instruction-router.test.ts # FRESCO-1382: the tests of that carry and the reminder text; the `cli` component is synced wholesale, so a sync would drop them and fail against the emitter above
+    - .agents/instructions/README.md # FRESCO-1383: its re-surface paragraph says the reminder repeats once after 5 idle calls, as the emitter above does; the section is synced, so a sync would restore "never repeats"
 
 # Where SECRET values come from. `local` (the default) = .env / .env.local.
 # A secret manager is the ADVANCED option (ADR-0053, upstream ADR-0011): `bun setup` writes the
