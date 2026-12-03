@@ -87,9 +87,7 @@ export function hasPullRequestRef(subject: string): boolean {
  * or the same files is still refused, and only the pull-request check is waived: the identity check still runs.
  * Delete an entry once its commit is in `main`, because it is then outside every promotion range.
  */
-export const ACCEPTED_WITHOUT_PR: Readonly<Record<string, string>> = {
-  '58c2fdc75d9276ac475f7fff573ac8d6a5524c02': 'FRESCO-1371: pointer fixes in agent-project.md and the glossary, pushed straight to staging; accepted by the owner on 2026-12-03',
-};
+export const ACCEPTED_WITHOUT_PR: Readonly<Record<string, string>> = {};
 
 /** A commit the pull-request check would refuse: no `(#PR)` in the subject and more than docs. The one predicate behind the check and the accepted-by-name list. */
 function lacksPullRequest(commit: CommitInfo): boolean {
