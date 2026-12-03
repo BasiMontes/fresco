@@ -15,7 +15,8 @@
  *   - the SHA has no PR Check run on staging, or it is pending or not `success`
  *   - a commit in the range is signed with a placeholder identity (`*@example.com`)
  *   - a commit has no `(#PR)` in its subject and touches more than docs
- *     (`git_strategy.policy.docs_changes: direct-to-main-ok`)
+ *     (`git_strategy.policy.docs_changes: direct-to-main-ok`), unless its full SHA is in
+ *     `ACCEPTED_WITHOUT_PR` (FRESCO-1380: an owner-accepted commit that cannot get a PR)
  *   - `main` or `dev` would not be a pure fast-forward
  *
  *   - the SHA carries a migration the hosted project has not applied, or the hosted list
@@ -78,6 +79,23 @@ export function hasPullRequestRef(subject: string): boolean {
   return /\(#\d+\)\s*$/.test(subject);
 }
 
+/**
+ * Commits that reached `staging` with no `(#PR)` in the subject, cannot get one without rewriting pushed history,
+ * and the owner accepted in writing (FRESCO-1380). Keyed by the FULL SHA, so a later commit with the same subject
+ * or the same files is still refused, and only the pull-request check is waived: the identity check still runs.
+ * Delete an entry once its commit is in `main`, because it is then outside every promotion range.
+ */
+export const ACCEPTED_WITHOUT_PR: Readonly<Record<string, string>> = {
+  '58c2fdc75d9276ac475f7fff573ac8d6a5524c02': 'FRESCO-1371: pointer fixes in agent-project.md and the glossary, pushed straight to staging; accepted by the owner on 2026-12-03',
+};
+
+/** The commits of a range that the gate lets through only because they are in `ACCEPTED_WITHOUT_PR`. */
+export function acceptedWithoutPr(commits: CommitInfo[]): Array<{ sha: string, reason: string }> {
+  return commits
+    .filter(commit => Object.hasOwn(ACCEPTED_WITHOUT_PR, commit.sha) && !hasPullRequestRef(commit.subject) && !isDocsOnly(commit.files))
+    .map(commit => ({ sha: commit.sha, reason: ACCEPTED_WITHOUT_PR[commit.sha] }));
+}
+
 function runProblem(runs: RunInfo[]): Problem | null {
   const message = stagingRunProblem(runs);
   return message ? { kind: 'run', message } : null;
@@ -91,7 +109,7 @@ function commitProblems(commits: CommitInfo[]): Problem[] {
     if (placeholder) {
       problems.push({ kind: 'identity', message: `${short} is signed with a placeholder identity (${placeholder})` });
     }
-    if (!hasPullRequestRef(commit.subject) && !isDocsOnly(commit.files)) {
+    if (!hasPullRequestRef(commit.subject) && !isDocsOnly(commit.files) && !Object.hasOwn(ACCEPTED_WITHOUT_PR, commit.sha)) {
       problems.push({ kind: 'pull-request', message: `${short} has no (#PR) in its subject and touches more than docs: "${commit.subject}"` });
     }
   }
@@ -320,6 +338,9 @@ function main(): number {
   const remaining = applyOverride(problems, overrideReason);
 
   console.log(`commits to promote: ${commits.length} (${range})`);
+  for (const accepted of acceptedWithoutPr(commits)) {
+    console.log(`${pc.yellow('!')} ${accepted.sha.slice(0, 8)} has no (#PR) and is accepted by name: ${accepted.reason}`);
+  }
   for (const problem of problems) {
     console.log(`${pc.red('✖')} [${problem.kind}] ${problem.message}`);
   }

@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, expect, test } from 'bun:test';
-import { applyOverride, evaluatePromotion, hasPullRequestRef, isDocsOnly, migrationNotice, migrationProblem, migrationVersion, overrideTag, parseAppliedVersions, pendingMigrations, readCommits } from './git-promote';
+import { ACCEPTED_WITHOUT_PR, acceptedWithoutPr, applyOverride, evaluatePromotion, hasPullRequestRef, isDocsOnly, migrationNotice, migrationProblem, migrationVersion, overrideTag, parseAppliedVersions, pendingMigrations, readCommits } from './git-promote';
 
 /**
  * FRESCO-829 (external audit 6): the staging -> main promotion is a manual
@@ -72,6 +72,38 @@ describe('evaluatePromotion, commits', () => {
   test('reports a commit with both problems twice', () => {
     const bad = { ...clean, authorEmail: 'test@example.com', subject: 'fix: direct' };
     expect(evaluatePromotion({ runs: [green], commits: [bad] }).map(p => p.kind)).toEqual(['identity', 'pull-request']);
+  });
+});
+
+describe('ACCEPTED_WITHOUT_PR (FRESCO-1380)', () => {
+  const [acceptedSha] = Object.keys(ACCEPTED_WITHOUT_PR);
+  const instructionEdit = { ...clean, sha: acceptedSha, subject: 'docs(FRESCO-1371): name the maps', files: ['.agents/instructions/agent-project.md'] };
+
+  test('every entry is a full 40-character SHA with a written reason', () => {
+    for (const [sha, reason] of Object.entries(ACCEPTED_WITHOUT_PR)) {
+      expect(sha).toMatch(/^[0-9a-f]{40}$/);
+      expect(reason.trim().length).toBeGreaterThan(20);
+    }
+  });
+
+  test('lets the named commit through without (#PR)', () => {
+    expect(evaluatePromotion({ runs: [green], commits: [instructionEdit] })).toEqual([]);
+  });
+
+  test('still refuses the same subject and files under any other SHA', () => {
+    const lookalike = { ...instructionEdit, sha: 'b'.repeat(40) };
+    expect(evaluatePromotion({ runs: [green], commits: [lookalike] }).map(p => p.kind)).toEqual(['pull-request']);
+  });
+
+  test('does not waive the identity check for the named commit', () => {
+    const problems = evaluatePromotion({ runs: [green], commits: [{ ...instructionEdit, authorEmail: 'test@example.com' }] });
+    expect(problems.map(p => p.kind)).toEqual(['identity']);
+  });
+
+  test('acceptedWithoutPr lists the named commit only when it needed the exception', () => {
+    expect(acceptedWithoutPr([instructionEdit, clean]).map(a => a.sha)).toEqual([acceptedSha]);
+    expect(acceptedWithoutPr([{ ...instructionEdit, subject: 'docs: with a PR (#9)' }])).toEqual([]);
+    expect(acceptedWithoutPr([{ ...instructionEdit, files: ['docs/x.md'] }])).toEqual([]);
   });
 });
 
