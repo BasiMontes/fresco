@@ -1,5 +1,6 @@
 import type { OnboardingProfilePayload, SavedOnboardingProfile } from '@/lib/api/user-profile';
 import type { OnboardingState } from '@/lib/store/onboarding-store';
+import { tiempoFromColumn, tiempoToColumns } from '@/lib/onboarding/cooking-time';
 import { ALL_DIAS_SEMANA } from '@/lib/store/onboarding-store';
 
 /**
@@ -55,6 +56,7 @@ export function profileToWizardData(
     planningSelection: hasPlanning
       ? Object.fromEntries(ALL_DIAS_SEMANA.map(dia => [dia, saved.planning_selection[dia] ?? []])) as OnboardingData['planningSelection']
       : defaults.planningSelection,
+    tiempoCocina: tiempoFromColumn(saved.tiempo_max_semana_min),
     nivelExperiencia: saved.nivel_experiencia ?? null,
   };
 }
@@ -99,6 +101,8 @@ export function wizardToProfilePayload(state: OnboardingData): OnboardingProfile
     // only a genuine positive value or null is valid.
     presupuesto_semana_euros: state.presupuestoSemanaEuros,
     planning_selection: state.planningSelection,
+    // FRESCO-1385: the weekday choice writes both limits; the default writes the values the columns already default to.
+    ...tiempoToColumns(state.tiempoCocina),
     nivel_experiencia: state.nivelExperiencia,
   };
 }

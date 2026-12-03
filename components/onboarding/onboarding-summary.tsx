@@ -5,6 +5,7 @@ import { Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tag } from '@/components/ui/tag';
 import { ALERGENO_OPTIONS, INGREDIENTE_ODIADO_OPTIONS } from '@/lib/constants/dietary-options';
+import { tiempoLabel } from '@/lib/onboarding/cooking-time';
 import { COCINA_OPTIONS, describePlanning, DIETA_OPTIONS, NIVEL_EXPERIENCIA_OPTIONS, OBJETIVO_OPTIONS } from '@/lib/onboarding/wizard-options';
 import { useOnboardingStore } from '@/lib/store/onboarding-store';
 
@@ -125,6 +126,7 @@ export function OnboardingSummary({ headingRef }: OnboardingSummaryProps) {
     ninos,
     presupuestoSemanaEuros,
     planningSelection,
+    tiempoCocina,
     editFromSummary,
   } = useOnboardingStore();
 
@@ -177,6 +179,9 @@ export function OnboardingSummary({ headingRef }: OnboardingSummaryProps) {
         </SummaryRow>
         <SummaryRow label="Presupuesto semanal">
           {presupuestoSemanaEuros === null ? <Empty /> : `${presupuestoSemanaEuros} €`}
+        </SummaryRow>
+        <SummaryRow label="Tiempo para cocinar entre semana" testId="summary_tiempo_cocina">
+          {tiempoLabel(tiempoCocina)}
         </SummaryRow>
         {planning.split
           ? (

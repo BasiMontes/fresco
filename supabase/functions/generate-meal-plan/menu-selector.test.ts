@@ -184,6 +184,41 @@ describe('selectMenu — structural guarantees (ADR-0005)', () => {
     expect(relaxWarnings.length).toBeGreaterThan(0)
   })
 
+  // FRESCO-1385: the onboarding and `/profile/preferences` now let a person choose this limit (15, 30, 45 minutes or none).
+  test('with a 15-minute weekday limit every weekday pick takes 15 minutes or less, and nothing is relaxed', () => {
+    const catalog = buildAmpleCatalog().map((r, i) => ({
+      ...r,
+      meta: { ...r.meta!, tiempo_total_min: i % 2 === 0 ? 10 : 60 },
+    }))
+    const byId = new Map(catalog.map(r => [r.id, r]))
+    const { menu, advertencias } = selectMenu({
+      candidates: catalog,
+      recentRecipeIds: [], seed: SEED, fechaInicio: FECHA_INICIO,
+      profile: makeProfile({ tiempo_max_semana_min: 15, tiempo_max_finde_min: 60 }),
+    })
+
+    for (const dia of DIAS.filter(d => d !== 'sabado' && d !== 'domingo')) {
+      for (const tipo of TIPOS) {
+        expect(byId.get(menu[dia][tipo])!.meta!.tiempo_total_min).toBeLessThanOrEqual(15)
+      }
+    }
+    expect(advertencias.filter(a => a.includes('tiempo de preparación'))).toEqual([])
+  })
+
+  test('with no limit (999, what "Sin límite" writes) the slowest recipes can be picked', () => {
+    const catalog = buildAmpleCatalog().map(r => ({ ...r, meta: { ...r.meta!, tiempo_total_min: 170 } }))
+    const { menu, advertencias } = selectMenu({
+      candidates: catalog,
+      recentRecipeIds: [], seed: SEED, fechaInicio: FECHA_INICIO,
+      profile: makeProfile({ tiempo_max_semana_min: 999, tiempo_max_finde_min: 999 }),
+    })
+
+    for (const dia of DIAS) {
+      expect(menu[dia].comida).not.toBe(NO_SAFE_RECIPE_SENTINEL)
+    }
+    expect(advertencias.filter(a => a.includes('tiempo de preparación'))).toEqual([])
+  })
+
   test('FRESCO-1269 (QAFRESCO-2): the selector never warns about the budget, whatever it is — `/menu` does, from the tile\'s own cost', () => {
     const candidates = buildAmpleCatalog().map(r => ({
       ...r,

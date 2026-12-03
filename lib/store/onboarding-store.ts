@@ -1,8 +1,10 @@
 import type { DiaSemana, NivelExperienciaCulinaria, ObjetivoUsuario, TipoCocina, TipoPlatoSlot } from '@schemas';
+import type { TiempoCocina } from '@/lib/onboarding/cooking-time';
 import type { PlanningSelection } from '@/lib/planning-selection';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { impliedAlergenos, syncImpliedAlergenos } from '@/lib/constants/dietary-options';
+import { DEFAULT_TIEMPO_COCINA } from '@/lib/onboarding/cooking-time';
 import { toPlanningSelection } from '@/lib/planning-selection';
 
 /**
@@ -59,6 +61,8 @@ export interface OnboardingState {
   cocinasTextoLibre: string
   presupuestoSemanaEuros: number | null
   planningSelection: PlanningSelection
+  /** FRESCO-1385: the longest a weekday recipe may take; the weekend limit follows from it (`lib/onboarding/cooking-time.ts`). */
+  tiempoCocina: TiempoCocina
   nivelExperiencia: NivelExperienciaCulinaria | null
   /** FRESCO-794: explicit consent for health data (art. 9), recorded when the box is ticked in the diet step. */
   healthDataConsent: boolean
@@ -78,6 +82,7 @@ export interface OnboardingState {
   setCocinasTextoLibre: (value: string) => void
   setPresupuestoSemanaEuros: (value: number | null) => void
   setPlanningSelection: (value: PlanningSelection) => void
+  setTiempoCocina: (value: TiempoCocina) => void
   setNivelExperiencia: (value: NivelExperienciaCulinaria) => void
   setHealthDataConsent: (value: boolean) => void
   reset: () => void
@@ -106,6 +111,7 @@ const initialState = {
   cocinasTextoLibre: '',
   presupuestoSemanaEuros: null as number | null,
   planningSelection: toPlanningSelection(ALL_DIAS_SEMANA, ALL_TIPO_PLATO_SLOT),
+  tiempoCocina: DEFAULT_TIEMPO_COCINA,
   nivelExperiencia: null as NivelExperienciaCulinaria | null,
   healthDataConsent: false,
 };
@@ -213,6 +219,7 @@ export const useOnboardingStore = create<OnboardingState>()(persist(set => ({
   setCocinasTextoLibre: value => set({ cocinasTextoLibre: value }),
   setPresupuestoSemanaEuros: value => set({ presupuestoSemanaEuros: value }),
   setPlanningSelection: value => set({ planningSelection: value }),
+  setTiempoCocina: value => set({ tiempoCocina: value }),
   setNivelExperiencia: value => set({ nivelExperiencia: value }),
   setHealthDataConsent: value => set({ healthDataConsent: value }),
   reset: () => set(initialState),
@@ -247,6 +254,7 @@ export const useOnboardingStore = create<OnboardingState>()(persist(set => ({
     cocinasTextoLibre: state.cocinasTextoLibre,
     presupuestoSemanaEuros: state.presupuestoSemanaEuros,
     planningSelection: state.planningSelection,
+    tiempoCocina: state.tiempoCocina,
     nivelExperiencia: state.nivelExperiencia,
     healthDataConsent: state.healthDataConsent,
   }),

@@ -4,9 +4,11 @@ import type { NivelExperienciaCulinaria, ObjetivoUsuario, TipoCocina } from '@sc
 import type { FormEvent } from 'react';
 import type { OnboardingProfilePayload } from '@/lib/api/user-profile';
 import type { DietaKey } from '@/lib/constants/dietary-options';
+import type { TiempoCocina } from '@/lib/onboarding/cooking-time';
 import type { PlanningSelection } from '@/lib/planning-selection';
 import { Check } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { CookingTimeField } from '@/components/onboarding/cooking-time-field';
 import { HealthConsentBlock } from '@/components/onboarding/health-consent-block';
 import { PlanningSelectionGrid } from '@/components/onboarding/planning-selection-grid';
 import { isSoftPreferencesDirty, SoftPreferencesBlock } from '@/components/profile/preferences-soft-block';
@@ -14,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Tag } from '@/components/ui/tag';
 import { upsertUserProfile } from '@/lib/client-api/user-profile';
 import { ALERGENO_OPTIONS, ALERGENOS_AVISO, DIETA_FIELDS, impliedAlergenos, syncImpliedAlergenos } from '@/lib/constants/dietary-options';
+import { tiempoFromColumn, tiempoToColumns } from '@/lib/onboarding/cooking-time';
 import { collectsHealthData } from '@/lib/onboarding/health-data-consent';
 import { toPlanningSelection } from '@/lib/planning-selection';
 import { ALL_DIAS_SEMANA, ALL_TIPO_PLATO_SLOT } from '@/lib/store/onboarding-store';
@@ -110,7 +113,16 @@ function isPreferencesDirty(current: OnboardingProfilePayload, initial: Onboardi
       current.planning_selection ?? DEFAULT_PLANNING_SELECTION,
       initial.planning_selection ?? DEFAULT_PLANNING_SELECTION,
     )
+    || isTiempoDirty(current, initial)
   );
+}
+
+/**
+ * FRESCO-1385: compared by the choice the person sees, not by the raw minutes, so a stored value the app never writes
+ * (20, shown as "30 min") is not dirty until she picks something else.
+ */
+function isTiempoDirty(current: OnboardingProfilePayload, initial: OnboardingProfilePayload): boolean {
+  return tiempoFromColumn(current.tiempo_max_semana_min) !== tiempoFromColumn(initial.tiempo_max_semana_min);
 }
 
 /**
@@ -272,6 +284,13 @@ export function PreferencesForm({ initialPreferences, hasHealthDataConsent, isPr
     setPreferences(prev => ({ ...prev, nivel_experiencia: value }));
   }
 
+  // FRESCO-1385: one choice writes both limits (`lib/onboarding/cooking-time.ts`).
+  function handleTiempoChange(value: TiempoCocina) {
+    setSaved(false);
+    clearError();
+    setPreferences(prev => ({ ...prev, ...tiempoToColumns(value) }));
+  }
+
   function toggleCocina(value: TipoCocina) {
     setSaved(false);
     clearError();
@@ -293,10 +312,14 @@ export function PreferencesForm({ initialPreferences, hasHealthDataConsent, isPr
       // edit them must not send them: an omitted key stays out of the upsert's SET clause, so a stale tab or a plan
       // downgrade between load and save cannot overwrite a newer value. Free never edits them.
       // FRESCO-1333: the household has its own card; sending the counts loaded here would undo a newer save.
-      const { objetivo, nivel_experiencia: nivelExperiencia, num_personas: _personas, adultos: _adultos, ninos: _ninos, ...rest } = preferences;
+      // FRESCO-1385: the same rule for the cooking time: sent only when edited here, so a stale tab cannot undo a newer value.
+      const { objetivo, nivel_experiencia: nivelExperiencia, num_personas: _personas, adultos: _adultos, ninos: _ninos, tiempo_max_semana_min: tiempoSemana, tiempo_max_finde_min: tiempoFinde, ...rest } = preferences;
+      const withTiempo = isTiempoDirty(preferences, initialPreferences)
+        ? { ...rest, tiempo_max_semana_min: tiempoSemana, tiempo_max_finde_min: tiempoFinde }
+        : rest;
       await upsertUserProfile(isPro && isSoftPreferencesDirty(preferences, initialPreferences)
-        ? { ...rest, objetivo, nivel_experiencia: nivelExperiencia }
-        : rest);
+        ? { ...withTiempo, objetivo, nivel_experiencia: nivelExperiencia }
+        : withTiempo);
       setAlergenosPorDieta([]);
       setSaved(true);
     }
@@ -377,6 +400,20 @@ export function PreferencesForm({ initialPreferences, hasHealthDataConsent, isPr
           value={preferences.planning_selection ?? DEFAULT_PLANNING_SELECTION}
           onChange={handlePlanningSelectionChange}
         />
+      </div>
+
+      {/* FRESCO-1385: the generator filters by this for every plan, so Free and Pro both edit it. */}
+      <h2 className="mt-4 text-h6 uppercase text-tertiary">Tiempo para cocinar entre semana</h2>
+      <div className="mt-2">
+        <CookingTimeField
+          data-testid="preferencia_tiempo_cocina"
+          value={tiempoFromColumn(preferences.tiempo_max_semana_min)}
+          onChange={handleTiempoChange}
+        />
+        {/* The menu of the current week already exists: nothing regenerates it, so say when this starts to count. */}
+        <p data-testid="preferencia_tiempo_cocina_aviso" className="mt-1 text-caption text-tertiary">
+          Se aplica a los menús que generes a partir de ahora; el de esta semana no cambia.
+        </p>
       </div>
 
       <SoftPreferencesBlock

@@ -3,6 +3,7 @@
 import type * as React from 'react';
 import type { HouseholdValidationResult } from '@/lib/validation/onboarding';
 import { useState } from 'react';
+import { CookingTimeField } from '@/components/onboarding/cooking-time-field';
 import { PlanningSelectionGrid } from '@/components/onboarding/planning-selection-grid';
 import { Input } from '@/components/ui/input';
 import { NumberStepper } from '@/components/ui/number-stepper';
@@ -30,7 +31,7 @@ export interface OnboardingStepHouseholdProps {
  * behavior change from the original inline JSX.
  */
 export function OnboardingStepHousehold({ headingRef, household, presupuestoValid, hasInvalidPlanning }: OnboardingStepHouseholdProps) {
-  const { adultos, ninos, presupuestoSemanaEuros, planningSelection, setAdultos, setNinos, setPresupuestoSemanaEuros, setPlanningSelection } = useOnboardingStore();
+  const { adultos, ninos, presupuestoSemanaEuros, planningSelection, tiempoCocina, setAdultos, setNinos, setPresupuestoSemanaEuros, setPlanningSelection, setTiempoCocina } = useOnboardingStore();
   // FRESCO-371: presupuesto is optional again, but a typed-in 0/negative is
   // still invalid — this flag gates the "> 0" error styling/message so it
   // only shows after the field has been touched, never on a pristine visit.
@@ -120,6 +121,12 @@ export function OnboardingStepHousehold({ headingRef, household, presupuestoVali
           Selecciona al menos un día y una comida para generar tu menú.
         </p>
       )}
+
+      {/* FRESCO-1385: the generator already filters recipes by total time for every plan; this is where the limit is chosen. */}
+      <h2 className="mt-6 text-h5">¿Cuánto tiempo quieres cocinar un día entre semana?</h2>
+      <div className="mt-3">
+        <CookingTimeField value={tiempoCocina} onChange={setTiempoCocina} />
+      </div>
     </>
   );
 }
