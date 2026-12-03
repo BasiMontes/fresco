@@ -14,7 +14,7 @@ Traces to US 1.1, US 1.2.
 
 **FR-1.1 — The system must collect a 3-step onboarding profile before any menu can be generated.**
 - **Related to:** EPIC-FRESCO-1, US 1.1
-- **Input:** diet & restrictions (`dieta_vegetariano`, `dieta_vegano`, `dieta_sin_gluten`, `dieta_sin_lactosa`, `dieta_sin_huevo`, `dieta_keto`, `dieta_halal`), allergens (`alergenos` — a subset of the 14 EU-regulated allergens), disliked ingredients (`ingredientes_odiados`), favorite cuisines (`cocinas_favoritas`), household size (`num_personas`, `adultos`, `ninos`).
+- **Input:** diet & restrictions (`dieta_vegetariano`, `dieta_vegano`, `dieta_sin_gluten`, `dieta_sin_lactosa`, `dieta_sin_huevo`, `dieta_keto`, `dieta_halal`), allergens (`alergenos` — a subset of the 14 EU-regulated allergens), disliked ingredients (`ingredientes_odiados`), favorite cuisines (`cocinas_favoritas`), household size (`num_personas`, `adultos`, `ninos`), and the longest a weekday recipe may take (`tiempo_max_semana_min`, with `tiempo_max_finde_min` derived from it: at least 60 minutes and never below the weekday limit; FRESCO-1385).
 - **Processing:** persist as a `user_profiles` record keyed to the authenticated user (or a guest-session equivalent — see FR-6.1's open gap).
 - **Output:** a complete `user_profiles` record, sufficient on its own to call the menu-generation contract (`api-contracts.md` §1).
 - **Validations:** `adultos <= num_personas`; `num_personas > 0`; if `dieta_vegano = true` then `dieta_vegetariano` must also be `true` (both constraints per the documented relational schema — see `architecture.md` §4 for a note on which schema file is authoritative for which table).
@@ -68,7 +68,7 @@ Traces to US 2.1, US 2.2. Primary source: `fresco-core-tecnico.md` §3 (menu-sel
 - Balance richness: a heavy stew (`es_contundente`) one day should be followed by something lighter (`es_ligero`) the next.
 - Prioritize recipes with higher `veces_cocinada` and `rating_promedio` — the household/global signal that a recipe already works.
 - Avoid recipes with `veces_descartada > 2` unless no alternative exists in the filtered catalog.
-- Weekday slots (Mon–Fri) respect `tiempo_max_semana_min`; weekend slots (Sat–Sun) may use the longer `tiempo_max_finde_min`.
+- Weekday slots (Mon–Fri) respect `tiempo_max_semana_min`; weekend slots (Sat–Sun) may use the longer `tiempo_max_finde_min`. Both limits come from the person's profile (onboarding step 3, `/profile/preferences`) and apply to every plan; when no recipe fits, the selector relaxes the limit and says so in `advertencias`.
 - Breakfast may repeat up to 3 times per week; lunch and dinner must never repeat within the same week (hard-validated — see FR-2.9).
 
 **FR-2.9 — The 21 selected slots are valid by construction; there is no model-output validation or retry loop.** *(updated per `ADR-0005`, FRESCO-302, 2026-08-29)*

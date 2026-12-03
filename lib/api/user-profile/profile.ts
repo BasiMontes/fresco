@@ -50,6 +50,10 @@ export type OnboardingProfilePayload = Pick<
   | 'presupuesto_semana_euros'
   | 'planning_selection'
   | 'nivel_experiencia'
+  // FRESCO-1385: the longest a recipe may take, weekday and weekend. Optional so a save that does not edit them
+  // (the preferences form, a stale tab) leaves the stored values alone.
+  | 'tiempo_max_semana_min'
+  | 'tiempo_max_finde_min'
   // FRESCO-919: the cookie-banner analytics decision, added by the browser wrapper
   // (`lib/client-api/user-profile.ts`) so a profile created at onboarding already
   // carries it. Omitted = left untouched.
@@ -165,6 +169,7 @@ export type SavedOnboardingProfile = Pick<
   | 'presupuesto_semana_euros'
   | 'planning_selection'
   | 'nivel_experiencia'
+  | 'tiempo_max_semana_min'
 >;
 
 /**
@@ -179,7 +184,7 @@ export async function getUserOnboardingProfile(
 ): Promise<SavedOnboardingProfile | null> {
   const { data, error } = await client
     .from('user_profiles')
-    .select('nombre, objetivo, adultos, ninos, dieta_vegetariano, dieta_vegano, dieta_sin_gluten, dieta_sin_lactosa, dieta_sin_huevo, dieta_keto, dieta_halal, alergenos, ingredientes_odiados, cocinas_favoritas, dieta_texto_libre, ingredientes_odiados_texto_libre, cocinas_texto_libre, presupuesto_semana_euros, planning_selection, nivel_experiencia')
+    .select('nombre, objetivo, adultos, ninos, dieta_vegetariano, dieta_vegano, dieta_sin_gluten, dieta_sin_lactosa, dieta_sin_huevo, dieta_keto, dieta_halal, alergenos, ingredientes_odiados, cocinas_favoritas, dieta_texto_libre, ingredientes_odiados_texto_libre, cocinas_texto_libre, presupuesto_semana_euros, planning_selection, nivel_experiencia, tiempo_max_semana_min')
     .eq('id', userId)
     .maybeSingle();
 
@@ -246,7 +251,7 @@ export async function getUserDietaryPreferences(
 
   const { data, error } = await client
     .from('user_profiles')
-    .select('num_personas, adultos, ninos, dieta_vegetariano, dieta_vegano, dieta_sin_gluten, dieta_sin_lactosa, dieta_sin_huevo, dieta_keto, dieta_halal, alergenos, ingredientes_odiados, cocinas_favoritas, planning_selection, objetivo, nivel_experiencia')
+    .select('num_personas, adultos, ninos, dieta_vegetariano, dieta_vegano, dieta_sin_gluten, dieta_sin_lactosa, dieta_sin_huevo, dieta_keto, dieta_halal, alergenos, ingredientes_odiados, cocinas_favoritas, planning_selection, objetivo, nivel_experiencia, tiempo_max_semana_min')
     .eq('id', resolvedUserId)
     .maybeSingle();
 

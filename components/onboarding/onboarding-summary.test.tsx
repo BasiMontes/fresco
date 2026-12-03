@@ -43,6 +43,12 @@ describe('OnboardingSummary', () => {
     expect(screen.getByText('80 €')).toBeInTheDocument();
   });
 
+  test('shows the chosen weekday cooking time in the household block (FRESCO-1385)', () => {
+    useOnboardingStore.setState({ tiempoCocina: '15' });
+    render();
+    expect(screen.getByTestId('summary_tiempo_cocina')).toHaveTextContent('15 min');
+  });
+
   test('allergens are visible without expanding anything', () => {
     useOnboardingStore.setState({ alergenos: ['gluten'] });
     render();

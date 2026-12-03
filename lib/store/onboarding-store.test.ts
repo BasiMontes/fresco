@@ -62,6 +62,17 @@ describe('useOnboardingStore — sessionStorage persistence (FRESCO-94)', () => 
     expect(persisted.dietaVegetariano).toBe(true);
   });
 
+  test('the cooking time starts on 30 minutes and its choice persists with the other answers (FRESCO-1385)', () => {
+    expect(useOnboardingStore.getState().tiempoCocina).toBe('30');
+
+    useOnboardingStore.getState().setTiempoCocina('15');
+
+    expect(useOnboardingStore.getState().tiempoCocina).toBe('15');
+    expect(readPersisted().tiempoCocina).toBe('15');
+    useOnboardingStore.getState().reset();
+    expect(useOnboardingStore.getState().tiempoCocina).toBe('30');
+  });
+
   test('reset() clears the persisted answers back to defaults', () => {
     useOnboardingStore.getState().toggleAlergeno('gluten');
     useOnboardingStore.getState().reset();
