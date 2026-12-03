@@ -58,6 +58,8 @@ interface Problem {
 interface PromotionInput {
   runs: RunInfo[]
   commits: CommitInfo[]
+  /** Overrides `ACCEPTED_WITHOUT_PR`; tests pass their own so they do not depend on which entries are live. */
+  accepted?: Readonly<Record<string, string>>
 }
 
 const TARGETS = ['dev', 'main'] as const;
@@ -89,11 +91,16 @@ export const ACCEPTED_WITHOUT_PR: Readonly<Record<string, string>> = {
   '58c2fdc75d9276ac475f7fff573ac8d6a5524c02': 'FRESCO-1371: pointer fixes in agent-project.md and the glossary, pushed straight to staging; accepted by the owner on 2026-12-03',
 };
 
-/** The commits of a range that the gate lets through only because they are in `ACCEPTED_WITHOUT_PR`. */
-export function acceptedWithoutPr(commits: CommitInfo[]): Array<{ sha: string, reason: string }> {
+/** A commit the pull-request check would refuse: no `(#PR)` in the subject and more than docs. The one predicate behind the check and the accepted-by-name list. */
+function lacksPullRequest(commit: CommitInfo): boolean {
+  return !hasPullRequestRef(commit.subject) && !isDocsOnly(commit.files);
+}
+
+/** The commits of a range that needed the exception and are named in `accepted`, for the dry run to print. */
+export function acceptedWithoutPr(commits: CommitInfo[], accepted: Readonly<Record<string, string>> = ACCEPTED_WITHOUT_PR): Array<{ sha: string, reason: string }> {
   return commits
-    .filter(commit => Object.hasOwn(ACCEPTED_WITHOUT_PR, commit.sha) && !hasPullRequestRef(commit.subject) && !isDocsOnly(commit.files))
-    .map(commit => ({ sha: commit.sha, reason: ACCEPTED_WITHOUT_PR[commit.sha] }));
+    .filter(commit => lacksPullRequest(commit) && Object.hasOwn(accepted, commit.sha))
+    .map(commit => ({ sha: commit.sha, reason: accepted[commit.sha] }));
 }
 
 function runProblem(runs: RunInfo[]): Problem | null {
@@ -101,7 +108,7 @@ function runProblem(runs: RunInfo[]): Problem | null {
   return message ? { kind: 'run', message } : null;
 }
 
-function commitProblems(commits: CommitInfo[]): Problem[] {
+function commitProblems(commits: CommitInfo[], accepted: Readonly<Record<string, string>>): Problem[] {
   const problems: Problem[] = [];
   for (const commit of commits) {
     const short = commit.sha.slice(0, 8);
@@ -109,7 +116,7 @@ function commitProblems(commits: CommitInfo[]): Problem[] {
     if (placeholder) {
       problems.push({ kind: 'identity', message: `${short} is signed with a placeholder identity (${placeholder})` });
     }
-    if (!hasPullRequestRef(commit.subject) && !isDocsOnly(commit.files) && !Object.hasOwn(ACCEPTED_WITHOUT_PR, commit.sha)) {
+    if (lacksPullRequest(commit) && !Object.hasOwn(accepted, commit.sha)) {
       problems.push({ kind: 'pull-request', message: `${short} has no (#PR) in its subject and touches more than docs: "${commit.subject}"` });
     }
   }
@@ -119,7 +126,7 @@ function commitProblems(commits: CommitInfo[]): Problem[] {
 /** Every reason the promotion must stop. Empty means it may proceed. */
 export function evaluatePromotion(input: PromotionInput): Problem[] {
   const run = runProblem(input.runs);
-  return [...(run ? [run] : []), ...commitProblems(input.commits)];
+  return [...(run ? [run] : []), ...commitProblems(input.commits, input.accepted ?? ACCEPTED_WITHOUT_PR)];
 }
 
 /** What an override may waive: a flaky or unfinished run, and a migration meant to run after the promotion. */

@@ -76,10 +76,18 @@ describe('evaluatePromotion, commits', () => {
 });
 
 describe('ACCEPTED_WITHOUT_PR (FRESCO-1380)', () => {
-  const [acceptedSha] = Object.keys(ACCEPTED_WITHOUT_PR);
-  const instructionEdit = { ...clean, sha: acceptedSha, subject: 'docs(FRESCO-1371): name the maps', files: ['.agents/instructions/agent-project.md'] };
+  // The tests carry their own map and the real metadata of the commit, so they keep passing after the live entry is
+  // deleted (docs/workflows/promotion.md tells the owner to delete it once the commit is in main).
+  const acceptedSha = '58c2fdc75d9276ac475f7fff573ac8d6a5524c02';
+  const accepted = { [acceptedSha]: 'FRESCO-1371: pointer fixes accepted by the owner for this test' };
+  const instructionEdit = {
+    ...clean,
+    sha: acceptedSha,
+    subject: 'docs(FRESCO-1371): name the HTML business maps where the markdown ones were still cited as live',
+    files: ['.agents/instructions/agent-project.md', '.context/business/domain-glossary.md'],
+  };
 
-  test('every entry is a full 40-character SHA with a written reason', () => {
+  test('every live entry is a full lowercase 40-character SHA with a written reason', () => {
     for (const [sha, reason] of Object.entries(ACCEPTED_WITHOUT_PR)) {
       expect(sha).toMatch(/^[0-9a-f]{40}$/);
       expect(reason.trim().length).toBeGreaterThan(20);
@@ -87,23 +95,41 @@ describe('ACCEPTED_WITHOUT_PR (FRESCO-1380)', () => {
   });
 
   test('lets the named commit through without (#PR)', () => {
-    expect(evaluatePromotion({ runs: [green], commits: [instructionEdit] })).toEqual([]);
+    expect(evaluatePromotion({ runs: [green], commits: [instructionEdit], accepted })).toEqual([]);
+  });
+
+  test('without the entry the same commit is refused, which is the case the exception exists for', () => {
+    expect(evaluatePromotion({ runs: [green], commits: [instructionEdit], accepted: {} }).map(p => p.kind)).toEqual(['pull-request']);
   });
 
   test('still refuses the same subject and files under any other SHA', () => {
     const lookalike = { ...instructionEdit, sha: 'b'.repeat(40) };
-    expect(evaluatePromotion({ runs: [green], commits: [lookalike] }).map(p => p.kind)).toEqual(['pull-request']);
+    expect(evaluatePromotion({ runs: [green], commits: [lookalike], accepted }).map(p => p.kind)).toEqual(['pull-request']);
+  });
+
+  test('matches the full lowercase SHA only: a short or uppercase form is refused', () => {
+    for (const sha of [acceptedSha.slice(0, 8), acceptedSha.toUpperCase()]) {
+      expect(evaluatePromotion({ runs: [green], commits: [{ ...instructionEdit, sha }], accepted }).map(p => p.kind)).toEqual(['pull-request']);
+    }
+  });
+
+  test('a prototype key is not an accepted SHA', () => {
+    for (const sha of ['__proto__', 'constructor', 'toString']) {
+      expect(Object.hasOwn(ACCEPTED_WITHOUT_PR, sha)).toBe(false);
+      expect(evaluatePromotion({ runs: [green], commits: [{ ...instructionEdit, sha }], accepted }).map(p => p.kind)).toEqual(['pull-request']);
+    }
   });
 
   test('does not waive the identity check for the named commit', () => {
-    const problems = evaluatePromotion({ runs: [green], commits: [{ ...instructionEdit, authorEmail: 'test@example.com' }] });
+    const problems = evaluatePromotion({ runs: [green], commits: [{ ...instructionEdit, authorEmail: 'test@example.com' }], accepted });
     expect(problems.map(p => p.kind)).toEqual(['identity']);
   });
 
   test('acceptedWithoutPr lists the named commit only when it needed the exception', () => {
-    expect(acceptedWithoutPr([instructionEdit, clean]).map(a => a.sha)).toEqual([acceptedSha]);
-    expect(acceptedWithoutPr([{ ...instructionEdit, subject: 'docs: with a PR (#9)' }])).toEqual([]);
-    expect(acceptedWithoutPr([{ ...instructionEdit, files: ['docs/x.md'] }])).toEqual([]);
+    expect(acceptedWithoutPr([instructionEdit, clean], accepted).map(a => a.sha)).toEqual([acceptedSha]);
+    expect(acceptedWithoutPr([{ ...instructionEdit, subject: 'docs: with a PR (#9)' }], accepted)).toEqual([]);
+    expect(acceptedWithoutPr([{ ...instructionEdit, files: ['docs/x.md'] }], accepted)).toEqual([]);
+    expect(acceptedWithoutPr([instructionEdit], {})).toEqual([]);
   });
 });
 
