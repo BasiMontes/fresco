@@ -28,7 +28,7 @@
  *      list below).
  *
  * Claude Code also runs it on `PostToolUse` (`.claude/settings.json`, no
- * matcher): it prints nothing but, at most once per prompt, a `ROUTE-PENDING:`
+ * matcher): it prints nothing but, at most twice per prompt (FRESCO-1383), a `ROUTE-PENDING:`
  * line when a routed section is still unread (see `pendingRouteReminder`).
  * Any other event prints nothing.
  *
@@ -466,7 +466,9 @@ export function worktreeUnprovisioned(options = {}) {
  *   - CUE. Each binding line names the file's size and says when to read it.
  *   - RE-SURFACE (Claude Code, `PostToolUse`). The first tool call after the
  *     prompt that reads none of the routed sections, while some are unread,
- *     gets ONE `ROUTE-PENDING:` line naming them. Never repeated in the turn.
+ *     gets a `ROUTE-PENDING:` line naming them, repeated ONCE after
+ *     `ROUTE_REMIND_AGAIN_AFTER` more tool calls that still read none of them
+ *     (FRESCO-1383), never more than `MAX_ROUTE_REMINDERS` per prompt.
  *     A route still unread when the NEXT prompt arrives is carried into that
  *     prompt's pending set once (FRESCO-1382), then dropped.
  */
@@ -475,6 +477,10 @@ export const ROUTE_OPTIONAL_PREFIX = 'ROUTE-OPTIONAL:';
 export const ROUTE_PENDING_PREFIX = 'ROUTE-PENDING:';
 export const ROUTE_SCOPE_PREFIX = 'ROUTE-SCOPE:';
 export const MAX_ROUTED_SECTIONS = 3;
+/** `ROUTE-PENDING:` lines per prompt at most: the first, and one repeat (FRESCO-1383). */
+export const MAX_ROUTE_REMINDERS = 2;
+/** Tool calls without reading a pending route before the repeat fires. */
+export const ROUTE_REMIND_AGAIN_AFTER = 5;
 /**
  * Where an orchestrator's injected preamble ends and the task begins. The
  * Orca supervised preamble closes with this line; the text after it is what
@@ -886,12 +892,16 @@ export function routeStatePath(root, sessionId, temp = tmpdir()) {
 /** The per-session record, normalized: whatever a missing or older file holds reads as empty. */
 export function normalizeRouteRecord(stored) {
   const list = value => (Array.isArray(value) ? value.filter(entry => typeof entry === 'string') : []);
+  const count = value => (Number.isInteger(value) && value > 0 ? value : 0);
   return {
     routed: list(stored?.routed),
     offered: list(stored?.offered),
     pending: list(stored?.pending),
     carried: list(stored?.carried),
     reminded: stored?.reminded === true,
+    calls: count(stored?.calls),
+    reminders: count(stored?.reminders) || (stored?.reminded === true ? 1 : 0),
+    lastReminderCall: count(stored?.lastReminderCall),
   };
 }
 
@@ -967,7 +977,7 @@ export function routeLines(options = {}) {
   const carriedOver = record.pending.filter(path => isSection(path) && !record.carried.includes(path) && !fresh.includes(path)).slice(0, room);
   const pending = [...carriedOver, ...fresh];
   if (state && (binding.length > 0 || offer.length > 0 || record.pending.length > 0)) {
-    state.write({ routed: [...record.routed, ...binding], offered: [...record.offered, ...offer], pending, carried: carriedOver, reminded: false });
+    state.write({ routed: [...record.routed, ...binding], offered: [...record.offered, ...offer], pending, carried: carriedOver, reminded: false, calls: 0, reminders: 0, lastReminderCall: 0 });
   }
   const lines = binding.map(path => routeLine(router, path));
   if (offer.length > 0) { lines.push(optionalRouteLine(router, offer)); }
@@ -986,7 +996,9 @@ export function sectionsReadBy(toolName, toolInput = {}) {
 /**
  * `PostToolUse` re-surface: drop what this tool call read from the pending
  * set; if routed sections are still unread, this call read none of them and
- * no reminder fired yet this turn, return ONE `ROUTE-PENDING:` line. Else ''.
+ * no reminder fired yet this turn, return a `ROUTE-PENDING:` line; once the
+ * first has fired, a second after `ROUTE_REMIND_AGAIN_AFTER` calls that read
+ * none of them. Else ''.
  * Reads only the session record: no router, no prompt.
  */
 export function pendingRouteReminder(options = {}) {
@@ -999,12 +1011,31 @@ export function pendingRouteReminder(options = {}) {
   // Only a routed file counts as a read: `cat NOTES.md` reads no section.
   const read = new Set(sectionsReadBy(options.toolName, options.toolInput).filter(path => record.pending.includes(path)));
   const pending = record.pending.filter(path => !read.has(path));
-  const remind = pending.length > 0 && read.size === 0 && !record.reminded;
-  if (pending.length !== record.pending.length || remind) {
-    state.write({ ...record, pending, reminded: record.reminded || remind });
+  // One call counter per prompt, kept only while a reminder is still owed: it measures how long the agent kept
+  // working after the first reminder without opening a pending route (FRESCO-1383).
+  const calls = record.calls + 1;
+  const idle = pending.length > 0 && read.size === 0;
+  const first = idle && !record.reminded;
+  const again = idle && record.reminded && record.reminders < MAX_ROUTE_REMINDERS && calls - record.lastReminderCall >= ROUTE_REMIND_AGAIN_AFTER;
+  const remind = first || again;
+  const counting = record.reminded && record.reminders < MAX_ROUTE_REMINDERS;
+  if (pending.length !== record.pending.length || remind || counting) {
+    state.write({
+      ...record,
+      pending,
+      calls,
+      reminded: record.reminded || remind,
+      reminders: record.reminders + (remind ? 1 : 0),
+      lastReminderCall: remind ? calls : record.lastReminderCall,
+    });
   }
   if (!remind) { return ''; }
-  return `${ROUTE_PENDING_PREFIX} routed and still unread: ${pending.join(', ')}. Read ${pending.length === 1 ? 'it' : 'them'} before the next step (AGENTS.md LOAD PROTOCOL); this reminder is not repeated.`;
+  const names = pending.join(', ');
+  const object = pending.length === 1 ? 'it' : 'them';
+  if (again) {
+    return `${ROUTE_PENDING_PREFIX} routed and still unread after ${calls - record.lastReminderCall} more tool calls: ${names}. Read ${object} before the next step (AGENTS.md LOAD PROTOCOL); this is the last reminder.`;
+  }
+  return `${ROUTE_PENDING_PREFIX} routed and still unread: ${names}. Read ${object} before the next step (AGENTS.md LOAD PROTOCOL); repeated once if still unread after ${ROUTE_REMIND_AGAIN_AFTER} more tool calls.`;
 }
 
 /** After a compaction (or `/clear`) the routed files left the context: route them again on demand. */

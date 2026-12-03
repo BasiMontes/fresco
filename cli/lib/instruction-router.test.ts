@@ -11,6 +11,7 @@ import {
   fileRouteState,
   IMPORT_ROW_TRIGGERS,
   loadInstructionRouter,
+  MAX_ROUTE_REMINDERS,
   MAX_ROUTED_SECTIONS,
   neutralizePaths,
   normalizeRouteRecord,
@@ -21,6 +22,7 @@ import {
   ROUTE_OPTIONAL_PREFIX,
   ROUTE_PENDING_PREFIX,
   ROUTE_PREFIX,
+  ROUTE_REMIND_AGAIN_AFTER,
   routeLines,
   routeStatePath,
 } from '../../.agents/hooks/personality-reinject.mjs';
@@ -364,7 +366,7 @@ describe('adherence: scope, rank and cap, re-surface (ADR-0018)', () => {
     routeLines({ repoRoot: root, prompt: 'gamma beta', routeState: state });
     const call = (toolName: string, toolInput: Record<string, unknown>) => pendingRouteReminder({ repoRoot: root, routeState: state, toolName, toolInput });
     expect(call('Read', { file_path: `${root}/${file('gamma')}` })).toBe('');
-    expect(call('Bash', { command: 'cat NOTES.md && git status' })).toBe(`${ROUTE_PENDING_PREFIX} routed and still unread: ${file('beta')}. Read it before the next step (AGENTS.md LOAD PROTOCOL); this reminder is not repeated.`);
+    expect(call('Bash', { command: 'cat NOTES.md && git status' })).toBe(`${ROUTE_PENDING_PREFIX} routed and still unread: ${file('beta')}. Read it before the next step (AGENTS.md LOAD PROTOCOL); repeated once if still unread after ${ROUTE_REMIND_AGAIN_AFTER} more tool calls.`);
     expect(call('Bash', { command: 'git diff' })).toBe('');
     expect(call('Bash', { command: `cat ${file('beta')}` })).toBe('');
   });
@@ -379,6 +381,87 @@ describe('adherence: scope, rank and cap, re-surface (ADR-0018)', () => {
     expect(pendingRouteReminder({ repoRoot: root, routeState: state, toolName: 'Bash', toolInput: { command: 'ls' } })).toBe('');
   });
 
+  describe('the reminder repeats once (FRESCO-1383)', () => {
+    const idle = { toolName: 'Bash', toolInput: { command: 'ls' } };
+    const reminders = (root: string, state: ReturnType<typeof memoryState>, count: number, call: { toolName: string, toolInput: Record<string, unknown> } = idle) =>
+      Array.from({ length: count }, () => pendingRouteReminder({ repoRoot: root, routeState: state, ...call }));
+
+    test(`fires again after ${ROUTE_REMIND_AGAIN_AFTER} more tool calls that read nothing pending, and never a third time`, () => {
+      const root = rankFixture();
+      const state = memoryState();
+      routeLines({ repoRoot: root, prompt: 'gamma', routeState: state });
+      const [first, ...rest] = reminders(root, state, 1 + ROUTE_REMIND_AGAIN_AFTER + 10);
+      expect(first).toBe(`${ROUTE_PENDING_PREFIX} routed and still unread: ${file('gamma')}. Read it before the next step (AGENTS.md LOAD PROTOCOL); repeated once if still unread after ${ROUTE_REMIND_AGAIN_AFTER} more tool calls.`);
+      expect(rest.slice(0, ROUTE_REMIND_AGAIN_AFTER - 1).every(line => line === '')).toBe(true);
+      expect(rest[ROUTE_REMIND_AGAIN_AFTER - 1]).toBe(`${ROUTE_PENDING_PREFIX} routed and still unread after ${ROUTE_REMIND_AGAIN_AFTER} more tool calls: ${file('gamma')}. Read it before the next step (AGENTS.md LOAD PROTOCOL); this is the last reminder.`);
+      expect(rest.slice(ROUTE_REMIND_AGAIN_AFTER).every(line => line === '')).toBe(true);
+      expect([first, ...rest].filter(Boolean)).toHaveLength(MAX_ROUTE_REMINDERS);
+    });
+
+    test('reading the pending route before the repeat ends the reminders', () => {
+      const root = rankFixture();
+      const state = memoryState();
+      routeLines({ repoRoot: root, prompt: 'gamma', routeState: state });
+      expect(reminders(root, state, 1)[0]).toStartWith(ROUTE_PENDING_PREFIX);
+      expect(reminders(root, state, 1, { toolName: 'Read', toolInput: { file_path: `${root}/${file('gamma')}` } })[0]).toBe('');
+      expect(reminders(root, state, ROUTE_REMIND_AGAIN_AFTER + 5).every(line => line === '')).toBe(true);
+    });
+
+    test('the repeat names only what is still unread when one of two routes was read in between', () => {
+      const root = rankFixture();
+      const state = memoryState();
+      routeLines({ repoRoot: root, prompt: 'gamma beta', routeState: state });
+      expect(reminders(root, state, 1)[0]).toContain(`${file('gamma')}, ${file('beta')}`);
+      reminders(root, state, 1, { toolName: 'Read', toolInput: { file_path: `${root}/${file('gamma')}` } });
+      const repeat = reminders(root, state, ROUTE_REMIND_AGAIN_AFTER + 2).filter(Boolean);
+      expect(repeat).toHaveLength(1);
+      expect(repeat[0]).toContain(file('beta'));
+      expect(repeat[0]).not.toContain(file('gamma'));
+    });
+
+    test('a new prompt gives its own routes a fresh first reminder and a fresh count', () => {
+      const root = rankFixture();
+      const state = memoryState();
+      routeLines({ repoRoot: root, prompt: 'gamma', routeState: state });
+      reminders(root, state, 1 + ROUTE_REMIND_AGAIN_AFTER);
+      routeLines({ repoRoot: root, prompt: 'beta', routeState: state });
+      // The earlier prompt's unread route is carried (FRESCO-1382) and comes first; what proves the reset is the counters.
+      expect(normalizeRouteRecord(state.read())).toMatchObject({ reminded: false, calls: 0, reminders: 0, lastReminderCall: 0 });
+      expect(reminders(root, state, 1)[0]).toStartWith(`${ROUTE_PENDING_PREFIX} routed and still unread: ${file('gamma')}, ${file('beta')}.`);
+    });
+
+    test('counters that are missing or malformed read as zero', () => {
+      expect(normalizeRouteRecord({ pending: ['a'] })).toMatchObject({ calls: 0, reminders: 0, lastReminderCall: 0 });
+      expect(normalizeRouteRecord({ calls: -3, reminders: 'x', lastReminderCall: 1.5 })).toMatchObject({ calls: 0, reminders: 0, lastReminderCall: 0 });
+    });
+
+    test('a record written by the previous version that already reminded counts that reminder: at most one more, never three in a prompt', () => {
+      expect(normalizeRouteRecord({ pending: ['a'], reminded: true }).reminders).toBe(1);
+      const root = rankFixture();
+      const state = memoryState();
+      state.write({ routed: [file('gamma')], offered: [], pending: [file('gamma')], reminded: true });
+      const lines = reminders(root, state, ROUTE_REMIND_AGAIN_AFTER + 10).filter(Boolean);
+      expect(lines).toHaveLength(MAX_ROUTE_REMINDERS - 1);
+      expect(lines[0]).toContain('this is the last reminder');
+    });
+
+    test('once both reminders have fired the record is no longer written on every call, and with nothing pending nothing is written at all', () => {
+      const root = rankFixture();
+      const state = memoryState();
+      let writes = 0;
+      const counted = { ...state, write: (next: Record<string, unknown>) => { writes += 1; state.write(next); } };
+      expect(pendingRouteReminder({ repoRoot: root, routeState: counted, ...idle })).toBe('');
+      expect(writes).toBe(0);
+      routeLines({ repoRoot: root, prompt: 'gamma', routeState: counted });
+      writes = 0;
+      const fired = reminders(root, counted, 1 + ROUTE_REMIND_AGAIN_AFTER).filter(Boolean);
+      expect(fired).toHaveLength(MAX_ROUTE_REMINDERS);
+      writes = 0;
+      reminders(root, counted, 20);
+      expect(writes).toBe(0);
+    });
+  });
+
   describe('an unread route survives one more prompt (FRESCO-1382)', () => {
     const ls = { toolName: 'Bash', toolInput: { command: 'ls' } };
 
@@ -387,7 +470,7 @@ describe('adherence: scope, rank and cap, re-surface (ADR-0018)', () => {
       const state = memoryState();
       routeLines({ repoRoot: root, prompt: 'gamma', routeState: state });
       routeLines({ repoRoot: root, prompt: 'nothing routable here', routeState: state });
-      expect(pendingRouteReminder({ repoRoot: root, routeState: state, ...ls })).toBe(`${ROUTE_PENDING_PREFIX} routed and still unread: ${file('gamma')}. Read it before the next step (AGENTS.md LOAD PROTOCOL); this reminder is not repeated.`);
+      expect(pendingRouteReminder({ repoRoot: root, routeState: state, ...ls })).toBe(`${ROUTE_PENDING_PREFIX} routed and still unread: ${file('gamma')}. Read it before the next step (AGENTS.md LOAD PROTOCOL); repeated once if still unread after ${ROUTE_REMIND_AGAIN_AFTER} more tool calls.`);
     });
 
     test('the carried route comes first and the new one after it', () => {
@@ -456,7 +539,7 @@ describe('adherence: scope, rank and cap, re-surface (ADR-0018)', () => {
     });
   });
 
-  test('the Claude Code PostToolUse wire: once per prompt, never for a subagent call, nothing for an unknown event', () => {
+  test('the Claude Code PostToolUse wire: at most twice per prompt, never for a subagent call, nothing for an unknown event', () => {
     const root = rankFixture();
     const sessionId = `route-pending-${process.pid}-${Date.now()}`;
     const options = { repoRoot: root, env: { CLAUDE_PROJECT_DIR: root }, home: temporaryRoot('home '), orca: false, envMissing: false, worktreeUnprovisioned: false };
@@ -467,6 +550,13 @@ describe('adherence: scope, rank and cap, re-surface (ADR-0018)', () => {
       const reminder = JSON.parse(post()).hookSpecificOutput;
       expect(reminder.hookEventName).toBe('PostToolUse');
       expect(reminder.additionalContext).toStartWith(ROUTE_PENDING_PREFIX);
+      expect(post()).toBe('');
+      // A subagent's calls never advance the counter: five of them change nothing. Calls 2 to 5 of the main thread stay
+      // silent and its sixth, five after the first reminder, repeats.
+      for (let call = 0; call < ROUTE_REMIND_AGAIN_AFTER; call += 1) { expect(post({ agent_id: 'sub-1' })).toBe(''); }
+      for (let call = 0; call < ROUTE_REMIND_AGAIN_AFTER - 2; call += 1) { expect(post()).toBe(''); }
+      const repeat = JSON.parse(post()).hookSpecificOutput;
+      expect(repeat.additionalContext).toStartWith(`${ROUTE_PENDING_PREFIX} routed and still unread after ${ROUTE_REMIND_AGAIN_AFTER} more tool calls`);
       expect(post()).toBe('');
       expect(renderHookOutput({ ...options, hookInput: { session_id: sessionId, hook_event_name: 'Stop' } })).toBe('');
     }
