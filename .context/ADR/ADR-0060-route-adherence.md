@@ -37,6 +37,8 @@ Route fewer sections per prompt, say when to read them, remind once, and let the
 7. **The eval scores what the hook binds.** `scripts/lib/router-eval.ts` reports recall (named on any line), binding recall (named on a binding line, floor 90%) and precision (binding lines only). `instructions:audit` also counts `ROUTE-PENDING:` reminders, files read after one, and `ROUTE-OPTIONAL:` lines.
 8. **The updater appends the hook groups a project lacks.** A project is never blocked by boilerplate evolution, so `mergeHookGroups` is the same additive merge for `hooks`: an upstream command the project lacks under the same event and matcher is appended as a NEW group at the end of that event's list. The project's own groups are never edited, reordered or removed, and a command it does not want is declined by its exact text in `updater.declined_hooks`. It runs BEFORE the compatibility check of `bun run up`; a command whose script the project lacks is skipped and reported; every merge that rewrites the file (permissions, hook groups, the `--adopt` prompt hook) reads it keeping a key a git auto-merge repeated; one backup per run covers every write. A downstream compat error for a missing hook group ends with the fix: run `bun run up`, which adds the upstream hook groups this file lacks.
 
+**Amendment (ADR-0072, 2026-12-03):** decision 4 no longer holds as written. The reminder now repeats once after 5 more tool calls that read none of the pending routes (at most two per prompt), and an unread route survives one more prompt. It is an experiment with a review date and an exit rule; read ADR-0072 for the reasons and the numbers. The rest of this ADR stands.
+
 The router table is untouched: lock fingerprint `387f2c89527c` (ADR-0056) stands.
 
 ## Consequences
