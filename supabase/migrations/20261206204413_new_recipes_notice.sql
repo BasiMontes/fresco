@@ -9,7 +9,10 @@
 -- `aviso_recetas_visto_at` is when the person last opened the Centro de Avisos. Existing rows take the time
 -- of this migration and new rows the time of their onboarding, so nobody gets the dot for recipes published
 -- before. The person can write their own row, as with `aviso_bienvenida_visto`: the most they can do is
--- change their own dot.
+-- change their own dot. The visit time comes from the app server's clock and a batch's `created_at` from
+-- the start of the migration that inserts it, so someone who opens the centre while that migration is still
+-- running gets the batch marked as seen before they can see it. Accepted: the window lasts as long as the
+-- migration, and the recipes still show in the recommendations.
 --
 -- has_unseen_new_recipes() answers for the caller only. Authorization (rpc-authorization.md section 4):
 -- SECURITY INVOKER and no identity parameter, the same shape as filter_allowed_recipe_ids (FRESCO-1153). It
