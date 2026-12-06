@@ -611,7 +611,7 @@ Característica: Flujo completo de usuario en Fresco
 
   @invitado @notificaciones @solo-manual
   # @solo-manual (FRESCO-1265): cubierto por pruebas, sin e2e. `components/menu/push-prompt-banner.test.tsx` (se muestra a una usuaria registrada y
-  # nunca a una invitada, se registra una sola vez, "Ahora no" lo oculta sin suscribir, "Activar" suscribe y registra la concesión, una denegación
+  # nunca a una invitada, promete como mucho un aviso a la semana el domingo (FRESCO-1386), se registra una sola vez, "Ahora no" lo oculta sin suscribir, "Activar" suscribe y registra la concesión, una denegación
   # nativa lo oculta sin ruido, no sale si el navegador ya respondió ni si no acaba de generarse el primer menú) y `lib/push/first-menu-signal.test.ts`
   # (la señal se consume una sola vez, así que recargar no lo resucita). Un e2e no es posible: Chromium headless reporta el permiso en "denied".
   # REESCRITO el 2026-11-24 (FRESCO-1265): la versión anterior decía que lo veía "una visitante sin cuenta ni sesión". Desde FRESCO-779 una sesión
