@@ -117,3 +117,24 @@ describe('PRIVACY_SECTIONS — mail processor (FRESCO-1104)', () => {
     expect(body).not.toContain('Resend');
   });
 });
+
+// FRESCO-1392: the notice emails need their own consent (LSSI-CE art. 21, GDPR art. 6.1.a and 7).
+describe('PRIVACY_SECTIONS — notice emails (FRESCO-1392)', () => {
+  const section = (title: string) => PRIVACY_SECTIONS.find(s => s.title === title)!;
+
+  test('has an Avisos por Correo section: what, the consent base, off by default, how to leave and what is kept', () => {
+    const body = section('Avisos por Correo').body;
+
+    expect(body).toContain('como mucho una vez a la semana');
+    expect(body).toContain('Art. 6.1.a');
+    expect(body).toContain('desactivados hasta que los activas');
+    expect(body).toContain('«Darme de baja»');
+    expect(body).toContain('sin iniciar sesión');
+    expect(body).toContain('desde tu perfil');
+    expect(body).toContain('la fecha y la versión del texto que aceptaste');
+  });
+
+  test('names the notice emails among the uses based on consent', () => {
+    expect(section('Cómo Usamos tu Información').body).toContain('avisos por correo');
+  });
+});

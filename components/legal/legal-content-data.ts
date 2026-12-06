@@ -189,7 +189,7 @@ export const PRIVACY_SECTIONS: LegalSubsection[] = [
   },
   {
     title: 'Cómo Usamos tu Información',
-    body: 'Para generar tus menús semanales y tu lista de la compra, como parte del servicio que contratas (Art. 6.1.b RGPD). Registramos si marcas una receta como cocinada o descartada en todos los planes, no solo en Pro: en el Plan Free por nuestro interés legítimo en mejorar el catálogo (Art. 6.1.f, con derecho de oposición) y, además, en el Plan Pro para ajustar tus propios menús futuros como parte del servicio contratado (Art. 6.1.b). Con tu consentimiento (Art. 6.1.a) usamos también analítica de producto y notificaciones push. Para gestionar tu suscripción y facturación tratamos tus datos por ejecución del contrato y por obligación legal (Art. 6.1.b y 6.1.c). Por esa misma base registramos, ligados a tu cuenta, los eventos de facturación (alta, pago fallido o baja de Pro) y los avisos push semanales que te enviamos, porque son necesarios para cobrarte y avisarte; no dependen de la analítica que aceptas o rechazas.',
+    body: 'Para generar tus menús semanales y tu lista de la compra, como parte del servicio que contratas (Art. 6.1.b RGPD). Registramos si marcas una receta como cocinada o descartada en todos los planes, no solo en Pro: en el Plan Free por nuestro interés legítimo en mejorar el catálogo (Art. 6.1.f, con derecho de oposición) y, además, en el Plan Pro para ajustar tus propios menús futuros como parte del servicio contratado (Art. 6.1.b). Con tu consentimiento (Art. 6.1.a) usamos también analítica de producto, notificaciones push y, si los activas, avisos por correo. Para gestionar tu suscripción y facturación tratamos tus datos por ejecución del contrato y por obligación legal (Art. 6.1.b y 6.1.c). Por esa misma base registramos, ligados a tu cuenta, los eventos de facturación (alta, pago fallido o baja de Pro) y los avisos push semanales que te enviamos, porque son necesarios para cobrarte y avisarte; no dependen de la analítica que aceptas o rechazas.',
   },
   {
     title: 'Encargados del Tratamiento y Transferencias Internacionales',
@@ -202,6 +202,10 @@ export const PRIVACY_SECTIONS: LegalSubsection[] = [
   {
     title: 'Lista de Espera',
     body: 'Si nos dejas tu correo en la lista de espera, lo usamos solo para avisarte del lanzamiento de Fresco, con tu consentimiento (Art. 6.1.a RGPD). Para asegurarnos de que el correo es tuyo, te enviamos un mensaje con un enlace de confirmación: hasta que lo confirmes no te escribimos nada, y si no lo confirmas lo borramos a los 7 días. Una vez confirmado, lo conservamos hasta el lanzamiento y como máximo 12 meses. Puedes darte de baja en cualquier momento con el enlace que lleva ese mismo mensaje, o escribiéndonos, y retirar tu consentimiento no afecta a lo ya hecho. Guardamos junto al correo la fecha y la versión del texto que aceptaste.',
+  },
+  {
+    title: 'Avisos por Correo',
+    body: 'Si activas «Avisos por correo» en tu perfil, te escribimos como mucho una vez a la semana cuando haya algo pendiente en Fresco, con tu consentimiento (Art. 6.1.a RGPD). Están desactivados hasta que los activas, y una cuenta de invitada no puede activarlos porque no tiene correo. Cada uno de esos correos lleva un enlace «Darme de baja» que los desactiva sin iniciar sesión, y también puedes desactivarlos cuando quieras desde tu perfil; retirar tu consentimiento no afecta a lo ya hecho. Para poder demostrar tu consentimiento guardamos la fecha y la versión del texto que aceptaste cada vez que los activas, y la fecha cada vez que los desactivas. Lo conservamos mientras tu cuenta exista y lo borramos con ella.',
   },
   {
     title: 'Tus Derechos',

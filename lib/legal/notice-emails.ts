@@ -10,6 +10,9 @@ import type { Database } from '@/lib/supabase/types';
  */
 export const NOTICE_EMAILS_TEXT_VERSION = 'avisos-correo-2026-12-06';
 
+/** The text shown next to the profile switch: what the person accepts when they switch it on. */
+export const NOTICE_EMAILS_TEXT = 'Te escribimos como mucho una vez a la semana cuando haya algo pendiente en Fresco. Cada correo trae un enlace para darte de baja.';
+
 /** The unsubscribe token is the uuid the database generated for the account (`notice_email_tokens`). */
 const TOKEN_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 

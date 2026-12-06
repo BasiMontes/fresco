@@ -32,3 +32,33 @@ export async function getHasHealthDataConsent(
 
   return (data?.length ?? 0) > 0;
 }
+
+/**
+ * FRESCO-1392 — whether the user has notice emails switched on, under their own RLS. The consent
+ * registry is append-only: each change is a `notice_emails` (on) or `notice_emails_withdrawn` (off)
+ * row, so the state is the kind of the latest one, and no row means off.
+ *
+ * Public read — fails fast (throws) on a query error; the caller picks the fallback.
+ */
+export async function getNoticeEmailsEnabled(
+  supabase: SupabaseClient<Database>,
+  userId: string | undefined,
+): Promise<boolean> {
+  if (!userId) {
+    return false;
+  }
+
+  const { data, error } = await supabase
+    .from('user_consents')
+    .select('kind')
+    .eq('user_id', userId)
+    .in('kind', ['notice_emails', 'notice_emails_withdrawn'])
+    .order('accepted_at', { ascending: false })
+    .limit(1);
+
+  if (error) {
+    throw new Error(`No se pudo leer si tienes activados los avisos por correo: ${error.message}`);
+  }
+
+  return data?.[0]?.kind === 'notice_emails';
+}

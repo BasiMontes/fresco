@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
@@ -12,6 +13,8 @@ type ToggleStatus = 'checking' | 'off' | 'on' | 'unsupported' | 'denied' | 'unco
 interface PushNotificationsToggleProps {
   /** FRESCO-779: guest (anonymous) sessions cannot store a push subscription, so the control is disabled for them. */
   isGuest?: boolean
+  /** FRESCO-1392: more channel rows of the same card ("Avisos por correo"), under a hairline. */
+  children?: ReactNode
 }
 
 /**
@@ -22,7 +25,7 @@ interface PushNotificationsToggleProps {
  * save button reverting a form value; a switch failing to flip has no
  * "value" to revert, an inline error line is enough here.
  */
-export function PushNotificationsToggle({ isGuest = false }: PushNotificationsToggleProps = {}) {
+export function PushNotificationsToggle({ isGuest = false, children }: PushNotificationsToggleProps = {}) {
   const [status, setStatus] = useState<ToggleStatus>(isGuest ? 'guest' : 'checking');
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -143,6 +146,7 @@ export function PushNotificationsToggle({ isGuest = false }: PushNotificationsTo
             {error}
           </p>
         )}
+        {children && <div className="mt-4 border-t border-border pt-4">{children}</div>}
       </CardContent>
     </Card>
   );

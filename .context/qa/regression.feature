@@ -2679,6 +2679,34 @@ Característica: Flujo completo de usuario en Fresco
     Entonces el recorrido acaba en la parada anterior, sin parada de instalación
     Y Configuración muestra "Tu navegador no permite instalar Fresco. Ábrela en Chrome, Edge o Safari."
 
+  # Avisos por correo (FRESCO-1392)
+  # Automatizado: tests/steps/avisos-correo.steps.ts (FRESCO-1392)
+  @perfil @avisos-correo @automatizado
+  Escenario: El correo de avisos empieza apagado
+    Dado que Laura está en /profile
+    Entonces ve el interruptor "Avisos por correo" apagado
+
+  @perfil @avisos-correo @automatizado
+  Escenario: Laura activa los avisos por correo
+    Dado que Laura está en /profile
+    Cuando enciende el interruptor "Avisos por correo"
+    Entonces el interruptor "Avisos por correo" sigue encendido al recargar la página
+
+  @perfil @avisos-correo @automatizado
+  Escenario: Laura se da de baja desde un correo
+    Dado que Laura activó los avisos por correo y recibió un correo de avisos
+    Cuando abre el enlace "Darme de baja" del correo, sin haber iniciado sesión
+    Y pulsa el botón "Darme de baja" de la página
+    Entonces ve "Ya no te enviaremos avisos por correo."
+    Y al abrir su perfil el interruptor "Avisos por correo" está apagado
+
+  @avisos-correo @edge-case @seguridad @automatizado
+  Escenario: Un enlace de baja manipulado
+    Dado un enlace de baja que no corresponde a ninguna cuenta
+    Cuando alguien lo abre, sin haber iniciado sesión
+    Y pulsa el botón "Darme de baja" de la página
+    Entonces ve "Este enlace no es válido. Puedes desactivar los avisos desde tu perfil."
+
   # ==========================================================================
   # Notas de infraestructura (no son Gherkin ejecutable, pero son causística
   # real encontrada en pruebas en vivo — checklist para no repetir)
