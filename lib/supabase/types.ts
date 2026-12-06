@@ -980,6 +980,7 @@ export type Database = {
           analytics_consent_at: string | null
           analytics_consent_version: string | null
           aviso_bienvenida_visto: boolean
+          aviso_recetas_visto_at: string
           aviso_rutas_descartado: boolean
           cocinas_favoritas: Database["public"]["Enums"]["tipo_cocina"][]
           cocinas_texto_libre: string | null
@@ -1026,6 +1027,7 @@ export type Database = {
           analytics_consent_at?: string | null
           analytics_consent_version?: string | null
           aviso_bienvenida_visto?: boolean
+          aviso_recetas_visto_at?: string
           aviso_rutas_descartado?: boolean
           cocinas_favoritas?: Database["public"]["Enums"]["tipo_cocina"][]
           cocinas_texto_libre?: string | null
@@ -1072,6 +1074,7 @@ export type Database = {
           analytics_consent_at?: string | null
           analytics_consent_version?: string | null
           aviso_bienvenida_visto?: boolean
+          aviso_recetas_visto_at?: string
           aviso_rutas_descartado?: boolean
           cocinas_favoritas?: Database["public"]["Enums"]["tipo_cocina"][]
           cocinas_texto_libre?: string | null
@@ -1335,6 +1338,7 @@ export type Database = {
         Args: { p_user_id: string }
         Returns: undefined
       }
+      has_unseen_new_recipes: { Args: never; Returns: boolean }
       jsonb_add_item: {
         Args: { p_item: Json; p_list_id: string; p_pasillo_nombre: string }
         Returns: undefined
