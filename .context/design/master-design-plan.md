@@ -774,6 +774,7 @@ stories) are listed at the end.
 | FRESCO-1198 | Correos: actualizar la tipografía de los correos para que mantengan la identidad de la marca | EPIC-FRESCO-869 Pulido de flujos de usuario | 4.22 Transactional emails (cinco plantillas: título en Young Serif, resto en Figtree, respaldo Georgia y sans del sistema) · mockup ratificado 2026-11-12 en `.context/designs/fresco/email-typography/`, sin construir | — |
 | FRESCO-1141 | Landing: ilustraciones propias del catálogo en el hero, en lugar de las fotos de stock | EPIC-FRESCO-884 | 4.23 Landing hero, clay illustrations (8 iconos de arcilla sin caja, pie visible de ilustración generada con IA) · mockup ratificado 2026-11-12 en `.context/designs/fresco/hero-clay/` (opción A), sin construir | 4.1 Landing |
 | FRESCO-1282 | Perfil: editar objetivo, nivel de experiencia y cocinas favoritas después del onboarding | EPIC-FRESCO-869 Pulido de flujos de usuario | 4.13 Profile (`/profile/preferences`, bloque "Objetivo, nivel y cocinas") · built LIVE-UI-FIRST, sin mockup (§5-AE) | 4.6 Onboarding (mismas opciones) |
+| FRESCO-1388 | Instalar Fresco en la pantalla de inicio: última parada del recorrido y botón en Configuración | EPIC-FRESCO-1384 Aprendizajes de la competencia: onboarding y avisos | 4.21 First-visit tour (new last stop) · 🔒 mockup-gated: owner reference only (install card, 2026-12-06), the design gate picks the route at dev time | 4.13 Profile (Configuración modal, next to the replay row) |
 
 **Epics with no user stories (task-driven — no §8 rows):**
 
