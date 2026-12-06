@@ -349,6 +349,24 @@ export type Database = {
           },
         ]
       }
+      notice_email_tokens: {
+        Row: {
+          created_at: string
+          token: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          token?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          token?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       pending_confirmation_emails: {
         Row: {
           attempts: number
@@ -1429,9 +1447,17 @@ export type Database = {
         Returns: string
       }
       retire_conflicting_slots: { Args: { p_user_id: string }; Returns: number }
+      set_notice_emails: {
+        Args: { p_enabled: boolean; p_user_id: string; p_version: string }
+        Returns: boolean
+      }
       swap_meal_plan_slots: {
         Args: { p_slot_a_id: string; p_slot_b_id: string }
         Returns: undefined
+      }
+      unsubscribe_notice_emails: {
+        Args: { p_token: string; p_version: string }
+        Returns: boolean
       }
     }
     Enums: {
