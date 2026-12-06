@@ -202,6 +202,7 @@ export const COMPONENT_APIS = {
       { name: 'onCheckedChange', type: '(checked: boolean) => void', optional: false },
       { name: 'disabled', type: 'boolean', optional: true },
       { name: 'aria-label', type: 'string', optional: true },
+      { name: 'aria-describedby', type: 'string', optional: true },
       { name: 'data-testid', type: 'string', optional: true },
       { name: 'className', type: 'string', optional: true },
     ],
