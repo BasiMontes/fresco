@@ -1,14 +1,17 @@
 'use client';
 
-import { HelpCircle, RotateCcw, Settings, SlidersHorizontal } from 'lucide-react';
+import { Download, HelpCircle, RotateCcw, Settings, SlidersHorizontal } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { CaptchaField } from '@/components/auth/captcha-field';
 import { useCaptcha } from '@/components/auth/use-captcha';
+import { useInstallStatus } from '@/components/layout/use-install-status';
 import { HelpRow } from '@/components/profile/help-row';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { sendPasswordReset } from '@/lib/client-api/auth';
+import { canOfferInstall, INSTALL_IOS_STEPS } from '@/lib/pwa/install-status';
 import { useAccountModalStore } from '@/lib/store/account-modal-store';
+import { useInstallStore } from '@/lib/store/install-store';
 import { useTourStore } from '@/lib/store/tour-store';
 
 interface FaqItem {
@@ -102,6 +105,8 @@ export function AyudaSection({ email, planLabel, memberSince, preferencesSummary
   const [resetError, setResetError] = useState(false);
   // FRESCO-799: one Turnstile token per auth request; reset after each.
   const captcha = useCaptcha();
+  // FRESCO-1388: the install row and the stop count of the tour both depend on what this browser can do.
+  const install = useInstallStatus();
 
   // FRESCO-1074 — the sidebar account popover's "Configuración" / "FAQ" items ask for their
   // modal through the store: it opens straight away, whether this page was already open or is
@@ -225,11 +230,38 @@ export function AyudaSection({ email, planLabel, memberSince, preferencesSummary
           {email !== '' && (
             <div>
               <h3 className="text-label mb-1">Recorrido</h3>
-              <p className="text-tertiary">Repasa en cinco paradas cómo funciona Fresco. No cambia ningún dato de tu cuenta.</p>
+              <p className="text-tertiary" data-testid="recorrido_description">
+                {`Repasa en ${canOfferInstall(install) ? 'seis' : 'cinco'} paradas cómo funciona Fresco. No cambia ningún dato de tu cuenta.`}
+              </p>
               <Button type="button" variant="secondary" size="sm" className="mt-2" data-testid="ver_recorrido_button" onClick={startTour}>
                 <RotateCcw className="size-4" aria-hidden="true" />
                 Ver el recorrido
               </Button>
+            </div>
+          )}
+          {/* FRESCO-1388: add Fresco to the home screen without going through the tour. When this browser's
+              ability is not known yet (`unknown`), the row stays out rather than promise or deny anything. */}
+          {install !== 'unknown' && (
+            <div data-testid="install_row">
+              <h3 className="text-label mb-1">Instalar la app</h3>
+              {install === 'available' && (
+                <>
+                  <p className="text-tertiary">Añade Fresco a tu pantalla de inicio para abrirla como una app.</p>
+                  <Button type="button" variant="secondary" size="sm" className="mt-2" data-testid="instalar_fresco_button" onClick={() => void useInstallStore.getState().promptInstall()}>
+                    <Download className="size-4" aria-hidden="true" />
+                    Instalar Fresco
+                  </Button>
+                </>
+              )}
+              {install === 'ios' && (
+                <p className="text-tertiary" data-testid="install_status_message">{`Añade Fresco a tu pantalla de inicio para abrirla como una app. ${INSTALL_IOS_STEPS}`}</p>
+              )}
+              {install === 'installed' && (
+                <p className="text-tertiary" data-testid="install_status_message">Ya tienes Fresco en tu pantalla de inicio.</p>
+              )}
+              {install === 'unsupported' && (
+                <p className="text-tertiary" data-testid="install_status_message">Tu navegador no permite instalar Fresco. Ábrela en Chrome, Edge o Safari.</p>
+              )}
             </div>
           )}
           <p className="text-body-sm text-tertiary">

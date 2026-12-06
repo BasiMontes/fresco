@@ -7,6 +7,7 @@ import { PostHogProvider } from '@/app/providers/posthog-provider';
 import { SentryConsentGate } from '@/app/providers/sentry-consent-gate';
 import { AnalyticsConsentSync } from '@/components/auth/analytics-consent-sync';
 import { IdentityCookieSync } from '@/components/auth/identity-cookie-sync';
+import { InstallPromptListener } from '@/components/layout/install-prompt-listener';
 import { TopProgressBar } from '@/components/layout/top-progress-bar';
 import { CookieConsentBanner } from '@/components/legal/cookie-consent-banner';
 import { CookieConsentProvider } from '@/components/legal/cookie-consent-context';
@@ -188,6 +189,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             session so the landing nav can greet a returning user. Functional
             cookie — outside CookieConsentProvider on purpose. */}
         <IdentityCookieSync />
+        {/* FRESCO-1388: holds the browser's install offer for the tour's last stop and Configuración. */}
+        <InstallPromptListener />
         <CookieConsentProvider initialDecision={initialConsentDecision}>
           {/* FRESCO-919: mirrors the banner decision into the profile for server-side events. */}
           <AnalyticsConsentSync />

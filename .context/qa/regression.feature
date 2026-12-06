@@ -2615,6 +2615,70 @@ Característica: Flujo completo de usuario en Fresco
     Cuando pulsa "Siguiente" en el recorrido
     Entonces ve el recorrido en la parada "Calendario: la semana entera"
 
+  # Instalar Fresco en la pantalla de inicio (FRESCO-1388)
+  @recorrido @solo-manual
+  # @solo-manual (FRESCO-1388): Chromium headless no lanza `beforeinstallprompt` ni se hace pasar por Safari de
+  # iPhone, así que Playwright no puede llegar a esta parada. La lógica (estado de instalación, parada condicional,
+  # botones y textos) está en tests unitarios. Re-comprobar a mano en Chrome de Android y en Safari de iPhone
+  # cuando se toque el recorrido o la fila de Configuración.
+# Cubierto por: components/onboarding/first-visit-tour/first-visit-tour.test.tsx
+# Tests: "a browser that offers installation walks six stops and ends on the offer, with Instalar and Ahora no"; "Instalar opens the browser dialog and ends the tour"
+  Escenario: En un navegador que permite instalar, la última parada del recorrido lo propone
+    Dado que Laura entra por primera vez desde Chrome en Android y Fresco no está instalada
+    Cuando llega a la última parada del recorrido
+    Entonces ve "Añade Fresco a tu pantalla de inicio" con los botones "Instalar" y "Ahora no"
+    Y al pulsar "Instalar" se abre el diálogo de instalación del navegador
+
+  @recorrido @solo-manual
+  # @solo-manual (FRESCO-1388): misma razón que el escenario anterior.
+# Cubierto por: components/onboarding/first-visit-tour/first-visit-tour.test.tsx
+# Tests: "Ahora no ends the tour without opening the browser dialog"
+  Escenario: "Ahora no" cierra el recorrido sin instalar
+    Dado que Laura está en la parada de instalación
+    Cuando pulsa "Ahora no"
+    Entonces el recorrido se cierra
+    Y Fresco no vuelve a proponer la instalación fuera del recorrido y de Configuración
+
+  @recorrido @solo-manual
+  # @solo-manual (FRESCO-1388): misma razón que el escenario anterior.
+# Cubierto por: components/profile/ayuda-section.test.tsx
+# Tests: "on an iPhone it explains the gesture instead of a button" (y en components/onboarding/first-visit-tour/first-visit-tour.test.tsx: "on an iPhone the stop explains the gesture and the tour ends with Empezar")
+  Escenario: En Safari de iPhone se explica cómo instalar
+    Dado que Laura usa Safari en iPhone y Fresco no está instalada
+    Cuando llega a la parada de instalación o abre Configuración
+    Entonces ve "Pulsa Compartir y luego «Añadir a la pantalla de inicio»." en lugar del botón "Instalar"
+
+  @recorrido @solo-manual
+  # @solo-manual (FRESCO-1388): misma razón que el escenario anterior.
+# Cubierto por: components/profile/ayuda-section.test.tsx
+# Tests: "with the browser offering installation, Instalar Fresco opens its dialog directly"; "the tour is then announced with six stops"
+  Escenario: Instalar directamente desde Configuración
+    Dado que Laura usa Chrome y Fresco no está instalada
+    Cuando abre Configuración en /profile y pulsa "Instalar Fresco"
+    Entonces se abre el diálogo de instalación del navegador sin pasar por el recorrido
+
+  @recorrido @solo-manual
+  # @solo-manual (FRESCO-1388): Playwright no abre Fresco como app instalada.
+# Cubierto por: components/profile/ayuda-section.test.tsx
+# Tests: "opened from the home screen icon, it says Fresco is already there and the tour has five stops" (y en components/onboarding/first-visit-tour/first-visit-tour.test.tsx: "with Fresco already installed the tour keeps five stops and none proposes installing")
+  Escenario: Con Fresco ya instalada no se propone instalar
+    Dado que Laura abre Fresco desde el icono de su pantalla de inicio
+    Cuando repasa el recorrido desde Configuración
+    Entonces el recorrido tiene cinco paradas y ninguna propone instalar
+    Y Configuración muestra "Ya tienes Fresco en tu pantalla de inicio." sin botón de instalar
+
+  @recorrido @solo-manual
+  # @solo-manual (FRESCO-1388): Playwright no lanza Firefox en esta suite; el texto lo fijan los tests unitarios.
+  # Chrome antes de su oferta, Chrome con Fresco ya instalada pero abierta en una pestaña y Safari en Mac no ven
+  # esta frase ni la fila: no se sabe si pueden instalar ("a browser whose ability is not known yet gets no install row and a five-stop tour").
+# Cubierto por: components/profile/ayuda-section.test.tsx
+# Tests: "Firefox on a desktop, which cannot install it, points to one that can" (y en lib/tour/tour-stops.test.ts: "with Fresco already installed, or a browser that cannot install it, the tour keeps its five stops")
+  Escenario: Navegador que no permite instalar
+    Dado que Laura usa un navegador sin instalación de webapps, por ejemplo Firefox de escritorio
+    Cuando termina el recorrido o abre Configuración
+    Entonces el recorrido acaba en la parada anterior, sin parada de instalación
+    Y Configuración muestra "Tu navegador no permite instalar Fresco. Ábrela en Chrome, Edge o Safari."
+
   # ==========================================================================
   # Notas de infraestructura (no son Gherkin ejecutable, pero son causística
   # real encontrada en pruebas en vivo — checklist para no repetir)
