@@ -17,6 +17,8 @@
 
 Only the latest run counts: a green re-run after a red one passes.
 
+**Accepted by name (FRESCO-1380).** A commit already on `staging` that has no `(#PR)`, touches more than docs and cannot get a PR without rewriting pushed history can be accepted in writing by the owner. Its FULL SHA goes in `ACCEPTED_WITHOUT_PR` in `scripts/git-promote.ts`, with the reason. Only the pull-request check is waived, and only for that SHA: the same subject or the same files under another SHA are refused, and the identity check still runs. The dry run prints one `!` line per commit the exception applied to, whether or not the rest of the gate then passes. An entry is deleted once its commit is in `main`, because it is then outside every promotion range; read the current entries in the file, not here.
+
 It also **refuses** when a migration of the SHA is not applied on the hosted project, or when the hosted list cannot be read (FRESCO-1023, fail closed). A merge or a promotion does not apply a migration: it goes by hand with `supabase db push --linked`, and a deployment that reaches production first breaks whatever calls the function or column it creates (`record_consents` answered 404 after the promotion of 2026-10-19, and the same happened with FRESCO-770). The script compares the migration files of the SHA with `supabase migration list --linked` and prints one of:
 
 | Output | Meaning |
@@ -76,6 +78,22 @@ gh api "repos/BasiMontes/fresco/deployments?per_page=100" \
 On 2026-10-13 and 2026-10-14 production got 3 and 2 deployments a day and all environments together 43 and 38, so the daily cap of 100 is the number to watch, not the production count: previews are most of it.
 
 **Revisit** if a day gets near 100 deployments, if a second committer joins, or if a promoted SHA reaches `main` with a red staging run despite `git:promote`.
+
+## Backstop: a check on every push to `main` (FRESCO-1355)
+
+`git:promote` is a script, not a host rule. The accepted divergence `admin-bypass-on-promotion` in `git_strategy.policy.accepted_divergences` of `.agents/project.yaml` says why: the admin who promotes skips the required checks, so a hand-typed `git push origin main` or an edit in the GitHub web UI reaches production without the gate. That is what happened on 2026-11-27 with `1cfac440`: no PR, no trailers, no staging PR Check, and a merge commit to repair the mirror in a repository that only allows squash.
+
+The workflow `.github/workflows/main-push-staging-gate.yml` does not stop that push. It makes it visible. On every push to `main` it runs `scripts/check-staging-run.ts` for the pushed SHA, which asks GitHub for the `pr-check.yml` push run on `staging` and applies the same rule as the table above (`scripts/lib/staging-run.ts`): the latest run must be finished and `success`.
+
+| Outcome | What happens |
+|---|---|
+| Green staging run | The job passes. Every promotion made with `git:promote` ends here. |
+| No run, a pending run, or a run that did not succeed | The job fails and opens an issue labelled `promotion-gate`, one per SHA (a re-run comments on it). |
+| The run list cannot be read | The job fails (exit 2): nothing was checked, so it never reads as clean. |
+
+Answering an issue: read `git log -1 --format=fuller <sha>` to see who pushed it and how. A deliberate `--override-reason` promotion leaves a `promote-override/*` tag (see Usage) and still opens an issue, because the staging run was not green: close it with the reason. Anything else reached production without the gate, so review it and fix forward or revert through a PR.
+
+What it does not cover: it checks the head SHA of the push, not each commit of a batch (a fast-forward of several commits is one push, and those commits already went through `staging` history); it does not look at identity or `(#PR)`, which stay the job of `git:promote`; and it runs after the push, so the deployment has already started when the issue opens. It is the detective control of the accepted divergence, not a preventive one.
 
 ## Related
 

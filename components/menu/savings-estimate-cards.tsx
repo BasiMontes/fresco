@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Wallet } from 'lucide-react';
 import { StatTile } from '@/components/menu/stat-tile';
 import { formatPrecio } from '@/lib/utils';
@@ -12,6 +13,8 @@ export interface SavingsEstimateCardsProps {
   costeEstimado?: number
   /** FRESCO-841 — comparison line from `formatSpendVsAverage`; absent = no line. */
   comparison?: string | null
+  /** FRESCO-1340 — the closed budget warning, next to the figure it is about. */
+  labelAddon?: ReactNode
 }
 
 /**
@@ -25,7 +28,7 @@ export interface SavingsEstimateCardsProps {
  * grid in `/menu`'s page component. FRESCO-444 — top-hairline `StatTile`, not
  * a filled `Card`.
  */
-export function SavingsEstimateCards({ costeEstimado, comparison }: SavingsEstimateCardsProps = {}) {
+export function SavingsEstimateCards({ costeEstimado, comparison, labelAddon }: SavingsEstimateCardsProps = {}) {
   if (costeEstimado === undefined) { return null; }
 
   return (
@@ -34,6 +37,7 @@ export function SavingsEstimateCards({ costeEstimado, comparison }: SavingsEstim
       value={formatPrecio(costeEstimado)}
       label="Gasto semanal estimado"
       note={comparison ?? undefined}
+      labelAddon={labelAddon}
       data-testid="savings_estimate_cards"
     />
   );

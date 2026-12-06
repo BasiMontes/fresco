@@ -31,6 +31,7 @@ compact_rules: |
   - **Atomic commits**, semantic prefixes, no AI-attribution lines, never `--no-verify`, never force-push a pushed branch, never push to `main` without explicit confirmation.
   - **Scope discipline**: touch only what the story states. No "while I'm here" refactors.
   - **Reviewer findings are adjudicated**, not auto-applied: each is verified against the diff + AC, or dismissed with a one-line reason.
+  - **A `feat` or `fix` PR carries its review record in its description** (FRESCO-1348): a `## Spec compliance` section with the verdict, each review finding with its decision, and a matrix row per closing criterion. The `spec-compliance` PR check fails the PR without it; the format is under Stage 3. A PR of any type that touches payments, migrations or authentication also needs `Review: clean-context (<reviewer>): <verdict>` (FRESCO-1368; rule in `agent-project.md`, paths in `scripts/check-pr-spec-compliance.ts`).
   - **No terminal status without a closing comment.** Before moving ANY ticket to `Finalizada` (or another done status), post a comment carrying the evidence: the PR or commit, and the check that proves the work (test, query result, screenshot). A ticket with zero comments is not closable. `bun run jira:closure-evidence` measures it (tickets resolved in the last 7 days with no comment must be 0). FRESCO-812.
 metadata:
   kind: workflow
@@ -73,6 +74,7 @@ The same pipeline runs whether the input is a new story, a bug fix, or a resume 
 - **Atomic commits**, semantic prefixes, no AI-attribution lines, never `--no-verify`, never force-push a pushed branch, never push to `main` without explicit confirmation.
 - **Scope discipline**: touch only what the story states. No "while I'm here" refactors.
 - **Reviewer findings are adjudicated**, not auto-applied: each is verified against the diff + AC, or dismissed with a one-line reason.
+- **A `feat` or `fix` PR carries its review record in its description** (FRESCO-1348): a `## Spec compliance` section with the verdict, each review finding with its decision, and a matrix row per closing criterion. The `spec-compliance` PR check fails the PR without it; the format is under Stage 3. A PR of any type that touches payments, migrations or authentication also needs `Review: clean-context (<reviewer>): <verdict>` (FRESCO-1368; rule in `agent-project.md`, paths in `scripts/check-pr-spec-compliance.ts`).
 
 **Read full SKILL.md when**: the stage you are running needs its full walkthrough, a gate fires, or the briefing tells you to load the full skill.
 
@@ -472,6 +474,23 @@ Hand-off: `/git-flow-master` for PR creation, merge ops, and conflict resolution
 
 #### Spec Compliance Matrix (required output of Stage 3)
 
+**The record lives in the PR description (FRESCO-1348, audits 12 and 13 finding F3).** With one maintainer and no required approvals, the PR body is the only durable proof that the review ran, so a PR whose title starts with `feat` or `fix` carries this section, and the `spec-compliance` check (`.github/workflows/pr-spec-compliance.yml`, `scripts/check-pr-spec-compliance.ts`) fails it without one:
+
+```
+## Spec compliance
+
+Review: <verdict: who or what reviewed (independent reviewer, or a fresh-eyes pass in Solo; on a PR that touches payments, migrations or authentication write `clean-context (<reviewer>): <verdict>`, the only form the check accepts there) and how many findings>.
+- <finding, with severity> — legitimate: fixed in <commit> | false-positive: <one-line reason>
+  (or "No review findings.")
+
+| Closing criterion | covered_by | evidence | status |
+| --- | --- | --- | --- |
+| <one row per criterion of the card's `## Criterio de cierre`> | <type:id> | <link or path> | <status> |
+```
+
+The check enforces what a machine can see: the heading, and at least one row under the table header. Whether the rows are true is the reviewer's call. A change with a criterion that only holds after promotion says so in `status` (for example `pending promotion`), it does not drop the row.
+
+
 After the static code review checklist passes, the reviewer/orchestrator generates a Spec Compliance Matrix — one row per AC scenario from the story, mapping each scenario to the evidence that proves it works:
 
 ```
@@ -651,7 +670,7 @@ If any required var is unset, ensure `.agents/project.yaml` exists (clone the fu
 16. **Reproduction-or-rejection gate** (FRESCO-313): a defect does not reach any terminal status (`Finalizada` / `Rechazos` / `Won't Fix` / `Duplicate`) without EITHER numbered reproduction steps OR a documented reason it cannot/should not be reproduced (env difference, WAD with code cited, duplicate link, deferred rationale). Agent-side reinforcement of the Jira workflow validator the owner configures on the Error workflow — apply even where the validator is not yet in place. See `references/bug-fix-workflow.md` Phase 3 gate + Phase 7 confirm.
 17. **Definition of Done — close on the metric, not the mechanism** (FRESCO-404): a ticket does not reach `Finalizada` until the problem that created it is measurably zero — the AC-covering test passes / the verification query returns 0 / the defect's finding is gone — unless the remaining work is a **named, ticketed, concrete** follow-up (`Relates`-linked). A deferral goes to `Rechazos` with an ADR or process-note pointer, never `Finalizada`. Gotcha 16 is the defect-specific instance. Full policy: `.context/backlog/definition-of-done.md`.
 18. **Structured QA fields on new work** (FRESCO-281): a Story does not clear Stage 1 without `{{jira.story_points}}` written (dev estimate). A bug does not clear Stage 2 intake without `{{jira.severity}}` + `{{jira.error_type}}` set, nor Stage 3 close without `{{jira.root_cause}}` set (`references/bug-fix-workflow.md`). No backfill on the ~220 already-closed items — new work only. ATP/ATR stay deferred to the QA-repo phase.
-19. **Defect → feature link + evidence** (FRESCO-282): a bug/defect does not clear intake (`references/bug-fix-workflow.md` Phase 1 Step 2c) without a `Relates` link — or `parent`, when it is clearly one epic's regression — to the affected story/epic, AND `{{jira.evidence}}` (or its fallback comment) carrying at least a screenshot, plus a HAR for any network/API defect. If the affected feature is not yet known at intake, the link is created the moment root-cause analysis names it and is a hard gate before close (Phase 7). Forward-only — no retroactive sweep of already-closed defects.
+19. **Defect → feature link + evidence** (FRESCO-282): a bug/defect does not clear intake (`references/bug-fix-workflow.md` Phase 1 Step 2c) without a `Relates` link — or `parent`, when it is clearly one epic's regression — to the affected story/epic, AND `{{jira.evidence}}` (or its fallback comment) carrying the evidence of its kind (a screenshot for a screen defect, the query and its result for a data defect, plus a HAR for any network/API defect). If the affected feature is not yet known at intake, the link is created the moment root-cause analysis names it and is a hard gate before close (Phase 7). Forward-only — no retroactive sweep of already-closed defects.
 20. **Gherkin AC → automated in the same PR** (FRESCO-321, eje Verificación): when a Story ships new Gherkin scenarios in `.context/qa/regression.feature`, its Stage 3 Spec Compliance Matrix rows for those scenarios default to `covered_by: test:<step-file>` — the scenario is tagged `@automatizado` and a `tests/steps/*.ts` step file lands in the SAME PR (`bun run test:e2e` green). `manual:` / `exempt:` for a Gherkin AC scenario needs a one-line reason in the matrix. **Budget clause (ADR-0018, supersedes ADR-0014)**: the binding trigger is the `test:e2e` job wall-clock, not a scenario count. If adding these steps would push the job past the early-warning (~6m30s sustained) or the hard limit (~8m), automate the happy-path scenario only, mark the edge-case rows `manual:<reason — ADR-0018 budget>`, and note it in the PR — do not silently skip. Every new automated scenario MUST use `testUserFactory` and seed its own data (`.context/qa/README.md`). The `@smoke` subset is owned by `.context/qa/README.md` + FRESCO-322, not chosen here. Ratchet target + core-flow list live in `.context/qa/README.md` § Automation ratchet.
 21. **Closing comment with evidence** (FRESCO-812, audit-6 A6-P8): the Definition of Done (`.context/backlog/definition-of-done.md`) names the evidence per ticket kind; this gotcha makes it checkable. Every ticket gets a comment at close that points to the PR/commit and to the proof (passing test, query returning 0, screenshot). Zero comments at close is the pattern audit-6 found in 25% of closures. After a batch of closures run `bun run jira:closure-evidence`; any key it lists gets its evidence comment before the batch is called done.
 
@@ -670,7 +689,7 @@ If any required var is unset, ensure `.agents/project.yaml` exists (clone the fu
 - [ ] Stage 1 plan pushed to Jira `spec_implementation_plan` (or fallback comment), synced, and read back as `implementation-plan.md`; Jira transitioned to `In Progress`
 - [ ] ATP read via sync (jira-native: synced `acceptance-test-plan.md`; jira-xray: synced `test-plans/TESTPLAN-<KEY>-<slug>.md`; final fallback = `comments.md` / issue description) and mapped into the plan
 - [ ] **Story Points estimated by the dev team and written to `{{jira.story_points}}`** on the Story (Fibonacci; 13+ → flag for split) — FRESCO-281 structured-QA-field contract; distinct from `/product-management` `I16` (PO/BA still does not estimate at refinement)
-- [ ] **Bug/defect linked to the affected story/epic** (`Relates`, or `parent` for a clear epic regression) + `{{jira.evidence}}` holds a screenshot (plus a HAR for network/API defects) — FRESCO-282 traceability contract; created at intake or as soon as root cause names the feature, hard gate before close
+- [ ] **Bug/defect linked to the affected story/epic** (`Relates`, or `parent` for a clear epic regression) + `{{jira.evidence}}` holds the evidence of its kind (screenshot, query and result, or HAR) — FRESCO-282 traceability contract; created at intake or as soon as root cause names the feature, hard gate before close
 - [ ] Stage 2 verification (lint + types + tests) green; commits atomic
 - [ ] **Live-UI validation** run for any UI story — in the active flow mode (subagent if Orchestrated, inline if Solo) via `[AUTOMATION_TOOL]`; gaps fixed + re-validated; never via a production build; final Stage 3 pass done in a browser, not on HTTP evidence
 - [ ] **Session material cleaned**: every dispatch that authenticated reported `secrets_materialized:` + `cleaned: yes`
@@ -690,7 +709,7 @@ If any required var is unset, ensure `.agents/project.yaml` exists (clone the fu
 - **S1.** NEVER push to `main` without explicit user confirmation. PR flow targets `staging`; production is gated Stage 5.
 - **S2.** NEVER skip the Stage 1 implementation plan and jump straight to code. Plan → Code → Review is a hard order; even bug fixes get a one-paragraph root-cause analysis first.
 - **S3.** NEVER declare a story done without verification green across tests + types + lint (parallel cap=3). No "I'll fix the lint after merge".
-- **S4.** NEVER bypass code review on a PR that touches production behavior. Review checklist + Spec Compliance Matrix gate the merge.
+- **S4.** NEVER bypass code review on a PR that touches production behavior. Review checklist + Spec Compliance Matrix gate the merge, and the matrix lives in the PR description under `## Spec compliance` (the `spec-compliance` check enforces it on `feat` and `fix` PRs, FRESCO-1348, and on any PR that touches payments, migrations or authentication, FRESCO-1368).
 - **S5.** NEVER include "Generated with Claude Code", "Co-Authored-By: Claude", or similar AI-attribution lines in commit messages or PR bodies.
 - **S6.** NEVER force-push, amend, or rewrite history on pushed commits in shared branches (`main`, `staging`, any branch with an open PR).
 - **S7.** NEVER commit credentials, secrets, or `.env` content. Read credentials from `.env` at runtime; never inline them in code, plans, or commit messages.
@@ -710,7 +729,7 @@ If any required var is unset, ensure `.agents/project.yaml` exists (clone the fu
 - **S21.** NEVER recommend, plan, or start a ticket on the strength of roadmap prose. Query the tracker live for the candidate and its direct blockers first (Phase 0b). `.context/dev-roadmap.md` owns dependency edges and mockup gates; it never owns current status, and a recent timestamp on it is not evidence about any ticket's status.
 - **S22.** NEVER approve a UI story on HTTP-probe evidence alone. Tier 0 probes cover routes, redirects, and server-rendered markup; layout, computed tokens, client-rendered states, breakpoints, and interactive AC flows require the browser tier (`references/live-ui-validation.md` §7).
 - **S23.** NEVER transition a defect to a terminal status (`Finalizada` / `Rechazos` / `Won't Fix` / `Duplicate`) with neither reproduction steps nor a documented rejection rationale. A bare one-line defect is not closable — add the missing half first (FRESCO-313).
-- **S24.** NEVER close a bug/defect that has no link to the story/epic it regressed and no evidence in `{{jira.evidence}}`. An orphan defect cannot be counted in defect-density-per-feature — the headline shift-left metric. Link via `Relates` (or `parent` for a clear epic regression) and attach a screenshot (plus a HAR for network/API defects) at intake, or the moment root cause names the feature. Forward-only — do not sweep already-closed defects (FRESCO-282).
+- **S24.** NEVER close a bug/defect that has no link to the story/epic it regressed and no evidence in `{{jira.evidence}}`. An orphan defect cannot be counted in defect-density-per-feature — the headline shift-left metric. Link via `Relates` (or `parent` for a clear epic regression) and attach the evidence of its kind (screenshot, query and result, or HAR) at intake, or the moment root cause names the feature. Forward-only — do not sweep already-closed defects (FRESCO-282).
 - **S25.** NEVER merge a Story that added Gherkin scenarios to `.context/qa/regression.feature` while leaving those scenarios `manual:` with no reason — the default is `@automatizado` + a step file in the same PR (Gotcha 20). Deferring is allowed only when the ADR-0018 budget clause applies AND the matrix row says so (`manual:<reason — ADR-0018 budget>`). Silent "automate it later" is how the ratio decayed to ~23% in the first place (FRESCO-321).
 - **S26.** NEVER move a ticket to `Finalizada` (or any done status) with zero comments. The closing comment names the PR/commit and the proof. If you close several tickets, run `bun run jira:closure-evidence` and fix whatever it lists before reporting the batch done (FRESCO-812).
 

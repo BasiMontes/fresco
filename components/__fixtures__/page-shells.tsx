@@ -1,26 +1,19 @@
-import { Bell, BookOpen, Heart, Plus, Search } from 'lucide-react';
+import { History } from 'lucide-react';
 import Link from 'next/link';
 import { CalendarGrid } from '@/components/calendar/calendar-grid';
 import { DeleteWeekButton } from '@/components/calendar/delete-week-button';
 import { WeekNavigation } from '@/components/calendar/week-navigation';
 import { AvailableRecipesCard } from '@/components/menu/available-recipes-card';
-import { CalendarSuggestionBanner } from '@/components/menu/calendar-suggestion-banner';
 import { LatestRecipesSection } from '@/components/menu/latest-recipes-section';
+import { MenuHeader } from '@/components/menu/menu-header';
+import { MenuTodaysMeals } from '@/components/menu/menu-todays-meals';
 import { SavingsEstimateCards } from '@/components/menu/savings-estimate-cards';
-import { FavoriteRecipeCard } from '@/components/recipe/favorite-recipe-card';
 import { RecipeDetailView } from '@/components/recipes/recipe-detail';
+import { RecipeLibrary } from '@/components/recipes/recipe-library';
 import { ShoppingListView } from '@/components/shopping-list/shopping-list-view';
-import { Button, buttonVariants } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { SegmentedControl } from '@/components/ui/segmented-control';
-import { makeFixtureRecipe, makeFixtureRecipes, makeFixtureShoppingList, makeFixtureWeekGrid } from '@/lib/fixtures/recipe';
-
-const MEAL_TABS: { value: string, label: string }[] = [
-  { value: 'todo', label: 'Todo' },
-  { value: 'desayuno', label: 'Desayuno' },
-  { value: 'comida', label: 'Comida' },
-  { value: 'cena', label: 'Cena' },
-];
+import { AllergenReminder } from '@/components/ui/allergen-reminder';
+import { makeFixtureCompra, makeFixtureRecipe, makeFixtureRecipes, makeFixtureShoppingList, makeFixtureWeekGrid } from '@/lib/fixtures/recipe';
+import { EMPTY_FILTER_STATE } from '@/lib/recipes/recipe-filters';
 
 const FIXTURE_SEMANA_ISO = '2026-W01';
 const FIXTURE_MONDAY_ISO = '2026-01-05';
@@ -34,35 +27,24 @@ const FIXTURE_MONDAY_ISO = '2026-01-05';
  */
 
 export function MenuPageFixture() {
+  const { menu, slotIds, estados } = makeFixtureWeekGrid();
+  // FRESCO-1345: the same components the page renders, in the same order and the same wrapper, so the skeleton
+  // captured from here cannot drift from the page. `components/__fixtures__/page-shells.test.ts` holds the two
+  // together. The conditional blocks of the page (push prompt, notices) are left out on purpose.
+  const plan = { mealPlanId: 'fixture-plan', semanaIso: FIXTURE_SEMANA_ISO, menu, slotIds, estados, advertencias: [], explicacionAprendizaje: null };
+
   return (
-    <div className="mx-auto max-w-3xl">
-      <div className="flex items-start justify-between">
-        <div>
-          <h1 className="text-h2">¡Hola!</h1>
-          <p className="mt-1 text-body-md text-tertiary">Tu menú de hoy, listo.</p>
-        </div>
-        <div className="flex gap-2">
-          <Link href="/favorites" className={buttonVariants({ variant: 'icon', size: 'sm' })} aria-label="Favoritos">
-            <Heart className="size-5" />
-          </Link>
-          <Link href="/notifications" className={buttonVariants({ variant: 'icon', size: 'sm' })} aria-label="Notificaciones">
-            <Bell className="size-5" />
-          </Link>
-        </div>
+    <div className="mx-auto max-w-3xl space-y-4">
+      <MenuHeader nombre="Ana" hasUnseenNotifications={false} />
+
+      <div className="grid grid-cols-2 gap-4">
+        <AvailableRecipesCard count={625} />
+        <SavingsEstimateCards costeEstimado={45} />
       </div>
 
-      <CalendarSuggestionBanner />
-      <AvailableRecipesCard count={625} />
-      <SavingsEstimateCards costeEstimado={45} />
+      <AllergenReminder />
 
-      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        {(['desayuno', 'comida', 'cena'] as const).map(slot => (
-          <div key={slot} className="flex flex-col">
-            <p className="mb-2 text-h6 uppercase text-tertiary">{slot}</p>
-            <FavoriteRecipeCard recipe={makeFixtureRecipe({ id: `fixture-${slot}` })} initialIsFavorite={false} className="flex-1" />
-          </div>
-        ))}
-      </div>
+      <MenuTodaysMeals plan={plan} favoriteIds={new Set()} mondayIso={FIXTURE_MONDAY_ISO} hoyIso={FIXTURE_MONDAY_ISO} />
 
       <LatestRecipesSection recipes={makeFixtureRecipes(6)} favoriteRecipeIds={new Set()} />
     </div>
@@ -70,6 +52,8 @@ export function MenuPageFixture() {
 }
 
 export function RecipesPageFixture() {
+  // FRESCO-1362: the page's own heading and the real `RecipeLibrary`, so the search row, the filter button and the
+  // grid cannot drift from the page. `components/__fixtures__/page-shells.test.ts` holds the two together.
   return (
     <div className="mx-auto max-w-5xl">
       <h1 className="text-h2">Biblioteca</h1>
@@ -77,35 +61,17 @@ export function RecipesPageFixture() {
         Descubre recetas de tu catálogo, dentro de tu perfil de seguridad alimentaria.
       </p>
 
-      <div className="mt-6 flex items-center gap-2">
-        <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-tertiary" aria-hidden="true" />
-          <Input type="search" placeholder="Buscar receta, ingrediente..." className="pl-9" readOnly />
-        </div>
-        <Button type="button" variant="secondary">
-          <Plus className="size-4" aria-hidden="true" />
-          Crear propia
-        </Button>
-      </div>
-
-      <SegmentedControl className="mt-4" aria-label="Filtrar por tipo de comida" options={MEAL_TABS} value="todo" onChange={() => {}} />
-
-      <div className="mt-4 flex flex-wrap gap-2">
-        {['Todas las cocinas', 'Cualquier dieta', 'Sin evitar ningún alérgeno'].map(label => (
-          <span key={label} className="flex h-9 items-center gap-1 rounded-full border border-border bg-surface px-3 text-body-sm text-text">
-            <BookOpen className="size-3" aria-hidden="true" />
-            {label}
-          </span>
-        ))}
-      </div>
-
-      <p className="mt-4 text-body-sm text-tertiary">12 recetas encontradas</p>
-
-      <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-        {makeFixtureRecipes(8).map(recipe => (
-          <FavoriteRecipeCard key={recipe.id} recipe={recipe} initialIsFavorite={false} />
-        ))}
-      </div>
+      <h2 className="sr-only">Recetas del catálogo</h2>
+      <RecipeLibrary
+        recipes={makeFixtureRecipes(8)}
+        total={12}
+        page={1}
+        facets={{ mealTypes: {}, cocinas: {}, dietas: {}, alergenos: {} }}
+        appliedFilters={EMPTY_FILTER_STATE}
+        query=""
+        recetasPropias={[]}
+        favoriteRecipeIds={new Set()}
+      />
     </div>
   );
 }
@@ -125,24 +91,37 @@ export function RecipeDetailPageFixture() {
 export function CalendarPageFixture() {
   const { menu, slotIds, estados } = makeFixtureWeekGrid();
 
+  // FRESCO-1362: the same wrapper, header and blocks as the page's week view. The conditional blocks (budget
+  // warning, advertencias banner, learning bridge) are left out on purpose, as in `MenuPageFixture`.
   return (
-    <div className="mx-auto max-w-5xl">
-      <div className="flex items-center justify-between">
-        <h1 className="text-h2">Calendario semanal</h1>
-        <div className="flex items-center gap-2">
-          <WeekNavigation semanaIso={FIXTURE_SEMANA_ISO} mondayIso={FIXTURE_MONDAY_ISO} />
-          <DeleteWeekButton mealPlanId="fixture-meal-plan" platos={21} />
+    <div className="mx-auto max-w-7xl space-y-12">
+      <div>
+        <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-1">
+            <h1 className="text-h2">Calendario semanal</h1>
+          </div>
+          <div className="flex items-center gap-2">
+            <WeekNavigation semanaIso={FIXTURE_SEMANA_ISO} mondayIso={FIXTURE_MONDAY_ISO} />
+            <DeleteWeekButton mealPlanId="fixture-meal-plan" platos={21} />
+          </div>
         </div>
+        <p className="mt-1 text-body-md text-tertiary">Arrastra cualquier plato para reorganizar tu semana.</p>
+        <Link
+          href="/historial"
+          className="-my-1.5 mt-1 inline-flex items-center gap-1 py-1.5 text-body-sm text-primary hover:underline"
+        >
+          <History className="size-4" aria-hidden="true" />
+          Ver semanas anteriores
+        </Link>
       </div>
-      <p className="mt-1 text-body-md text-tertiary">Arrastra cualquier plato para reorganizar tu semana.</p>
 
-      <div className="mt-6">
-        <CalendarGrid initialMenu={menu} slotIds={slotIds} initialEstados={estados} />
-      </div>
+      <CalendarGrid initialMenu={menu} slotIds={slotIds} initialEstados={estados} mondayIso={FIXTURE_MONDAY_ISO} hoyIso={FIXTURE_MONDAY_ISO} />
     </div>
   );
 }
 
 export function ShoppingListPageFixture() {
-  return <ShoppingListView list={makeFixtureShoppingList()} />;
+  // FRESCO-1362: the page passes the purchase data of every row (price and supermarket link), so the fixture does too.
+  const list = makeFixtureShoppingList();
+  return <ShoppingListView list={list} compra={makeFixtureCompra(list)} />;
 }

@@ -3,6 +3,7 @@
 import type * as React from 'react';
 import type { HouseholdValidationResult } from '@/lib/validation/onboarding';
 import { useState } from 'react';
+import { CookingTimeField } from '@/components/onboarding/cooking-time-field';
 import { PlanningSelectionGrid } from '@/components/onboarding/planning-selection-grid';
 import { Input } from '@/components/ui/input';
 import { NumberStepper } from '@/components/ui/number-stepper';
@@ -30,7 +31,7 @@ export interface OnboardingStepHouseholdProps {
  * behavior change from the original inline JSX.
  */
 export function OnboardingStepHousehold({ headingRef, household, presupuestoValid, hasInvalidPlanning }: OnboardingStepHouseholdProps) {
-  const { adultos, ninos, presupuestoSemanaEuros, planningSelection, setAdultos, setNinos, setPresupuestoSemanaEuros, setPlanningSelection } = useOnboardingStore();
+  const { adultos, ninos, presupuestoSemanaEuros, planningSelection, tiempoCocina, setAdultos, setNinos, setPresupuestoSemanaEuros, setPlanningSelection, setTiempoCocina } = useOnboardingStore();
   // FRESCO-371: presupuesto is optional again, but a typed-in 0/negative is
   // still invalid — this flag gates the "> 0" error styling/message so it
   // only shows after the field has been touched, never on a pristine visit.
@@ -63,18 +64,17 @@ export function OnboardingStepHousehold({ headingRef, household, presupuestoVali
           {household.message}
         </p>
       )}
-      {/* Verified in generate-meal-plan/menu-selector.ts and generate-shopping-list:
-          adult servings scale quantities and the budget comparison, a child counting as 0.7. */}
+      {/* Who uses the household (FRESCO-1359): `generate-shopping-list` and `lib/menu/refresh-budget-warning.ts` turn it
+          into adult servings (`householdServings`, a child counting as 0.7), which scale the list quantities and the
+          weekly cost. The menu generator does not read it. */}
       <p data-testid="household_effect_hint" className="mt-2 text-body-sm text-tertiary">
         {householdEffectHint({ adultos, ninos })}
       </p>
 
-      {/* FRESCO-371 (A4-H14): budget is optional again. The engine
-          never gates on it — `generate-meal-plan/menu-selector.ts`
-          only appends one advisory string to `advertencias` if the
-          finished plan's summed price exceeds it, and tolerates
-          null. Making it required (FRESCO-263) cost a wizard step
-          the PRD does not allow. */}
+      {/* FRESCO-371 (A4-H14): budget is optional again. Nothing gates on it: the over-budget warning is worked out on
+          `/menu` and `/calendar` from the weekly cost estimate (`lib/menu/budget-warning.ts`, FRESCO-1269) and says
+          nothing when the budget is null. The menu generator no longer reads it. Making it required (FRESCO-263) cost
+          a wizard step the PRD does not allow. */}
       <label className="mt-4 flex flex-col gap-1">
         <span className="text-body-sm text-tertiary">Presupuesto semanal (opcional)</span>
         <span className="flex items-center gap-2">
@@ -97,8 +97,8 @@ export function OnboardingStepHousehold({ headingRef, household, presupuestoVali
       </label>
       <p id="presupuesto_help" data-testid="presupuesto_help" className="mt-1 text-body-sm text-tertiary">
         {perPersonaEuros !== null
-          ? `Son unos ${perPersonaEuros.toLocaleString('es-ES', { maximumFractionDigits: 1 })} EUR por persona y semana (${personasLabel}). Esto cambia tu menú: te avisamos si se pasa de ese importe.`
-          : `Opcional. Esto cambia tu menú: si lo indicas, te avisamos cuando el menú de ${personasLabel} se pase.`}
+          ? `Son unos ${perPersonaEuros.toLocaleString('es-ES', { maximumFractionDigits: 1 })} EUR por persona y semana (${personasLabel}). Esto cambia tu lista y tu gasto: te avisamos si se pasa de ese importe.`
+          : `Opcional. Esto cambia tu lista y tu gasto: si lo indicas, te avisamos cuando el menú de ${personasLabel} se pase.`}
       </p>
       {!presupuestoValid && presupuestoTouched && (
         <p data-testid="presupuesto_validation_message" role="alert" aria-live="polite" className="mt-2 text-body-sm text-error">
@@ -121,6 +121,12 @@ export function OnboardingStepHousehold({ headingRef, household, presupuestoVali
           Selecciona al menos un día y una comida para generar tu menú.
         </p>
       )}
+
+      {/* FRESCO-1385: the generator already filters recipes by total time for every plan; this is where the limit is chosen. */}
+      <h2 className="mt-6 text-h5">¿Cuánto tiempo quieres cocinar un día entre semana?</h2>
+      <div className="mt-3">
+        <CookingTimeField value={tiempoCocina} onChange={setTiempoCocina} />
+      </div>
     </>
   );
 }

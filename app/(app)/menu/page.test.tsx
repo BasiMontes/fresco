@@ -5,6 +5,7 @@ import * as loader from '@/lib/menu/load-menu-page-data';
 import * as budgetSnapshot from '@/lib/menu/snapshot-budget-warning';
 import * as snapshot from '@/lib/menu/snapshot-weekly-cost';
 import { renderWithProviders, screen } from '@/tests/component-render';
+import { headersState } from '@/tests/mocks/next-headers';
 import '@/tests/mocks/next-navigation';
 
 // FRESCO-1079 — /menu: with a plan it shows today's meals and the weekly figures, without one the
@@ -86,12 +87,24 @@ describe('MenuPage', () => {
       loaderSpy.mockResolvedValue(makeData({ presupuestoSemanaEuros: 0.01 }));
       await renderPage();
 
-      expect(screen.getByTestId('menu_advertencias_banner')).toHaveTextContent(/El menú supera tu presupuesto semanal en aproximadamente \d+\.\d{2}€/);
+      expect(screen.getByTestId('budget_warning_note')).toHaveTextContent(/El menú supera tu presupuesto semanal en aproximadamente \d+,\d{2}€/);
+      expect(screen.queryByTestId('menu_advertencias_banner')).toBeNull();
+    });
+
+    test('FRESCO-1340: a week closed on this device shows the info icon next to the spend figure', async () => {
+      headersState.cookies = { budget_warning_dismissed: getIsoWeek() };
+      loaderSpy.mockResolvedValue(makeData({ presupuestoSemanaEuros: 0.01 }));
+      await renderPage();
+
+      expect(screen.queryByTestId('budget_warning_note')).toBeNull();
+      expect(screen.getByTestId('savings_estimate_cards').querySelector('[data-testid="budget_warning_info"]')).not.toBeNull();
+      headersState.cookies = {};
     });
 
     test('with no budget there is no warning', async () => {
       await renderPage();
 
+      expect(screen.queryByTestId('budget_warning_note')).toBeNull();
       expect(screen.queryByTestId('menu_advertencias_banner')).toBeNull();
     });
 
@@ -100,6 +113,7 @@ describe('MenuPage', () => {
       loaderSpy.mockResolvedValue(makeData({ presupuestoSemanaEuros: 100000, plan: base.plan && { ...base.plan, advertencias: [STALE] } }));
       await renderPage();
 
+      expect(screen.queryByTestId('budget_warning_note')).toBeNull();
       expect(screen.queryByTestId('menu_advertencias_banner')).toBeNull();
     });
 

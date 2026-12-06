@@ -33,6 +33,7 @@ const SAVED: SavedOnboardingProfile = {
     domingo: [],
   },
   nivel_experiencia: 'intermedio',
+  tiempo_max_semana_min: 45,
 };
 
 describe('profileToWizardData (FRESCO-806)', () => {
@@ -47,6 +48,8 @@ describe('profileToWizardData (FRESCO-806)', () => {
     expect(wizard.presupuestoSemanaEuros).toBe(90);
     expect(wizard.planningSelection.lunes).toEqual(['desayuno']);
     expect(wizard.planningSelection.domingo).toEqual([]);
+    // FRESCO-1385: the weekday limit comes back as the choice shown in the wizard.
+    expect(wizard.tiempoCocina).toBe('45');
   });
 
   test('a profile row holding only database defaults looks like a fresh wizard', () => {
@@ -71,6 +74,7 @@ describe('profileToWizardData (FRESCO-806)', () => {
       presupuesto_semana_euros: null,
       planning_selection: {},
       nivel_experiencia: null,
+      tiempo_max_semana_min: 30,
     } as unknown as SavedOnboardingProfile;
     const wizard = profileToWizardData(defaultsRow, ONBOARDING_INITIAL_STATE);
     expect(isWizardUntouched({ ...ONBOARDING_INITIAL_STATE, ...wizard }, ONBOARDING_INITIAL_STATE)).toBe(true);
@@ -82,7 +86,14 @@ describe('profileToWizardData (FRESCO-806)', () => {
 describe('Empezar does not overwrite what was saved (FRESCO-806)', () => {
   test('loading a saved profile into the wizard and saving it back changes nothing', () => {
     const payload = wizardToProfilePayload(profileToWizardData(SAVED, ONBOARDING_INITIAL_STATE));
-    expect(payload).toEqual({ ...SAVED, num_personas: 4 });
+    // FRESCO-1385: the weekend limit is not read back; a weekday of 45 minutes writes the weekend's one-hour floor.
+    expect(payload).toEqual({ ...SAVED, num_personas: 4, tiempo_max_finde_min: 60 });
+  });
+
+  test('an untouched wizard saves the limits the columns already default to, so the menu does not change (FRESCO-1385)', () => {
+    const payload = wizardToProfilePayload(ONBOARDING_INITIAL_STATE);
+    expect(payload.tiempo_max_semana_min).toBe(30);
+    expect(payload.tiempo_max_finde_min).toBe(60);
   });
 
   test('an untouched wizard would save defaults over it: this is the bug the pre-fill prevents', () => {

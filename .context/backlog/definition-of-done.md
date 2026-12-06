@@ -33,7 +33,7 @@ the missing evidence first, or accept the residue explicitly.
 
 | Ticket kind | "Done" means | Required evidence |
 |---|---|---|
-| **Defect** (`Error`) | the reproduction was reproduced, then is no longer reproducible after the fix | numbered repro steps **or** a documented rejection rationale (FRESCO-313); `Relates`/`parent` link to the regressed story/epic + a screenshot in `evidence` — HAR too for network/API defects (FRESCO-282); `severity` + `error_type` set, `root_cause` set at close (FRESCO-281); **the test that would have caught it is in the SAME PR as the fix**, not in a follow-up PR (FRESCO-797 / A6-T8: FRESCO-333 shipped with no test and its e2e landed in another PR, so a fix existed for days with nothing guarding it) |
+| **Defect** (`Error`) | the reproduction was reproduced, then is no longer reproducible after the fix | numbered repro steps **or** a documented rejection rationale (FRESCO-313); `Relates`/`parent` link to the regressed story/epic + evidence of the kind the defect has (FRESCO-282, refined by FRESCO-1372): a **screen** defect carries a screenshot attached to the card; a **data, catalog, security or integration** defect carries the query or the reproduction and its result, in the evidence field or a comment; a **network/API** defect carries a HAR. When the original was not captured, a screenshot of the corrected state is accepted if the comment says so; `severity` + `error_type` set, `root_cause` set at close (FRESCO-281); **the test that would have caught it is in the SAME PR as the fix**, not in a follow-up PR (FRESCO-797 / A6-T8: FRESCO-333 shipped with no test and its e2e landed in another PR, so a fix existed for days with nothing guarding it) |
 | **Data / backlog task** | the verification query returns **0** (or hits the stated target) | the exact query + its `0` result, pasted in a comment or the trail doc |
 | **Feature story** | every AC scenario is covered by a passing test, manual evidence, or an explicit `exempt:<reason>` | Stage 3 Spec Compliance Matrix with no `uncovered` rows (`/sprint-development`); Gherkin AC scenarios automated in the same PR unless the ADR-0018 budget clause applies (binding trigger: `test:e2e` wall-clock). **ADR accepted**: when the story implements a decision recorded as a `Proposed` ADR, that ADR is flipped to `Accepted` (dated, with the implementing commit) in the same PR, never left `Proposed` once the code is in production (FRESCO-835) |
 | **Flaky e2e scenario** (a `flaky` entry in the `test:e2e` job summary) | the scenario no longer needs its retry, or it is quarantined with a reason | one ticket per scenario listed by `scripts/e2e-flaky-budget.ts` (warns from 1 flaky per run, fails the job from 3; FRESCO-797 / A6-T7); the closing comment links a run where the scenario passed first try. `retries: 1` hides a flake, it does not fix it |
@@ -62,6 +62,11 @@ That is now **measured** instead of trusted: `bun run jira:closure-evidence` als
 over the same window, the defects (`Error`) resolved with no epic or no link, saying which
 of the two is missing, and exits 1 while there is any. Run it after a batch of closures,
 next to the closing-comment check; it must print 0 for both.
+
+The same run lists the defects resolved in the window with no Root Cause (`root_cause`, FRESCO-1354,
+audits 12 and 13 finding F6) and exits 1 while there is any: FRESCO-1300, 1302 and 1337 had closed
+without one because nothing measured it. It is forward only too. A wider window (`--days 90`) still lists
+15 older defects with no Root Cause, and they stay as they are for the same reason as above.
 
 **The history is not repaired.** On 2026-10-14, 136 of the 165 `Error` tickets had no
 `parent`, and none of the 136 was open. Closed work that nobody depends on is not worth 122

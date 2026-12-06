@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { MenuSemanalPersistido } from '@/lib/api/meal-plan';
 import type { MarkedDish } from '@/lib/menu/pro-would-have-excluded';
 import Link from 'next/link';
@@ -12,16 +13,19 @@ interface MenuNoticesProps {
   isAnonymous: boolean
   /** FRESCO-1027: dishes of this menu that Pro would not have served again (Free only, empty otherwise). */
   proPreview: readonly MarkedDish[]
+  /** FRESCO-1340: the budget note, only when there is a budget warning. */
+  budgetNote?: ReactNode
 }
 
-/** Guest "save your menu" banner, plan warnings, the Pro preview for Free and the learning explanation for Pro, in that order. */
-export function MenuNotices({ plan, isAnonymous, proPreview }: MenuNoticesProps) {
-  if (!(isAnonymous || (plan.advertencias && plan.advertencias.length > 0) || plan.explicacionAprendizaje || proPreview.length > 0)) {
+/** Guest "save your menu" banner, plan warnings, the budget note, the Pro preview for Free and the learning explanation for Pro, in that order. */
+export function MenuNotices({ plan, isAnonymous, proPreview, budgetNote }: MenuNoticesProps) {
+  if (!(isAnonymous || (plan.advertencias && plan.advertencias.length > 0) || budgetNote || plan.explicacionAprendizaje || proPreview.length > 0)) {
     return null;
   }
 
   return (
-    <div className="space-y-4">
+    // `empty:hidden`: closing the budget note can leave nothing inside, and the box must not keep its margin.
+    <div className="space-y-4 empty:hidden">
       {isAnonymous && (
         <Card data-testid="guest_save_menu_banner" className="border-2 border-primary">
           <CardContent className="flex flex-col items-start gap-3 text-body-sm sm:flex-row sm:items-center sm:justify-between">
@@ -38,6 +42,8 @@ export function MenuNotices({ plan, isAnonymous, proPreview }: MenuNoticesProps)
         title="Sobre tu menú de esta semana"
         data-testid="menu_advertencias_banner"
       />
+
+      {budgetNote}
 
       <ProWouldHaveExcludedNotice dishes={proPreview} />
 

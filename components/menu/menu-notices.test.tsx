@@ -22,6 +22,12 @@ describe('MenuNotices (FRESCO-1027)', () => {
     expect(container.firstChild).toBeNull();
   });
 
+  test('FRESCO-1340: paints the budget note even with nothing else to say', () => {
+    renderWithProviders(<MenuNotices plan={planWith()} isAnonymous={false} proPreview={[]} budgetNote={<p>presupuesto</p>} />);
+
+    expect(screen.getByText('presupuesto')).toBeTruthy();
+  });
+
   test('a Free user with a matching dish sees the Pro preview', () => {
     renderWithProviders(<MenuNotices plan={planWith()} isAnonymous={false} proPreview={[DISH]} />);
 

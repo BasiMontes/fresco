@@ -2,7 +2,7 @@
 id: project
 title: "Project instructions"
 load_when: "anything specific to this project: its own rules, conventions, exceptions and its reading of shared doctrine"
-triggers: ["bit[aá]cora", "feature[- ]?map", "git:promote", "promot(e|ion)", "promoci[oó]n"]
+triggers: ["bit[aá]cora", "feature[- ]?map", "git:promote", "promot(e|ion)", "promoci[oó]n", "\\bhandoff\\b", "\\brelevo\\b"]
 paths: [".context/bitacora.md"]
 ---
 
@@ -36,6 +36,22 @@ Whatever `git_strategy.policy.direct_push_to_protected` resolves to, a promotion
 
 `.mcp.json` launches the Supabase MCP with `--read-only --project-ref=<db_project_ref of .agents/project.yaml>` and an exact package version (FRESCO-1017). Reads (`execute_sql` with a `SELECT`, `list_tables`, `get_advisors`, `query_logs`, `list_migrations`) work; `apply_migration`, `deploy_edge_function` and any write do not. A schema change goes through the Supabase CLI (`stack.database.migrations_tool: supabase-cli`: `supabase db push --linked`, dry run first), and an Edge Function deploys from CI. Account tools (`list_projects`) are off because the server is project-scoped. The pins live in `cli/lib/agent-compatibility-contracts.ts` (on `updater.protected_paths`) and `scripts/mcp-pinned-versions.test.ts` fails on an unpinned package, so a bump is a reviewed diff there plus the three MCP configs.
 
+## Agent discipline: read the destination, keep deviations, get a clean-context review
+
+<!-- binds-in-section: project-owned discipline rules from audits 12 and 13 (FRESCO-1353); Rule #16 carries the read-the-destination principle, and the review record they name is the `## Spec compliance` of `/sprint-development` Stage 3 -->
+
+### Read the destination before saying something is protected (narrows Rule 16)
+
+Before saying that a change, a line or a file is protected, kept or safe, read it where it lives: `git show origin/main:<file>` for a file on `main`, the host setting for a branch rule, the deployed page for something served. A local branch, a handoff note or the memory of an earlier check is not the destination. It applies to the cleanup before an audit, to deleting a branch, and to any closing: a session that cleaned up on 2026-12-01 called a copyright line protected without reading `main`, where the same change had already landed.
+
+### A deviation noted in a handoff is copied where git sees it
+
+A handoff under `.session/` is git-ignored, so a deviation from a project rule that only the handoff holds disappears with the session. When a handoff notes one (a skill not loaded, a gate skipped, a rule bent for the session), the session also writes it in `.context/bitacora.md` or in the description of the PR it affected: the rule bent, why, and who was told. The 2026-12-01 interface cards loaded only `frontend-design` instead of the design set of Rule 14, and that deviation is recorded in the log.
+
+### A PR that touches payments, migrations or authentication gets a clean-context review
+
+A session that wrote a diff does not review it alone: the audits of 2026-12 found that agent sessions wrote nearly every commit of their window, so no second pair of eyes exists unless the workflow makes one. A PR of any type whose diff touches payments, a database migration or authentication is reviewed by a reviewer with fresh context: a subagent, or a session that did not write the diff. The paths of the three areas are `CLEAN_CONTEXT_PATHS` in `scripts/check-pr-spec-compliance.ts`, the one list the `spec-compliance` check enforces (FRESCO-1368). The verdict goes in the PR description as the `Review:` line of `## Spec compliance`, written `Review: clean-context (<reviewer>): <verdict>`, with each finding and its decision. The check fails the PR without that mark. It reads the mark and cannot prove who reviewed, and it runs on PRs, so a direct push to a protected branch skips it. The reviewer proposes and does not apply. A fresh-eyes pass by the session that wrote the diff does not satisfy this rule for these three areas.
+
 ## Browser support (read by `modern-web-guidance`)
 
 Decided by the owner on 2026-11-17 after the `modern-web-guidance` skill asked for a documented policy. The baseline target is the `browserslist` key of `package.json`; the policy below says how new web-platform features relate to it.
@@ -58,9 +74,9 @@ Append one entry to `.context/bitacora.md` ONLY when a session completes a Jira 
 - **Rotate** when the file passes 50 entries: `mv` it to `.context/bitacora-<range>.md` and restart `bitacora.md` with its header plus the last ~15 entries, never empty.
 - The parent `CLAUDE.md` and `AGENTS.md` ("Session logging") point here as the source of truth for the trigger. If one says "every session", that is drift: fix it toward this section.
 
-## Feature map sync: `business-feature-map.md`
+## Feature map sync: the business feature map
 
-Update the business feature map ONLY when an entire Epic closes or a major new business capability ships. Never for bugs, refactors or UI tweaks.
+The map is the HTML one inside the `business-feature-context` skill (read it with `bun run context:map business-feature-context`); the old `.context/business/business-feature-map.md` is superseded (FRESCO-1274) and is never updated. Update the business feature map ONLY when an entire Epic closes or a major new business capability ships. Never for bugs, refactors or UI tweaks.
 
 <!-- binds-in-section: project-owned trigger for the feature map; no shared rule carries it -->
 

@@ -26,6 +26,22 @@ beforeEach(() => { useOnboardingStore.getState().reset(); });
 afterEach(() => { useOnboardingStore.getState().reset(); });
 
 describe('OnboardingStepHousehold', () => {
+  test('asks how long to cook on a weekday and starts on 30 minutes, the value that keeps the menu unchanged (FRESCO-1385)', () => {
+    renderStep();
+    expect(screen.getByRole('heading', { level: 2, name: '¿Cuánto tiempo quieres cocinar un día entre semana?' })).toBeInTheDocument();
+    expect(screen.getByTestId('tiempo_cocina_group_option_30')).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByTestId('tiempo_cocina_group_hint')).toHaveTextContent('te avisamos al generar el menú');
+  });
+
+  test('choosing a time writes the choice to the store, including no limit (FRESCO-1385)', async () => {
+    renderStep();
+    const user = setupUser();
+    await user.click(screen.getByTestId('tiempo_cocina_group_option_15'));
+    expect(useOnboardingStore.getState().tiempoCocina).toBe('15');
+    await user.click(screen.getByTestId('tiempo_cocina_group_option_sin_limite'));
+    expect(useOnboardingStore.getState().tiempoCocina).toBe('sin_limite');
+  });
+
   test('shows the stored household size and an empty optional budget', () => {
     renderStep();
     expect(screen.getByTestId('adultos_input')).toHaveValue(2);
@@ -61,7 +77,7 @@ describe('OnboardingStepHousehold', () => {
 
   test('says household size changes the menu, with the right head count', () => {
     renderStep();
-    expect(screen.getByTestId('household_effect_hint')).toHaveTextContent('Esto cambia tu menú');
+    expect(screen.getByTestId('household_effect_hint')).toHaveTextContent('Esto cambia tu lista y tu gasto');
     expect(screen.getByTestId('household_effect_hint')).toHaveTextContent('2 personas');
   });
 
@@ -74,12 +90,12 @@ describe('OnboardingStepHousehold', () => {
   test('with children, says how much each one counts', () => {
     useOnboardingStore.getState().setNinos(2);
     renderStep();
-    expect(screen.getByTestId('household_effect_hint')).toHaveTextContent('Esto cambia tu menú: las cantidades y el coste cuentan cada niño como 0,7 raciones de adulto.');
+    expect(screen.getByTestId('household_effect_hint')).toHaveTextContent('Esto cambia tu lista y tu gasto: las cantidades y el coste cuentan cada niño como 0,7 raciones de adulto.');
   });
 
   test('without children, names the household as before', () => {
     renderStep();
-    expect(screen.getByTestId('household_effect_hint')).toHaveTextContent('Esto cambia tu menú: las cantidades y el coste se calculan para 2 personas.');
+    expect(screen.getByTestId('household_effect_hint')).toHaveTextContent('Esto cambia tu lista y tu gasto: las cantidades y el coste se calculan para 2 personas.');
   });
 
   test('the budget shows an EUR suffix and a per-person help line once filled', () => {

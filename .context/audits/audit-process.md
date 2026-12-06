@@ -103,6 +103,30 @@ measured with `git log --all` on 2026-11-23.
 
 Both are closed at the source. Nothing is done to the history.
 
+**Pull requests without a review record (FRESCO-1349, audits 12 and 13, finding F3).** Nineteen
+`feat` or `fix` pull requests, from #1121 to #1148, merged without a `## Spec compliance` section,
+because the check that requires it (FRESCO-1348) did not exist yet. Three of them touched a risk area
+(#1141 the Stripe webhook, #1137 a migration on the shared database with the household editor, #1133 the
+child serving in the shopping list and the cost) and got an independent review from a reviewer with fresh
+context after the fact: the verdict, with each finding and the decision on it, is a comment on each of the
+three. The other 16 are accepted as history, grouped by what they changed (the file lists were read on
+2026-12-02):
+
+| Group | Pull requests | Why accepted |
+|---|---|---|
+| Recipe catalogue data | #1124, #1126, #1128, #1130, #1132 | Each carries one migration that only updates recipe rows (no DDL), with the owner's approval of the texts or the table on 2026-11-30 written in its header; four change a row only while it still holds the old value. Applied once and finished. #1126 is the one that touches integrity (it sets `app.mpr_trusted_write` and moves menu slots, three in total, all of test accounts, per its own header); it is the weakest acceptance of the sixteen and a review today could change nothing in what ran |
+| Catalogue guard and photos | #1123, #1125 | No migration. Scripts (photo replacement; a check for repeated recipe names) with their own tests, and one DB unit test |
+| Shopping-list aisles | #1136 | Adds ingredient names to an aisle table of one Edge Function, with a test that every catalogue name is covered |
+| Screens, copy and layout | #1129, #1142, #1144, #1145, #1146, #1147, #1148 | None touches payments, a migration or authentication. They change what a person sees; the smallest, #1148, is a one-line layout change with no test |
+| CI | #1121 | Test infrastructure (the CI workflow and the test user factory), no application behaviour |
+
+The three reviews found no blocker. Their legitimate findings are the cards FRESCO-1358, FRESCO-1359 and
+FRESCO-1360, under the remediation epic of audits 12 and 13.
+
+No pull request of the sixteen is reviewed retroactively: they have been in production since, and the check of
+FRESCO-1348 stops the gap from reopening. The rule for payments, migrations and authentication that applies from now on
+is in `.agents/instructions/agent-project.md`.
+
 ## 3. Hard definition of "Finalizada" (DoD)
 
 A ticket does **not** move to `Finalizada` until the problem that created it is
@@ -168,8 +192,9 @@ checks it forward only, from the day the convention started, and never backfills
 project = FRESCO AND created >= "2026-11-24" AND status not in (Aplazada, Rechazos) AND description !~ "Criterio de cierre"
 ```
 
-It must return **0**. Run it with `acli jira workitem search --jql '<query>'` in every audit pass and fix whatever
-it lists. Jira's text search is fuzzy: it can miss a card that mentions the words without the section, so a 0
+It must return **0**. `bun run jira:closure-evidence` runs this same query (it reads it from this section) and exits 1
+when it lists a card (FRESCO-1351); run it in every audit pass, or the query by hand with
+`acli jira workitem search --jql '<query>'`, and fix whatever it lists. Jira's text search is fuzzy: it can miss a card that mentions the words without the section, so a 0
 is a screen, not a proof.
 
 `Verificación` is not a closing-criteria heading. Where cards use it, it holds a measurement taken after the work
@@ -190,6 +215,14 @@ registry; `bun run chaos:stripe-stall` must give up inside the agreed limit; and
 weakness are written down. The audit then reads that row: dated in the same week as the pass, it counts; older or
 missing is a finding. A pass without it leaves resilience unmeasured, the same way the e2e wall-clock was before
 `bun run ci:e2e-wallclock`.
+
+**An off-cycle pass** (one outside the regular cadence, such as audit 13, which re-ran the commit of audit 12 the
+same day) does not run the chaos exercise, and an old or missing row is not a finding for it. The auditor reads the last
+row of the registry, says how old it is and which regular pass it belongs to, and leaves the exercise to the next regular
+pass. Why: the exercise needs the local stack and a working session, and an off-cycle pass looks at a commit that a regular
+pass has covered or will cover. The exception is a pass opened because of a change to what the exercise measures (the
+Stripe limits, how the Edge Functions fail, the database restart path): it runs the affected experiments and writes their
+row (FRESCO-1357, audits 12 and 13, findings F10 and F11). The owner confirmed this rule on 2026-12-02.
 
 ---
 
@@ -222,6 +255,21 @@ the file by hand (audit 11 had to, and its first figures were wrong). The two St
 runs it too and reports which mode (test or live) the loaded key vouches for. A scenario that names a script as its guard is
 only as current as the last time that script was run. The rule and the convention live in
 [`.context/qa/README.md`](../qa/README.md), section "Staleness recipe".
+
+---
+
+## 9. The LCP budget
+
+Each pass dispatches the `lcp-budget` workflow by hand on the staging URL and reads its output as a **notice, never a
+blocker** (FRESCO-1374, audit 14 F7): `gh workflow run lcp-budget.yml --ref staging -f url=https://fresco-pre.vercel.app/`.
+The workflow measures cold runs of the page under slow-4G and 4x CPU throttling and compares the median with the budget,
+so it is the only measurement of the landing that does not depend on a warm browser. It was left out of the fixed checks
+and went unrun from 2026-10-01 to 2026-12-02, while the landing changed its video and its menu screenshot. The audit reports
+the median, the budget and the individual runs the log printed, and says when a single run sits near the budget.
+
+It is a manual check on purpose: scheduled workflows in this repository run hours late (FRESCO-951), and a landing that
+changes rarely does not need a daily run. A change to the landing hero, video or main image in between is a reason to
+dispatch it earlier.
 
 ---
 

@@ -39,4 +39,33 @@ describe('householdServings', () => {
       }
     }
   });
+
+  // FRESCO-1360 (review of #1133): the loop above never goes past 10 people and always has `num_personas`, so the
+  // maximum, the minimum and the default were never compared. Changing one of them in only one copy kept it green.
+  test('the two copies also agree where the limits and the default apply', () => {
+    const profiles = [
+      null,
+      undefined,
+      {},
+      { num_personas: null },
+      { num_personas: 500 },
+      { num_personas: 0 },
+      { num_personas: -3 },
+      { num_personas: 2, adultos: 40, ninos: 0 },
+      { num_personas: 2, adultos: 40, ninos: 40 },
+      { num_personas: 4, adultos: null, ninos: 2 },
+      { num_personas: 3, adultos: 2, ninos: -1 },
+      { adultos: 1, ninos: 0 },
+    ];
+
+    for (const profile of profiles) {
+      expect(functionServings(profile), JSON.stringify(profile)).toBe(householdServings(profile));
+    }
+
+    // The list must keep reaching all three limits, or a change to the profiles could quietly stop covering one.
+    const reached = new Set(profiles.map(profile => householdServings(profile)));
+    expect(reached.has(2), 'the default').toBe(true);
+    expect(reached.has(10), 'the maximum').toBe(true);
+    expect(reached.has(1), 'the minimum').toBe(true);
+  });
 });

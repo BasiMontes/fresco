@@ -140,6 +140,8 @@
     {
       "prompt": "the router keeps missing these prompts, tune the triggers of that instruction section",
       "expect": ["harnesses"]
-    }
+    },
+    { "prompt": "write the handoff for the next session", "expect": ["project"] },
+    { "prompt": "haz el relevo para la próxima sesión", "expect": ["project"] }
   ]
 }

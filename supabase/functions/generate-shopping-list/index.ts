@@ -36,6 +36,9 @@ Deno.serve(async (req: Request) => {
   const preflight = handleCorsPreflight(req)
   if (preflight) return preflight
 
+  // FRESCO-1358: set while a refresh holds the stale flag it cleared, so a failure can put it back.
+  let putStaleFlagBack: (() => Promise<void>) | null = null
+
   try {
     // 1. Auth (NFR-SEC-1)
     const authHeader = req.headers.get('Authorization')!
@@ -65,12 +68,37 @@ Deno.serve(async (req: Request) => {
     // With `refresh` (FRESCO-1010), the list MUST exist: it is rebuilt in place below.
     const { data: existingList } = await supabase
       .from('shopping_lists')
-      .select('id, items')
+      .select('id, items, desactualizada_desde')
       .eq('meal_plan_id', meal_plan_id)
       .maybeSingle()
 
     if (existingList && !refresh) throw new HttpError('Ya existe una lista para este plan', 409)
     if (!existingList && refresh) throw new HttpError('No hay lista que actualizar para este plan', 404)
+
+    // 4.5. (FRESCO-1358) A refresh clears the stale flag BEFORE it reads anything it rebuilds from, and leaves the flag
+    // alone when it writes the result. The triggers keep the first moment of staleness (`coalesce`), so while a list is
+    // already stale a change that lands during the rebuild cannot be told apart from the one that started it, and a flag
+    // cleared at the end would erase it: the list would be built from the old household or plan and show no banner.
+    // Cleared first, a change after this point sets the flag again and survives; the worst case is a banner for a change
+    // the rebuild already included, never a missing one. A list that is not stale has no flag to clear.
+    const staleSince: string | null = refresh && existingList ? (existingList.desactualizada_desde ?? null) : null
+    if (existingList && staleSince) {
+      const { error: clearError } = await supabase
+        .from('shopping_lists')
+        .update({ desactualizada_desde: null })
+        .eq('id', existingList.id)
+      if (clearError) throw new HttpError('Error actualizando la lista de compra', 500)
+
+      // If the refresh fails from here on, the list is still out of date: put its first moment back, but only while
+      // the flag is still empty, so a newer change that set it meanwhile is not overwritten by an older moment.
+      putStaleFlagBack = async () => {
+        await supabase
+          .from('shopping_lists')
+          .update({ desactualizada_desde: staleSince })
+          .eq('id', existingList.id)
+          .is('desactualizada_desde', null)
+      }
+    }
 
     // 5. Household servings (2 if the profile lookup comes back empty). Children count as less than an adult
     // (QAFRESCO-35), and the result stays between 1 and 10 whatever is stored (FRESCO-382).
@@ -115,7 +143,8 @@ Deno.serve(async (req: Request) => {
     // Gemini call could, so no retry loop needed.
     const listaData = classifyShoppingList(ingredientesConsolidados)
 
-    // 10. Refresh: keep what the person did on the old list and clear the stale flag (FRESCO-1010)
+    // 10. Refresh: keep what the person did on the old list (FRESCO-1010). The stale flag was cleared in 4.5 and is not
+    // written here (FRESCO-1358).
     if (refresh && existingList) {
       const pasillos = mergeRefreshedList((existingList.items ?? []) as ShoppingListPasillo[], listaData.pasillos)
       const coste = costeDeLista(pasillos)
@@ -125,10 +154,10 @@ Deno.serve(async (req: Request) => {
           items: pasillos,
           coste_estimado_min: coste.min,
           coste_estimado_max: coste.max,
-          desactualizada_desde: null,
         })
         .eq('id', existingList.id)
       if (refreshError) throw new HttpError('Error actualizando la lista de compra', 500)
+      putStaleFlagBack = null
 
       const refreshed: GenerateShoppingListResponse = {
         shopping_list_id: existingList.id,
@@ -171,6 +200,13 @@ Deno.serve(async (req: Request) => {
     }
     return jsonResponse(response, { req })
   } catch (err) {
+    if (putStaleFlagBack) {
+      try {
+        await putStaleFlagBack()
+      } catch {
+        // The error to report is the one that stopped the refresh, not this best-effort restore.
+      }
+    }
     return toErrorResponse(err, { req, fnName: FN_NAME })
   }
 })

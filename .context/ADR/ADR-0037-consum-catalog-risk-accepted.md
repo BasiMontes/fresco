@@ -74,6 +74,15 @@ Consum prices stop showing 30 days after the date the generated file carries (FR
 - **Revocation.** One more step than before: besides the registry line, disable the workflow (`docs/workflows/supermarket-data-withdrawal.md`). If Consum answers no, asks us to stop or blocks the generator, both go.
 - **Review.** The review date of the 2026-10-09 update, 2026-11-06, passed without a recorded review. A new date is the founder's to set; it is not set here.
 
+## Update 2026-12-01 (FRESCO-1350): the missed review is read, risk kept, next review dated
+
+The review date of the 2026-10-09 update, 2026-11-06, passed with nobody reading the risk again; the weekly refresh of the previous update kept running in the meantime (audits 12 and 13, finding F2). On 2026-12-01 the founder decided to keep the risk, so the Decision stays `riesgo-aceptado`.
+
+- **Decision.** Keep showing Consum prices and links, and keep the weekly refresh, under `riesgo-aceptado`. Nothing changes in scope: read catalog and price data only, shown inside Fresco, no resale, no cart.
+- **Review date.** 2026-12-23, tracked by FRESCO-1344 (due the same day), or earlier if Consum answers the 2026-09-29 request (FRESCO-764) or sends any objection. The review reads the weekly refresh runs since this update, any reply from Consum, and whether the lawyer's opinion required before public launch is still pending.
+- **So the date cannot pass unseen again.** `bun run adr:check` now warns about an Accepted ADR whose latest `Review date` line is in the past. A review that keeps the risk records the next date in a new update, and the warning clears.
+- **Revocation.** Unchanged: the registry line in `lib/grocery/supermarket/registry.ts` plus disabling `.github/workflows/refresh-consum-catalog.yml` (`docs/workflows/supermarket-data-withdrawal.md`).
+
 ## Alternatives considered
 
 - **Keep Consum out of the registry and drop its prices at step 3.** Safest legally and fully reversible, but removes a price the app shows today and weakens the "real prices" promise for users near a Consum store.

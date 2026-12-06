@@ -1,14 +1,13 @@
 'use client';
 
 import type { UserProfile } from '@schemas';
-import { ChevronsUpDown, User as UserIcon } from 'lucide-react';
+import { ChevronsUpDown, CircleHelp, LogOut, Settings, Sparkles, User as UserIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { GuestLogoutDialog } from '@/components/layout/guest-logout-dialog';
 import { ProCheckoutSummary } from '@/components/profile/pro-checkout-summary';
 import { useProCheckout } from '@/components/profile/use-pro-checkout';
-import { Button } from '@/components/ui/button';
 import { Popover } from '@/components/ui/popover';
 import { signOut } from '@/lib/client-api/auth';
 import { PLAN_LABELS } from '@/lib/plan-labels';
@@ -23,6 +22,14 @@ import { cn } from '@/lib/utils';
  * the package version expecting it to stay internal.
  */
 const APP_VERSION_LABEL = 'FRESCO APP V1.0';
+
+/**
+ * FRESCO-1339 — one row shape for every entry of the account menu, so icons and
+ * labels share a left edge and a height. Kept as plain strings, not `cn()`,
+ * which drops `text-label` next to a text colour.
+ */
+const MENU_ROW = 'flex min-h-[44px] w-full items-center gap-3 rounded-card px-3 py-2 text-left text-label transition-colors hover:bg-neutral-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary';
+const MENU_ICON = 'size-4 shrink-0';
 
 /**
  * Shared shape for the signed-in user's account info (FRESCO-82), threaded
@@ -262,26 +269,24 @@ export function SidebarAccount({ nombre, email, plan, isAnonymous, collapsed = f
           <div role="separator" className="my-1 border-t border-border" />
 
           {showProUpsell && (
-            <div className="px-2 py-1">
-              <Button
-                type="button"
-                variant="action"
-                size="sm"
-                data-testid="upgrade_to_pro_button"
-                className="w-full"
-                onClick={() => closeMenuThen(checkout.openSummary)}
-              >
-                Mejorar plan
-              </Button>
-            </div>
+            <button
+              type="button"
+              data-testid="upgrade_to_pro_button"
+              className={`${MENU_ROW} text-text`}
+              onClick={() => closeMenuThen(checkout.openSummary)}
+            >
+              <Sparkles aria-hidden="true" className={`${MENU_ICON} text-accent-2-700`} />
+              Mejorar plan
+            </button>
           )}
 
           <Link
             href="/profile"
             data-testid="popover_item_perfil"
             onClick={() => setIsMenuOpen(false)}
-            className="flex items-center rounded-card px-3 py-2 text-label text-text hover:bg-neutral-100"
+            className={`${MENU_ROW} text-text`}
           >
+            <UserIcon aria-hidden="true" className={MENU_ICON} />
             Perfil
           </Link>
 
@@ -289,8 +294,9 @@ export function SidebarAccount({ nombre, email, plan, isAnonymous, collapsed = f
             href="/profile"
             data-testid="popover_item_configuracion"
             onClick={() => closeMenuThen(() => useAccountModalStore.getState().request('configuracion'))}
-            className="flex items-center rounded-card px-3 py-2 text-label text-text hover:bg-neutral-100"
+            className={`${MENU_ROW} text-text`}
           >
+            <Settings aria-hidden="true" className={MENU_ICON} />
             Configuración
           </Link>
 
@@ -300,24 +306,24 @@ export function SidebarAccount({ nombre, email, plan, isAnonymous, collapsed = f
             href="/profile"
             data-testid="popover_item_faq"
             onClick={() => closeMenuThen(() => useAccountModalStore.getState().request('faq'))}
-            className="flex items-center rounded-card px-3 py-2 text-label text-text hover:bg-neutral-100"
+            className={`${MENU_ROW} text-text`}
           >
+            <CircleHelp aria-hidden="true" className={MENU_ICON} />
             FAQ
           </Link>
 
-          <Button
+          <button
             type="button"
-            variant="ghost"
             aria-label={isAnonymous ? 'Cerrar sesión (perderás tu menú generado)' : 'Cerrar sesión'}
             data-testid="sidebar_logout_button"
             disabled={isLoggingOut}
             aria-busy={isLoggingOut}
             onClick={() => closeMenuThen(() => (isAnonymous ? setShowGuestConfirm(true) : void handleLogout()))}
-            className="w-full justify-start px-3 text-error hover:bg-neutral-100"
+            className={`${MENU_ROW} text-error disabled:pointer-events-none disabled:opacity-65`}
           >
-            {/* FRESCO-849: text only like the other entries; red and last say it is the way out. */}
+            <LogOut aria-hidden="true" className={MENU_ICON} />
             Cerrar sesión
-          </Button>
+          </button>
         </Popover>
       </div>
 

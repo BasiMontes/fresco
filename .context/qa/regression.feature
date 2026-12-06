@@ -873,19 +873,21 @@ Característica: Flujo completo de usuario en Fresco
 
   @panel-inicio @verificado-manual-2026-08-03 @automatizado
   # Automatizado: tests/steps/panel-inicio.steps.ts (FRESCO-355)
-  Escenario: La sugerencia de Calendario en Inicio lleva directo al plan semanal
-    Dado que el usuario está en /menu (Inicio) y ve el banner de sugerencia
-    Cuando toca el botón "Ver mi plan semanal"
+  Escenario: Desde Inicio se llega al plan semanal por la navegación, sin tarjeta de sugerencia
+    Dado que el usuario está en /menu (Inicio)
+    Cuando toca "Calendario" en la navegación
     Entonces es llevado directamente a /calendar
+    # Reescrito 2026-12-01 (FRESCO-1341): se retira la tarjeta "Ver mi plan semanal" (FRESCO-56).
 
   @panel-inicio @edge-case @verificado-manual-2026-08-03 @solo-manual
   # @solo-manual (FRESCO-1260): verificación visual puntual de copia, maquetación o estado vacío, sin lógica propia; automatizarla no compensa el tiempo del job test:e2e (ADR-0018). Re-comprobar a mano cuando se toque esa pantalla.
 # Cubierto por: components/menu/menu-no-plan-view.test.tsx
-# Tests: "does not show the Calendar suggestion banner, because there is no plan to resume"
-  Escenario: El banner de sugerencia de Calendario no se muestra si no existe un menú generado todavía
+# Tests: "leads with the empty state and the generate button"
+  Escenario: Sin menú generado, Inicio muestra el estado vacío con su botón de generar
     Dado que el usuario no tiene un menú generado para esta semana
     Cuando abre /menu (Inicio)
-    Entonces ve el estado vacío con su botón de generar, y no el banner "Retoma la organización de tu semana"
+    Entonces ve el estado vacío con su botón de generar
+    # Reescrito 2026-12-01 (FRESCO-1341): la tarjeta de sugerencia ya no existe en ningún estado.
     # Reescrito 2026-11-25 (FRESCO-1289): FRESCO-297 invirtió el comportamiento; sin menú el banner implica un plan que retomar, así que solo se muestra en Inicio con plan.
 
   @panel-inicio @verificado-manual-2026-08-03 @automatizado
@@ -911,6 +913,13 @@ Característica: Flujo completo de usuario en Fresco
     # FRESCO-792 (audit-6 A6-P5): las tarjetas "Ahorro orientativo" (~15€) y
     # "Tiempo recuperado" (~3h) eran placeholders sin fuente iguales para todos
     # los usuarios y se retiraron. Sin menú no se muestra ninguna cifra.
+
+  @panel-inicio @automatizado
+  # Automatizado: tests/steps/panel-inicio.steps.ts (FRESCO-1340)
+  Escenario: El aviso de presupuesto se puede cerrar y queda en un icono de información
+    Dado que el usuario tiene un menú que supera su presupuesto semanal
+    Cuando cierra el aviso de presupuesto en Inicio y recarga
+    Entonces no vuelve el aviso y un icono de información junto al gasto enseña el mensaje
 
   @panel-inicio @verificado-manual-2026-08-03 @automatizado
   # Automatizado: tests/steps/panel-inicio.steps.ts (FRESCO-355)

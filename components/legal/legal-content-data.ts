@@ -25,6 +25,14 @@ export const COOKIE_TABLE: CookieTableRow[] = [
     type: 'Técnica',
   },
   {
+    // FRESCO-1340: `lib/menu/budget-warning-preference.ts`.
+    name: 'budget_warning_dismissed',
+    provider: 'Fresco',
+    purpose: 'Recordar en qué semanas cerraste el aviso de presupuesto',
+    duration: '35 días',
+    type: 'Técnica',
+  },
+  {
     name: 'sb-<ref>-auth-token',
     provider: 'Supabase',
     purpose: 'Mantener tu sesión iniciada',

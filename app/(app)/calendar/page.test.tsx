@@ -154,14 +154,16 @@ describe('CalendarPage budget warning', () => {
   const stored = (advertencias: string[]) => planSpy.mockResolvedValue(makePlan((plan) => { plan.advertencias = advertencias; }));
   // Text, not the node: a failed matcher on a DOM node dumps the whole window and hangs the run.
   const banner = () => screen.queryByTestId('calendar_advertencias_banner')?.textContent ?? '';
+  const note = () => screen.queryByTestId('budget_warning_note')?.textContent ?? '';
 
   test.each([['the current week', undefined], ['next week', nextWeek]])('warns when the menu of %s is over the budget', async (_name, semana) => {
     budgetSpy.mockResolvedValue(90);
 
     await renderPage(semana);
 
-    expect(banner()).toContain(warning('7.32'));
-    expect(snapshotSpy.mock.calls[0]?.[1]).toMatchObject({ mealPlanId: 'plan1', userId: 'user-1', shown: [warning('7.32')] });
+    expect(note()).toContain(warning('7,32'));
+    expect(banner()).toBe('');
+    expect(snapshotSpy.mock.calls[0]?.[1]).toMatchObject({ mealPlanId: 'plan1', userId: 'user-1', shown: [warning('7,32')] });
   });
 
   test('estimates with the household and the shopper profile, as the spend tile does', async () => {
@@ -178,8 +180,8 @@ describe('CalendarPage budget warning', () => {
 
     await renderPage(nextWeek);
 
-    expect(banner()).toContain(warning('7.32'));
-    expect(banner()).not.toContain('50.00');
+    expect(note()).toContain(warning('7,32'));
+    expect(note()).not.toContain('50.00');
     expect(banner()).toContain('Sin receta segura');
   });
 
@@ -189,7 +191,19 @@ describe('CalendarPage budget warning', () => {
 
     await renderPage();
 
+    expect(note()).toBe('');
     expect(banner()).toBe('');
+  });
+
+  test('FRESCO-1340: a week closed on this device shows the info icon instead of the note', async () => {
+    budgetSpy.mockResolvedValue(90);
+    headersState.cookies = { budget_warning_dismissed: nextWeek };
+
+    await renderPage(nextWeek);
+
+    expect(note()).toBe('');
+    expect(screen.queryByTestId('budget_warning_info')).not.toBeNull();
+    headersState.cookies = {};
   });
 
   test('leaves a past week as it was stored', async () => {
@@ -198,7 +212,7 @@ describe('CalendarPage budget warning', () => {
 
     await renderPage(lastWeek);
 
-    expect(banner()).toContain(warning('50.00'));
+    expect(note()).toContain(warning('50.00'));
     expect(snapshotSpy).not.toHaveBeenCalled();
   });
 });

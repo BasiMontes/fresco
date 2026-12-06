@@ -246,15 +246,15 @@ Jira / `.context/qa/regression.feature`, not re-listed here.
 
 ### 4.7 Home dashboard — `/menu`
 
-- **Purpose.** Landing screen inside the app. Greets the user, surfaces the week's plan entry point,
+- **Purpose.** Landing screen inside the app. Greets the user, surfaces today's meals,
   the learning-moat proof, and catalogue stats.
-- **Layout.** Greeting by name (`h2`) → `calendar-suggestion-banner` (opens `/calendar`) →
+- **Layout.** Greeting by name (`h2`) →
   `card-insight` "Fresco aprendió …" when `explicacionAprendizaje` is non-null →
   `available-recipes-card` (catalogue count) → `savings-estimate-cards` → `latest-recipes-section`
   (horizontal scroll row of `recipe-card`) → `no-menu-empty-state` when no plan exists.
 - **Tokens.** `card` + `card-insight` (accent-100/800 — the reserved learning token, real Pro data
-  only, never the scaffold mock — see §5-D) + `recipe-card`; `button` primary "Ver mi plan semanal"
-  (DEFECT-FRESCO-73); `horizontal-scroll-row` arrows use `primary` at full strength
+  only, never the scaffold mock — see §5-D) + `recipe-card`; no calendar shortcut card (removed by
+  FRESCO-1341: the calendar is reached from the navigation); `horizontal-scroll-row` arrows use `primary` at full strength
   (DEFECT-FRESCO-86/207/208); `icon` 2px.
 - **Components.** `components/menu/*`, `components/recipe/recipe-card.tsx`.
 - **Checklist.** [ ] insight card only renders on real learning data (FRESCO-21/22) · [ ] indicator
@@ -480,7 +480,9 @@ Jira / `.context/qa/regression.feature`, not re-listed here.
 - **Layout.** Desktop: `sidebar` on `primary` green background (`Logo negativo`), nav items with a
   pill highlight on the active item (`aria-current="page"` — TECHDEBT-FRESCO-40), `sidebar-account`
   block at the bottom (name + email + plan tag + logout; hierarchy per DEFECT-FRESCO-202;
-  no blank email — DEFECT-FRESCO-111/178). **Collapsible to a `w-16` icon rail (FRESCO-485):** a
+  no blank email — DEFECT-FRESCO-111/178). Its popover menu lists `Mejorar plan` (Free only), `Perfil`,
+  `Configuración`, `FAQ` and `Cerrar sesión` as left-aligned rows of one shape, each with a decorative
+  icon, amber (`accent-2-700`) only on `Mejorar plan` (FRESCO-1339). **Collapsible to a `w-16` icon rail (FRESCO-485):** a
   `PanelLeft*` toggle at the top (aligned with the logo, 44px, `aria-expanded`) switches the aside
   between `w-64` and `w-16`; the preference is a cookie (`lib/layout/sidebar-preference.ts`) read
   server-side in `app/(app)/layout.tsx` so the rail width is correct on the first byte. Collapsed:
@@ -721,7 +723,7 @@ stories) are listed at the end.
 | FRESCO-51 | Legal: read Terms / Privacy / contact | EPIC-FRESCO-49 Legal & Contact | 4.18 Legal modal | 4.3 Signup, 4.13 Profile, 4.1 Landing (footer) |
 | FRESCO-52 | Recover password: reset from the email link | EPIC-FRESCO-50 Password Recovery | 4.4 Forgot password | 4.5 Update password |
 | FRESCO-55 | Home: greet the user by name | EPIC-FRESCO-54 Home Panel | 4.7 Home | 4.17 App shell |
-| FRESCO-56 | Home: featured suggestion that opens the calendar | EPIC-FRESCO-54 Home Panel | 4.7 Home (`calendar-suggestion-banner`) | 4.8 Calendar |
+| FRESCO-56 | Home: featured suggestion that opens the calendar | EPIC-FRESCO-54 Home Panel | 4.7 Home (removed by FRESCO-1341) | 4.8 Calendar |
 | FRESCO-57 | Home: show the number of available recipes | EPIC-FRESCO-54 Home Panel | 4.7 Home (`available-recipes-card`) | — |
 | FRESCO-58 | Home: show weekly savings estimates | EPIC-FRESCO-54 Home Panel | 4.7 Home (`savings-estimate-cards`) | — |
 | FRESCO-59 | Home: show the latest added recipes | EPIC-FRESCO-54 Home Panel | 4.7 Home (`latest-recipes-section`) | 4.11 Recipe detail |

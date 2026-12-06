@@ -50,14 +50,6 @@ Given(/^que el usuario está en \/menu \(Inicio\)$/, async ({ page, request, tes
   await loginAndGoToInicio(page, testUser);
 });
 
-Given(/^que el usuario está en \/menu \(Inicio\) y ve el banner de sugerencia$/, async ({ page, request, testUserFactory }) => {
-  const testUser = await testUserFactory();
-  ctx.testUser = testUser;
-  await seedFullWeekMenu(request, testUser);
-  await loginAndGoToInicio(page, testUser);
-  await expect(page.getByTestId('calendar_suggestion_banner')).toBeVisible();
-});
-
 Given(/^que el usuario tiene alérgenos e ingredientes marcados en su perfil$/, async ({ request, testUserFactory }) => {
   const testUser = await testUserFactory();
   ctx.testUser = testUser;
@@ -89,6 +81,14 @@ Given(/^que Laura ve la sección de últimas recetas en Inicio$/, async ({ page,
   await expect(page.getByTestId('latest_recipes_section')).toBeVisible();
 });
 
+Given(/^que el usuario tiene un menú que supera su presupuesto semanal$/, async ({ page, request, testUserFactory }) => {
+  const testUser = await testUserFactory();
+  ctx.testUser = testUser;
+  await seedFullWeekMenu(request, testUser);
+  await setProfile(testUser, { presupuesto_semana_euros: 1 });
+  await loginAndGoToInicio(page, testUser);
+});
+
 // ── When ─────────────────────────────────────────────────────────────────
 
 When(/^abre \/menu \(Inicio\)$/, async ({ page }) => {
@@ -99,8 +99,9 @@ When(/^toca el icono de favoritos o el de notificaciones de la cabecera$/, async
   await page.getByTestId('favoritos_button').click();
 });
 
-When(/^toca el botón "Ver mi plan semanal"$/, async ({ page }) => {
-  await page.getByTestId('calendar_suggestion_banner').getByRole('link', { name: 'Ver mi plan semanal' }).click();
+When(/^toca "Calendario" en la navegación$/, async ({ page }) => {
+  await expect(page.getByRole('link', { name: 'Ver mi plan semanal' })).toHaveCount(0);
+  await page.getByRole('link', { name: 'Calendario', exact: true }).filter({ visible: true }).click();
 });
 
 When(/^toca la card$/, async ({ page }) => {
@@ -113,6 +114,12 @@ When(/^mira la sección de últimas recetas$/, async () => { /* asserted in Then
 
 When(/^toca "Ver todas"$/, async ({ page }) => {
   await page.getByTestId('latest_recipes_section').getByRole('link', { name: 'Ver todas' }).click();
+});
+
+When(/^cierra el aviso de presupuesto en Inicio y recarga$/, async ({ page }) => {
+  await page.getByTestId('budget_warning_close').click();
+  await expect(page.getByTestId('budget_warning_info')).toBeVisible();
+  await page.reload();
 });
 
 // ── Then ─────────────────────────────────────────────────────────────────
@@ -149,4 +156,12 @@ Then(/^ve una única estimación de gasto semanal, calculada a partir de su men�
 Then(/^ve las recetas agregadas más recientemente al catálogo, dentro de las que puede comer según su perfil$/, async ({ page }) => {
   await expect(page.getByTestId('latest_recipes_section')).toBeVisible();
   await expect(page.getByTestId('latest_recipes_section').getByRole('link')).not.toHaveCount(0);
+});
+
+Then(/^no vuelve el aviso y un icono de información junto al gasto enseña el mensaje$/, async ({ page }) => {
+  const info = page.getByTestId('savings_estimate_cards').getByTestId('budget_warning_info');
+  await expect(info).toBeVisible();
+  await expect(page.getByTestId('budget_warning_note')).toHaveCount(0);
+  await info.hover();
+  await expect(page.getByTestId('budget_warning_tooltip')).toContainText('El menú supera tu presupuesto semanal');
 });

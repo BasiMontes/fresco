@@ -306,3 +306,81 @@ describe('PreferencesForm — the household is not part of its save', () => {
     expect(Object.keys(payload).filter(key => ['num_personas', 'adultos', 'ninos'].includes(key))).toEqual([]);
   });
 });
+
+// FRESCO-1385: the longest a recipe may take. Free edits it too: the menu generator filters by it for every plan.
+describe('PreferencesForm — the cooking time', () => {
+  const tiempo = (value: string) => screen.getByTestId(`preferencia_tiempo_cocina_option_${value}`);
+  const checked = (element: HTMLElement) => element.getAttribute('aria-checked') === 'true';
+
+  test('shows the stored weekday limit as a choice, and 30 minutes when the profile has none', () => {
+    renderForm({ ...PREFERENCES, tiempo_max_semana_min: 15, tiempo_max_finde_min: 60 });
+    expect(checked(tiempo('15'))).toBe(true);
+    expect(checked(tiempo('30'))).toBe(false);
+  });
+
+  test('says the change counts for the menus generated from now on, not for the week already planned', () => {
+    renderForm();
+    expect(screen.getByTestId('preferencia_tiempo_cocina_aviso')).toHaveTextContent('el de esta semana no cambia');
+  });
+
+  test('a profile with no stored limit shows the 30-minute default', () => {
+    renderForm();
+    expect(checked(tiempo('30'))).toBe(true);
+  });
+
+  test('choosing a time makes the form saveable and a Free user can save it, with both limits', async () => {
+    const user = setupUser();
+    renderForm();
+    expect(saveButton().disabled).toBe(true);
+
+    await user.click(tiempo('45'));
+    expect(saveButton().disabled).toBe(false);
+    await user.click(saveButton());
+
+    await waitFor(() => expect(upsert).toHaveBeenCalledTimes(1));
+    const payload = upsert.mock.calls[0][0] as Record<string, unknown>;
+    expect(payload.tiempo_max_semana_min).toBe(45);
+    expect(payload.tiempo_max_finde_min).toBe(60);
+  });
+
+  test('"Sin límite" saves a number above any recipe in both limits', async () => {
+    const user = setupUser();
+    renderForm();
+
+    await user.click(tiempo('sin_limite'));
+    await user.click(saveButton());
+
+    await waitFor(() => expect(upsert).toHaveBeenCalledTimes(1));
+    const payload = upsert.mock.calls[0][0] as Record<string, unknown>;
+    expect(payload.tiempo_max_semana_min).toBe(999);
+    expect(payload.tiempo_max_finde_min).toBe(999);
+  });
+
+  test('going back to the stored choice undoes the change: the save button is off again', async () => {
+    const user = setupUser();
+    renderForm();
+
+    await user.click(tiempo('15'));
+    expect(saveButton().disabled).toBe(false);
+    await user.click(tiempo('30'));
+    expect(saveButton().disabled).toBe(true);
+  });
+
+  test('a save that does not touch the time sends neither limit, so a stale tab cannot undo a newer value', async () => {
+    const user = setupUser();
+    renderForm({ ...PREFERENCES, tiempo_max_semana_min: 15, tiempo_max_finde_min: 60 });
+
+    await user.click(dieta('Keto'));
+    await user.click(saveButton());
+
+    await waitFor(() => expect(upsert).toHaveBeenCalledTimes(1));
+    const payload = upsert.mock.calls[0][0] as Record<string, unknown>;
+    expect(Object.keys(payload).filter(key => key.startsWith('tiempo_max'))).toEqual([]);
+  });
+
+  test('a stored limit the app never writes is not dirty until the person picks another choice', () => {
+    renderForm({ ...PREFERENCES, tiempo_max_semana_min: 20, tiempo_max_finde_min: 60 });
+    expect(checked(tiempo('30'))).toBe(true);
+    expect(saveButton().disabled).toBe(true);
+  });
+});

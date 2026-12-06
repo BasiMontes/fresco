@@ -15,7 +15,8 @@
  *   - the SHA has no PR Check run on staging, or it is pending or not `success`
  *   - a commit in the range is signed with a placeholder identity (`*@example.com`)
  *   - a commit has no `(#PR)` in its subject and touches more than docs
- *     (`git_strategy.policy.docs_changes: direct-to-main-ok`)
+ *     (`git_strategy.policy.docs_changes: direct-to-main-ok`), unless its full SHA is in
+ *     `ACCEPTED_WITHOUT_PR` (FRESCO-1380: an owner-accepted commit that cannot get a PR)
  *   - `main` or `dev` would not be a pure fast-forward
  *
  *   - the SHA carries a migration the hosted project has not applied, or the hosted list
@@ -34,14 +35,12 @@
  * This script is project-owned, `bun run up` does not overwrite it.
  */
 
+import type { RunInfo } from './lib/staging-run';
+
 import process from 'node:process';
 
 import pc from 'picocolors';
-
-interface RunInfo {
-  status: string
-  conclusion: string | null
-}
+import { STAGING_WORKFLOW, stagingRunProblem } from './lib/staging-run';
 
 interface CommitInfo {
   sha: string
@@ -59,10 +58,12 @@ interface Problem {
 interface PromotionInput {
   runs: RunInfo[]
   commits: CommitInfo[]
+  /** Overrides `ACCEPTED_WITHOUT_PR`; tests pass their own so they do not depend on which entries are live. */
+  accepted?: Readonly<Record<string, string>>
 }
 
 const TARGETS = ['dev', 'main'] as const;
-const WORKFLOW = 'pr-check.yml';
+const WORKFLOW = STAGING_WORKFLOW;
 
 // ---------------------------------------------------------------------------
 // Pure helpers (unit-tested in git-promote.test.ts)
@@ -80,15 +81,32 @@ export function hasPullRequestRef(subject: string): boolean {
   return /\(#\d+\)\s*$/.test(subject);
 }
 
-function runProblem(runs: RunInfo[]): Problem | null {
-  const latest = runs[0];
-  if (!latest) { return { kind: 'run', message: `no ${WORKFLOW} run exists for this SHA on staging` }; }
-  if (latest.status !== 'completed') { return { kind: 'run', message: `latest ${WORKFLOW} run is ${latest.status}, not finished` }; }
-  if (latest.conclusion !== 'success') { return { kind: 'run', message: `latest ${WORKFLOW} run concluded ${latest.conclusion ?? 'unknown'}, not success` }; }
-  return null;
+/**
+ * Commits that reached `staging` with no `(#PR)` in the subject, cannot get one without rewriting pushed history,
+ * and the owner accepted in writing (FRESCO-1380). Keyed by the FULL SHA, so a later commit with the same subject
+ * or the same files is still refused, and only the pull-request check is waived: the identity check still runs.
+ * Delete an entry once its commit is in `main`, because it is then outside every promotion range.
+ */
+export const ACCEPTED_WITHOUT_PR: Readonly<Record<string, string>> = {};
+
+/** A commit the pull-request check would refuse: no `(#PR)` in the subject and more than docs. The one predicate behind the check and the accepted-by-name list. */
+function lacksPullRequest(commit: CommitInfo): boolean {
+  return !hasPullRequestRef(commit.subject) && !isDocsOnly(commit.files);
 }
 
-function commitProblems(commits: CommitInfo[]): Problem[] {
+/** The commits of a range that needed the exception and are named in `accepted`, for the dry run to print. */
+export function acceptedWithoutPr(commits: CommitInfo[], accepted: Readonly<Record<string, string>> = ACCEPTED_WITHOUT_PR): Array<{ sha: string, reason: string }> {
+  return commits
+    .filter(commit => lacksPullRequest(commit) && Object.hasOwn(accepted, commit.sha))
+    .map(commit => ({ sha: commit.sha, reason: accepted[commit.sha] }));
+}
+
+function runProblem(runs: RunInfo[]): Problem | null {
+  const message = stagingRunProblem(runs);
+  return message ? { kind: 'run', message } : null;
+}
+
+function commitProblems(commits: CommitInfo[], accepted: Readonly<Record<string, string>>): Problem[] {
   const problems: Problem[] = [];
   for (const commit of commits) {
     const short = commit.sha.slice(0, 8);
@@ -96,7 +114,7 @@ function commitProblems(commits: CommitInfo[]): Problem[] {
     if (placeholder) {
       problems.push({ kind: 'identity', message: `${short} is signed with a placeholder identity (${placeholder})` });
     }
-    if (!hasPullRequestRef(commit.subject) && !isDocsOnly(commit.files)) {
+    if (lacksPullRequest(commit) && !Object.hasOwn(accepted, commit.sha)) {
       problems.push({ kind: 'pull-request', message: `${short} has no (#PR) in its subject and touches more than docs: "${commit.subject}"` });
     }
   }
@@ -106,7 +124,7 @@ function commitProblems(commits: CommitInfo[]): Problem[] {
 /** Every reason the promotion must stop. Empty means it may proceed. */
 export function evaluatePromotion(input: PromotionInput): Problem[] {
   const run = runProblem(input.runs);
-  return [...(run ? [run] : []), ...commitProblems(input.commits)];
+  return [...(run ? [run] : []), ...commitProblems(input.commits, input.accepted ?? ACCEPTED_WITHOUT_PR)];
 }
 
 /** What an override may waive: a flaky or unfinished run, and a migration meant to run after the promotion. */
@@ -325,6 +343,9 @@ function main(): number {
   const remaining = applyOverride(problems, overrideReason);
 
   console.log(`commits to promote: ${commits.length} (${range})`);
+  for (const accepted of acceptedWithoutPr(commits)) {
+    console.log(`${pc.yellow('!')} ${accepted.sha.slice(0, 8)} has no (#PR) and is accepted by name: ${accepted.reason}`);
+  }
   for (const problem of problems) {
     console.log(`${pc.red('✖')} [${problem.kind}] ${problem.message}`);
   }

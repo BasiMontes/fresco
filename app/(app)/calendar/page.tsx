@@ -10,6 +10,7 @@ import { DeleteWeekButton } from '@/components/calendar/delete-week-button';
 import { GenerateWeekButton } from '@/components/calendar/generate-week-button';
 import { LearningBridgeCard, LearningBridgeReopenLink } from '@/components/calendar/learning-bridge-card';
 import { WeekNavigation } from '@/components/calendar/week-navigation';
+import { BudgetWarningInfo, BudgetWarningNote } from '@/components/menu/budget-warning';
 import { NoMenuEmptyState } from '@/components/menu/no-menu-empty-state';
 import { AlertBanner } from '@/components/ui/alert-banner';
 import { getMealPlanForWeek } from '@/lib/api/meal-plan';
@@ -18,6 +19,7 @@ import { getAuthUser } from '@/lib/auth/current-user';
 import { LEARNING_BRIDGE_DISMISSED_COOKIE, parseLearningBridgeDismissed } from '@/lib/calendar/learning-bridge-preference';
 import { getDateFromIsoWeek, getIsoWeek, isValidIsoWeek } from '@/lib/date/iso-week';
 import { hoyEnMadrid } from '@/lib/date/madrid-date';
+import { BUDGET_WARNING_DISMISSED_COOKIE, budgetWarningProps } from '@/lib/menu/budget-warning-preference';
 import { refreshBudgetWarning } from '@/lib/menu/refresh-budget-warning';
 import { fromPlanningSelection } from '@/lib/planning-selection';
 import { createClient } from '@/lib/supabase/server';
@@ -145,7 +147,9 @@ export default async function CalendarPage({
   // FRESCO-1320/QAFRESCO-36: the budget warning of the week on screen, from the same estimate as `/menu`'s
   // spend tile (FRESCO-1269), written back so the stored one is never stale. A past week keeps what it had:
   // today's prices and budget say nothing about it.
-  const { advertencias } = refreshBudgetWarning(supabase, { semanaIso, plan, userId: user?.id, dietaryPreferences, presupuestoSemanaEuros });
+  const { advertencias, avisoDePresupuesto } = refreshBudgetWarning(supabase, { semanaIso, plan, userId: user?.id, dietaryPreferences, presupuestoSemanaEuros });
+  // FRESCO-1340: read on the server so a closed warning never flashes back on load.
+  const budgetWarning = budgetWarningProps({ cookie: cookieStore.get(BUDGET_WARNING_DISMISSED_COOKIE), aviso: avisoDePresupuesto, semanaIso });
 
   const hasMarks = Object.values(plan.estados).some(dia => Object.values(dia).some(estado => estado === 'cocinada' || estado === 'descartada'));
   // FRESCO-512: mirrors `LearningBridgeCard`'s own internal visibility gate —
@@ -157,7 +161,10 @@ export default async function CalendarPage({
     <div className="mx-auto max-w-7xl space-y-12">
       <div>
         <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <h1 className="text-h2">Calendario semanal</h1>
+          <div className="flex items-center gap-1">
+            <h1 className="text-h2">Calendario semanal</h1>
+            <BudgetWarningInfo {...budgetWarning} />
+          </div>
           <div className="flex items-center gap-2">
             <WeekNavigation semanaIso={semanaIso} mondayIso={mondayIso} />
             <DeleteWeekButton mealPlanId={plan.mealPlanId} platos={platosPlanificados} />
@@ -187,6 +194,8 @@ export default async function CalendarPage({
         title="Sobre este menú"
         data-testid="calendar_advertencias_banner"
       />
+
+      <BudgetWarningNote {...budgetWarning} />
 
       {/* FRESCO-369: the week-1 moat bridge — replaces CalendarGrid's flat
           Free notice. `hasMarks` gates the Pro variant off once they engage.
