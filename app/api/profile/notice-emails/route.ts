@@ -38,13 +38,20 @@ export async function PUT(request: NextRequest) {
 
   const { data, error } = await setNoticeEmails(createServiceClient(), { userId: user.id, enabled });
   if (error) {
-    // P0001: the daily limit of changes. Anything else is unexpected.
+    // P0001 is one of the two caps on switching on; its hint says which (migration 20261206140000).
+    if (error.code === 'P0001' && error.hint === 'notice_emails_lifetime_limit') {
+      return NextResponse.json({ error: 'Has cambiado esta opción demasiadas veces y ya no se puede volver a activar.' }, { status: 403 });
+    }
     if (error.code === 'P0001') {
       return NextResponse.json({ error: 'Has cambiado esta opción muchas veces hoy. Inténtalo mañana.' }, { status: 429 });
     }
     console.error('[/api/profile/notice-emails] failed to record the choice', error);
     return NextResponse.json({ error: 'No se pudo guardar tu elección. Inténtalo de nuevo.' }, { status: 500 });
   }
+  if (typeof data !== 'boolean') {
+    console.error('[/api/profile/notice-emails] set_notice_emails returned no state', data);
+    return NextResponse.json({ error: 'No se pudo guardar tu elección. Inténtalo de nuevo.' }, { status: 500 });
+  }
 
-  return NextResponse.json({ enabled: data === true });
+  return NextResponse.json({ enabled: data });
 }

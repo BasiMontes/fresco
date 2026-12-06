@@ -85,12 +85,20 @@ describe('PUT /api/profile/notice-emails', () => {
     expect(rpcCalls).toEqual([{ name: 'set_notice_emails', args: { p_user_id: 'user_1', p_enabled: false, p_version: NOTICE_EMAILS_TEXT_VERSION } }]);
   });
 
-  test('429 with a readable message when the daily limit of changes is reached', async () => {
-    rpcResult = { data: null, error: { code: 'P0001', message: 'limit' } };
+  test('429 "try tomorrow" when the daily limit of changes is reached', async () => {
+    rpcResult = { data: null, error: { code: 'P0001', hint: 'notice_emails_daily_limit', message: 'limit' } };
     const res = await PUT(req({ enabled: true }));
 
     expect(res.status).toBe(429);
     expect(await res.json()).toEqual({ error: 'Has cambiado esta opción muchas veces hoy. Inténtalo mañana.' });
+  });
+
+  test('403 without "try tomorrow" when the lifetime limit is reached, because tomorrow would fail too', async () => {
+    rpcResult = { data: null, error: { code: 'P0001', hint: 'notice_emails_lifetime_limit', message: 'limit' } };
+    const res = await PUT(req({ enabled: true }));
+
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: 'Has cambiado esta opción demasiadas veces y ya no se puede volver a activar.' });
   });
 
   test('500 on any other database error', async () => {
@@ -99,5 +107,12 @@ describe('PUT /api/profile/notice-emails', () => {
 
     expect(res.status).toBe(500);
     expect(await res.json()).toEqual({ error: 'No se pudo guardar tu elección. Inténtalo de nuevo.' });
+  });
+
+  test('500, not a false "off", when the database answers without a state', async () => {
+    rpcResult = { data: null, error: null };
+    const res = await PUT(req({ enabled: true }));
+
+    expect(res.status).toBe(500);
   });
 });
