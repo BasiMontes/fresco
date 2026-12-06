@@ -7,12 +7,15 @@
  *      or read `notice_email_tokens` (the token is the capability of the unsubscribe link).
  *   2. `set_notice_emails` adds one append-only row per change of state, with the version, and none when
  *      the state does not change; switching on again under the same version works.
- *   3. Switching on stops at 50 notice rows; switching off always works, and the legal consents of
- *      `record_consents` still record for that user.
+ *   3. Switching on stops at 20 notice rows in 24 hours; switching off always works, and the legal
+ *      consents of `record_consents` still record for that user. Concurrent calls are applied one at a time.
  *   4. A guest cannot switch notice emails on.
  *   5. `unsubscribe_notice_emails` switches off the account that owns the token, and returns false for a
- *      token that matches no account, changing nothing.
+ *      token that matches no account or no token at all, changing nothing.
  *   6. Deleting the auth user removes the token.
+ *
+ * The spoof tests prove the EXECUTE grant: no client role reaches either function, so the actor bind at
+ * step 0 of `set_notice_emails` is the second wall, the same shape as `record_consents`.
  *
  * Runs only when `RUN_DB_INTEGRATION=1` AND the local Supabase stack answers —
  * `bun run test:db`. See `tests/db/README.md`.
@@ -131,6 +134,25 @@ describe.skipIf(!(RUN && reachable))('notice emails consent (real DB)', () => {
       const asAnon = await rest('notice_email_tokens', { query: 'select=token' });
       expect([401, 403]).toContain(asAnon.status);
     });
+
+    test('the service role reads the tokens but cannot write them: only set_notice_emails does', async () => {
+      const insert = await rest('notice_email_tokens', { method: 'POST', serviceRole: true, body: { user_id: a.id, token: crypto.randomUUID() } });
+      expect(insert.status).toBe(403);
+      expect(code(insert)).toBe(PERMISSION_DENIED);
+
+      const update = await rest('notice_email_tokens', { method: 'PATCH', serviceRole: true, query: `user_id=eq.${b.id}`, body: { token: crypto.randomUUID() } });
+      expect(update.status).toBe(403);
+      expect(code(update)).toBe(PERMISSION_DENIED);
+    });
+
+    test('record_consents does not write the notice kinds', async () => {
+      const res = await recordConsentRows(a.id, ['notice_emails']);
+      expect(code(res)).toBe(INVALID_PARAMETER);
+
+      const withdrawn = await recordConsentRows(a.id, ['notice_emails_withdrawn']);
+      expect(code(withdrawn)).toBe(INVALID_PARAMETER);
+      expect(await noticeRowsOf(a)).toEqual([]);
+    });
   });
 
   describe('set_notice_emails', () => {
@@ -197,26 +219,41 @@ describe.skipIf(!(RUN && reachable))('notice emails consent (real DB)', () => {
     });
   });
 
-  describe('the 50-row cap', () => {
-    test('switching on stops at 50 rows, switching off still works, and legal consents still record', async () => {
+  describe('concurrent calls', () => {
+    test('ten tabs switching on at once record one row, and the state is the last one applied', async () => {
       const user = await ctx.createUser();
 
-      // 49 alternating calls: on, off, on, ... ends switched on with 49 rows.
-      for (let i = 0; i < 49; i++) {
+      const results = await Promise.all(Array.from({ length: 10 }, async () => setNoticeEmails(user.id, true)));
+      expect(results.every(r => r.status === 200 && r.body === true)).toBe(true);
+      expect((await noticeRowsOf(user)).map(r => r.kind)).toEqual(['notice_emails']);
+
+      await Promise.all([setNoticeEmails(user.id, false), setNoticeEmails(user.id, true), setNoticeEmails(user.id, false)]);
+      const rows = await noticeRowsOf(user);
+      // Each row flips the state of the one before it: no two consecutive rows of the same kind.
+      expect(rows.every((r, i) => i === 0 || r.kind !== rows[i - 1].kind)).toBe(true);
+    });
+  });
+
+  describe('the daily cap', () => {
+    test('switching on stops at 20 changes in 24 hours, switching off still works, and legal consents still record', async () => {
+      const user = await ctx.createUser();
+
+      // 19 alternating calls: on, off, on, ... ends switched on with 19 rows.
+      for (let i = 0; i < 19; i++) {
         const res = await setNoticeEmails(user.id, i % 2 === 0);
         expect(res.status).toBe(200);
       }
-      expect(await noticeRowsOf(user)).toHaveLength(49);
+      expect(await noticeRowsOf(user)).toHaveLength(19);
 
       const off = await setNoticeEmails(user.id, false);
       expect(off.status).toBe(200);
-      expect(await noticeRowsOf(user)).toHaveLength(50);
+      expect(await noticeRowsOf(user)).toHaveLength(20);
 
       const on = await setNoticeEmails(user.id, true);
       expect(code(on)).toBe(RAISED_EXCEPTION);
-      expect(await noticeRowsOf(user)).toHaveLength(50);
+      expect(await noticeRowsOf(user)).toHaveLength(20);
 
-      const legal = await recordConsentRows(user.id, ['terms']);
+      const legal = await recordConsentRows(user.id, ['terms', 'privacy', 'age_14']);
       expect(legal.status).toBeLessThan(300);
     });
   });
@@ -255,6 +292,10 @@ describe.skipIf(!(RUN && reachable))('notice emails consent (real DB)', () => {
       const res = await rpc('unsubscribe_notice_emails', { p_token: crypto.randomUUID(), p_version: 'v-unsub' }, { serviceRole: true });
       expect(res.status).toBe(200);
       expect(res.body).toBe(false);
+
+      const noToken = await rpc('unsubscribe_notice_emails', { p_token: null, p_version: 'v-unsub' }, { serviceRole: true });
+      expect(noToken.status).toBe(200);
+      expect(noToken.body).toBe(false);
 
       expect(await noticeRowsOf(a)).toEqual(before);
     });

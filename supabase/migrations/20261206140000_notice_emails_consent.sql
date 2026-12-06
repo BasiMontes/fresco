@@ -10,8 +10,9 @@
 --      `notice_emails_withdrawn` (switched off). Each change is a new row; the current state is the
 --      latest row of those two kinds, and no row means off. Nothing is updated or deleted.
 --   2. The once-per-version unique index now names the four legal kinds it covers, so a person can switch
---      notice emails on, off and on again under the same text version. `record_consents` changes only its
---      ON CONFLICT target to match that index; the rest of its body is the FRESCO-1021 version verbatim.
+--      notice emails on, off and on again under the same text version. `record_consents` changes two lines
+--      of its FRESCO-1021 body: the ON CONFLICT target, to match that index, and its 100-row cap, which now
+--      counts only the five legal kinds, so notice rows never block a legal consent (a checkout waiver).
 --   3. `notice_email_tokens`: one random unsubscribe token per account, created the first time the person
 --      switches notice emails on. No client role can read or write it; the email sender reads it with the
 --      service role to build the link.
@@ -25,19 +26,26 @@
 --      auth.uid(); the route takes the user id from the verified session. `unsubscribe_notice_emails`: yes,
 --      and it is removed: the token is the capability, there is no user id parameter.
 --   3. Actor bind: `set_notice_emails` step 0 (`auth.uid() is not null and auth.uid() <> p_user_id` raises
---      P0002). `unsubscribe_notice_emails` has no identity to bind.
+--      P0002). `unsubscribe_notice_emails` has no identity to bind. As with `record_consents`, no client
+--      role can EXECUTE either function, so the tests prove that grant; the bind is the second wall, for the
+--      day someone grants EXECUTE wider by mistake.
 --   4. Returned rows crossing a tenant boundary: none. `set_notice_emails` returns the new state of
 --      p_user_id; `unsubscribe_notice_emails` returns whether the token matched an account, nothing else.
 --      Every read is `where user_id = p_user_id` or `where token = p_token`.
 --   5. Failure path: a wrong token returns false, exactly like a token of a deleted account; no error names
 --      another user's data.
 --   6. Proof against the real database: tests/db/notice-emails.test.ts (spoof, EXECUTE closed for anon and
---      authenticated, append-only, one row per change, the 50-row cap, a guest cannot switch on, a valid and
---      a wrong token), plus tests/db/user-consents.test.ts for `record_consents`.
+--      authenticated, append-only, one row per change, concurrent calls, the daily cap, a guest cannot
+--      switch on, a valid, a wrong and a null token), plus tests/db/user-consents.test.ts for
+--      `record_consents`.
 --
--- Caps: at most 50 notice rows per account, checked only when switching on, so switching off always works
--- (GDPR art. 7.3) and a person flipping the switch cannot fill the 100-row cap of `record_consents`, which
--- counts every row of the user.
+-- Concurrency: `set_notice_emails` takes a transaction-level advisory lock per user before it reads the
+-- current state, and stamps each row with `clock_timestamp()`, so two tabs flipping the switch at once are
+-- applied one after the other and "latest row" is the order they were applied in.
+--
+-- Cap: switching on is refused after 20 notice rows in the last 24 hours, a limit no person reaches by hand.
+-- It is a rolling window, so nobody is locked out for good, and switching off is never refused (GDPR
+-- art. 7.3).
 
 alter table public.user_consents
   drop constraint user_consents_kind_check;
@@ -56,8 +64,9 @@ create index user_consents_notice_emails_by_time
   on public.user_consents (user_id, accepted_at desc)
   where kind in ('notice_emails', 'notice_emails_withdrawn');
 
--- Same signature and body as 20261023121936 (FRESCO-1021); only the ON CONFLICT predicate changes, because
--- Postgres infers a partial unique index only when the ON CONFLICT predicate implies the index predicate.
+-- Same signature and body as 20261023121936 (FRESCO-1021) except two lines: the ON CONFLICT predicate,
+-- because Postgres infers a partial unique index only when the ON CONFLICT predicate implies the index
+-- predicate, and the 100-row cap, which counts the legal kinds only.
 create or replace function public.record_consents(
   p_user_id uuid,
   p_kinds text[],
@@ -130,7 +139,11 @@ begin
     v_new := v_new + 1;
   end if;
 
-  if (select count(*) from public.user_consents where user_id = p_user_id) + v_new > 100 then
+  if (
+    select count(*) from public.user_consents
+    where user_id = p_user_id
+      and kind in ('age_14', 'terms', 'privacy', 'health_data', 'withdrawal_waiver')
+  ) + v_new > 100 then
     raise exception 'record_consents: user % reached the limit of 100 consent rows', p_user_id
       using errcode = 'P0001';
   end if;
@@ -158,8 +171,9 @@ comment on table public.notice_email_tokens is
   'FRESCO-1392: the unsubscribe token of each account that ever switched notice emails on. The token is the capability of the unsubscribe link, so no client role may read it. Written only by set_notice_emails; read by the email sender with the service role.';
 
 alter table public.notice_email_tokens enable row level security;
--- No policies: no client role reads or writes this table.
-revoke all on table public.notice_email_tokens from public, anon, authenticated;
+-- No policies: no client role reads or writes this table. service_role may only read it (the email
+-- sender); the rows are written by set_notice_emails alone.
+revoke all on table public.notice_email_tokens from public, anon, authenticated, service_role;
 grant select on table public.notice_email_tokens to service_role;
 
 create function public.set_notice_emails(
@@ -191,6 +205,10 @@ begin
       using errcode = '22023';
   end if;
 
+  -- One change per user at a time: two tabs flipping the switch together are applied one after the other,
+  -- and the read below sees the row the other call committed.
+  perform pg_advisory_xact_lock(hashtextextended('set_notice_emails:' || p_user_id::text, 0));
+
   -- A guest has no email address, so there is nothing to switch on.
   if p_enabled and exists (select 1 from auth.users u where u.id = p_user_id and u.is_anonymous) then
     raise exception 'set_notice_emails: a guest account has no email address'
@@ -213,16 +231,18 @@ begin
     select count(*) into v_rows
     from public.user_consents c
     where c.user_id = p_user_id
-      and c.kind in ('notice_emails', 'notice_emails_withdrawn');
+      and c.kind in ('notice_emails', 'notice_emails_withdrawn')
+      and c.accepted_at > clock_timestamp() - interval '24 hours';
 
-    if v_rows >= 50 then
-      raise exception 'set_notice_emails: user % reached the limit of 50 notice email changes', p_user_id
+    if v_rows >= 20 then
+      raise exception 'set_notice_emails: user % changed notice emails 20 times in the last 24 hours', p_user_id
         using errcode = 'P0001';
     end if;
   end if;
 
-  insert into public.user_consents (user_id, kind, version)
-  values (p_user_id, case when p_enabled then 'notice_emails' else 'notice_emails_withdrawn' end, p_version);
+  -- clock_timestamp(), not now(): with the lock above, the row order is the order the calls were applied.
+  insert into public.user_consents (user_id, kind, version, accepted_at)
+  values (p_user_id, case when p_enabled then 'notice_emails' else 'notice_emails_withdrawn' end, p_version, clock_timestamp());
 
   if p_enabled then
     insert into public.notice_email_tokens (user_id)
