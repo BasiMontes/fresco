@@ -32,6 +32,42 @@ describe('NoticeEmailsUnsubscribe', () => {
     expect(unsubscribeSpy).toHaveBeenCalledWith('tok');
   });
 
+  test('the result takes the focus the button had, so it is announced and focus is not lost', async () => {
+    unsubscribeSpy.mockResolvedValue('done');
+    const user = setupUser();
+    renderWithProviders(<NoticeEmailsUnsubscribe token="tok" />);
+
+    await user.click(screen.getByTestId('notice_emails_unsubscribe_button'));
+
+    expect(await screen.findByTestId('notice_emails_unsubscribe_done')).toHaveFocus();
+  });
+
+  test('a second press while the first is on its way sends nothing more', async () => {
+    let answer: (value: 'done') => void = () => {};
+    unsubscribeSpy.mockImplementation(async () => new Promise((resolve) => {
+      answer = resolve;
+    }));
+    const user = setupUser();
+    renderWithProviders(<NoticeEmailsUnsubscribe token="tok" />);
+
+    await user.click(screen.getByTestId('notice_emails_unsubscribe_button'));
+    await user.click(screen.getByTestId('notice_emails_unsubscribe_button'));
+    answer('done');
+
+    expect(await screen.findByTestId('notice_emails_unsubscribe_done')).toBeInTheDocument();
+    expect(unsubscribeSpy).toHaveBeenCalledTimes(1);
+  });
+
+  test('too many attempts says to wait instead of retrying right away', async () => {
+    unsubscribeSpy.mockResolvedValue('too-many');
+    const user = setupUser();
+    renderWithProviders(<NoticeEmailsUnsubscribe token="tok" />);
+
+    await user.click(screen.getByTestId('notice_emails_unsubscribe_button'));
+
+    expect(await screen.findByTestId('notice_emails_unsubscribe_error')).toHaveTextContent('Demasiados intentos. Inténtalo de nuevo más tarde.');
+  });
+
   test('a token that matches no account says the link is not valid and points to the profile', async () => {
     unsubscribeSpy.mockResolvedValue('invalid');
     const user = setupUser();

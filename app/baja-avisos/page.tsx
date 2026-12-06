@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { SiteFooter } from '@/components/landing/site-footer';
 import { SiteNav } from '@/components/landing/site-nav';
-import { NOTICE_EMAILS_INVALID_LINK, NoticeEmailsUnsubscribe } from '@/components/legal/notice-emails-unsubscribe';
-import { isUnsubscribeToken } from '@/lib/legal/notice-emails';
+import { NoticeEmailsUnsubscribe } from '@/components/legal/notice-emails-unsubscribe';
+import { isUnsubscribeToken, NOTICE_EMAILS_INVALID_LINK } from '@/lib/legal/notice-emails';
 
 export const metadata: Metadata = {
   title: 'Avisos por correo · Fresco',

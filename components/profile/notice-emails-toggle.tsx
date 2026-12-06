@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Switch } from '@/components/ui/switch';
 import { saveNoticeEmails } from '@/lib/client-api/notice-emails';
 import { NOTICE_EMAILS_TEXT } from '@/lib/legal/notice-emails';
@@ -21,6 +21,7 @@ export function NoticeEmailsToggle({ initialEnabled }: NoticeEmailsToggleProps) 
   const [enabled, setEnabled] = useState(initialEnabled);
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const descriptionId = useId();
 
   async function handleToggle(next: boolean) {
     if (isBusy || enabled === null) {
@@ -44,7 +45,7 @@ export function NoticeEmailsToggle({ initialEnabled }: NoticeEmailsToggleProps) 
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-body-md">Avisos por correo</p>
-          <p className="text-body-sm text-tertiary" data-testid="notice_emails_description">
+          <p id={descriptionId} className="text-body-sm text-tertiary" data-testid="notice_emails_description">
             {enabled === null
               ? 'No hemos podido cargar esta opción. Recarga la página para cambiarla.'
               : NOTICE_EMAILS_TEXT}
@@ -59,6 +60,8 @@ export function NoticeEmailsToggle({ initialEnabled }: NoticeEmailsToggleProps) 
           // presses until the save answers.
           disabled={enabled === null}
           aria-label="Avisos por correo"
+          // The description says what is accepted, or why the switch cannot be used right now.
+          aria-describedby={descriptionId}
           data-testid="notice_emails_switch"
         />
       </div>

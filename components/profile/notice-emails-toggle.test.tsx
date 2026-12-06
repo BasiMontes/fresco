@@ -27,6 +27,7 @@ describe('NoticeEmailsToggle', () => {
     expect(screen.getByText('Avisos por correo')).toBeInTheDocument();
     expect(screen.getByTestId('notice_emails_switch')).toHaveAttribute('aria-checked', 'false');
     expect(screen.getByTestId('notice_emails_description')).toHaveTextContent(NOTICE_EMAILS_TEXT);
+    expect(screen.getByTestId('notice_emails_switch')).toHaveAccessibleDescription(NOTICE_EMAILS_TEXT);
   });
 
   test('switching on saves it and shows the state the server recorded', async () => {
@@ -84,6 +85,7 @@ describe('NoticeEmailsToggle', () => {
 
     expect(screen.getByTestId('notice_emails_switch')).toBeDisabled();
     expect(screen.getByTestId('notice_emails_description')).toHaveTextContent('No hemos podido cargar esta opción');
+    expect(screen.getByTestId('notice_emails_switch')).toHaveAccessibleDescription(/No hemos podido cargar esta opción/);
     await user.click(screen.getByTestId('notice_emails_switch'));
     expect(saveSpy).not.toHaveBeenCalled();
   });

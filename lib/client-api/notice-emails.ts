@@ -29,9 +29,10 @@ export async function saveNoticeEmails(enabled: boolean): Promise<SaveNoticeEmai
 
 /**
  * `POST /api/notice-emails/unsubscribe`: the "Darme de baja" button of `/baja-avisos`. `invalid` when
- * the token matches no account, `error` for anything else that went wrong.
+ * the token matches no account, `too-many` when the route's per-IP limit answered (a retry right away
+ * fails again), `error` for anything else that went wrong.
  */
-export async function unsubscribeFromNoticeEmails(token: string): Promise<'done' | 'invalid' | 'error'> {
+export async function unsubscribeFromNoticeEmails(token: string): Promise<'done' | 'invalid' | 'too-many' | 'error'> {
   try {
     const response = await fetch('/api/notice-emails/unsubscribe', {
       method: 'POST',
@@ -41,7 +42,10 @@ export async function unsubscribeFromNoticeEmails(token: string): Promise<'done'
     if (response.ok) {
       return 'done';
     }
-    return response.status === 404 ? 'invalid' : 'error';
+    if (response.status === 404) {
+      return 'invalid';
+    }
+    return response.status === 429 ? 'too-many' : 'error';
   }
   catch {
     return 'error';

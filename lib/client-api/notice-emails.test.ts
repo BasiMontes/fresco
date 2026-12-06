@@ -62,9 +62,14 @@ describe('unsubscribeFromNoticeEmails', () => {
     expect(await unsubscribeFromNoticeEmails('tok')).toBe('invalid');
   });
 
-  test.each([400, 429, 500])('a %s is an error the person can retry', async (status) => {
+  test.each([400, 500])('a %s is an error the person can retry', async (status) => {
     stubFetch(() => Response.json({}, { status }));
     expect(await unsubscribeFromNoticeEmails('tok')).toBe('error');
+  });
+
+  test('a 429 is too many attempts, not an error to retry right away', async () => {
+    stubFetch(() => Response.json({ error: 'Demasiados intentos. Inténtalo de nuevo más tarde.' }, { status: 429 }));
+    expect(await unsubscribeFromNoticeEmails('tok')).toBe('too-many');
   });
 
   test('a network failure is an error', async () => {
