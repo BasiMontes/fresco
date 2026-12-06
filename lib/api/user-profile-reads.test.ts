@@ -169,19 +169,19 @@ describe('getHasUnseenNotifications', () => {
   });
 
   test('is false for a Free user with a stale failed-payment date', async () => {
-    const { client } = createMockClient({ data: { ...seen, payment_failed_at: '2026-10-01T10:00:00Z' } });
+    const { client } = withRecipesAnswer(createMockClient({ data: { ...seen, payment_failed_at: '2026-10-01T10:00:00Z' } }), { data: false });
 
     expect(await getHasUnseenNotifications(client, 'user-1')).toBe(false);
   });
 
   test('reads the row of the given user, or of the signed-in one when none is given', async () => {
     const given = createMockClient({ data: seen });
-    await getHasUnseenNotifications(given.client, 'user-1');
+    await getHasUnseenNotifications(withRecipesAnswer(given, { data: false }).client, 'user-1');
     expect(given.callsOf('auth.getUser')).toEqual([]);
     expect(given.callsOf('eq')).toEqual([['id', 'user-1']]);
 
     const signedIn = createMockClient({ userId: 'user-7', data: seen });
-    await getHasUnseenNotifications(signedIn.client);
+    await getHasUnseenNotifications(withRecipesAnswer(signedIn, { data: false }).client);
     expect(signedIn.callsOf('eq')).toEqual([['id', 'user-7']]);
   });
 

@@ -190,20 +190,33 @@ When(/^se publica un lote con al menos una receta que encaja con su dieta y sus 
   await publishBatchThatFits(request, ctx.testUser!);
 });
 
+const DIET_FLAGS = ['dieta_keto', 'dieta_vegano', 'dieta_vegetariano', 'dieta_sin_gluten', 'dieta_sin_lactosa', 'dieta_sin_huevo', 'dieta_halal'] as const;
+
 When(/^se publica un lote sin ninguna receta compatible con su dieta o sus alergias$/, async ({ request }) => {
   const testUser = ctx.testUser!;
-  // Laura follows a keto diet (a diet write needs her health-data consent, FRESCO-917).
+  // A diet write needs her health-data consent (FRESCO-917).
   await recordHealthDataConsent(testUser.id);
-  await patchOwnProfile(request, testUser, { dieta_keto: true });
-  // Her last visit goes to the newest keto recipe, so everything published after it does not fit her.
-  const [newestKeto] = await fittingRecipesNewestFirst(request, testUser);
-  const newer = await request.get(
-    `${SUPABASE_URL}/rest/v1/recipes?select=id&activo=eq.true&created_at=gt.${encodeURIComponent(newestKeto.created_at)}&limit=1`,
+  const newest = await request.get(
+    `${SUPABASE_URL}/rest/v1/recipes?select=created_at&activo=eq.true&order=created_at.desc&limit=1`,
     { headers: restHeaders(testUser.accessToken) },
   );
-  // The precondition of the scenario: the catalogue does have a batch newer than every keto recipe.
-  expect(await newer.json()).toHaveLength(1);
-  await patchOwnProfile(request, testUser, { aviso_recetas_visto_at: newestKeto.created_at });
+  const newestActiveAt = Date.parse(((await newest.json()) as { created_at: string }[])[0].created_at);
+  // Laura follows the first diet whose newest recipe is older than the newest batch, picked now so the
+  // scenario does not depend on what a batch holds. Her last visit goes to that recipe: everything
+  // published after it does not fit her.
+  for (const flag of DIET_FLAGS) {
+    await patchOwnProfile(request, testUser, Object.fromEntries(DIET_FLAGS.map(other => [other, other === flag])));
+    const res = await request.post(`${SUPABASE_URL}/rest/v1/rpc/get_filtered_recipes?select=created_at&order=created_at.desc&limit=1`, {
+      headers: restHeaders(testUser.accessToken),
+      data: { p_user_id: testUser.id },
+    });
+    const [lastFitting] = await res.json() as { created_at: string }[];
+    if (lastFitting && Date.parse(lastFitting.created_at) < newestActiveAt) {
+      await patchOwnProfile(request, testUser, { aviso_recetas_visto_at: lastFitting.created_at });
+      return;
+    }
+  }
+  throw new Error('[notificaciones] no diet leaves the newest batch out: this catalogue cannot build the scenario');
 });
 
 Then(/^la campana de \/menu muestra el punto de avisos sin ver$/, async ({ page }) => {

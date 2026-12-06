@@ -2340,9 +2340,9 @@ Característica: Flujo completo de usuario en Fresco
 
   @notificaciones @recetas-nuevas @edge-case @automatizado
   # Automatizado: tests/steps/notificaciones.steps.ts (FRESCO-1395).
-  # Laura sigue una dieta keto y el lote más nuevo del catálogo no tiene
-  # ninguna receta keto: la última visita se pone en la receta keto más nueva,
-  # así que todo lo publicado después es incompatible con su perfil.
+  # El paso elige en el momento una dieta cuya receta más nueva es anterior al
+  # último lote del catálogo y pone ahí la última visita de Laura: todo lo
+  # publicado después es incompatible con su perfil.
   Escenario: Un lote sin recetas para Laura no enciende nada
     Dado que Laura ya abrió su centro de avisos
     Cuando se publica un lote sin ninguna receta compatible con su dieta o sus alergias
