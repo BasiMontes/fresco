@@ -2668,9 +2668,11 @@ Característica: Flujo completo de usuario en Fresco
     Y Configuración muestra "Ya tienes Fresco en tu pantalla de inicio." sin botón de instalar
 
   @recorrido @solo-manual
-  # @solo-manual (FRESCO-1388): es el caso de Chromium headless, pero el texto de Configuración ya lo fijan los tests unitarios.
+  # @solo-manual (FRESCO-1388): Playwright no lanza Firefox en esta suite; el texto lo fijan los tests unitarios.
+  # Chrome antes de su oferta, Chrome con Fresco ya instalada pero abierta en una pestaña y Safari en Mac no ven
+  # esta frase ni la fila: no se sabe si pueden instalar ("a browser whose ability is not known yet gets no install row and a five-stop tour").
 # Cubierto por: components/profile/ayuda-section.test.tsx
-# Tests: "a browser that cannot install it points to one that can" (y en lib/tour/tour-stops.test.ts: "with Fresco already installed, or a browser that cannot install it, the tour keeps its five stops")
+# Tests: "Firefox on a desktop, which cannot install it, points to one that can" (y en lib/tour/tour-stops.test.ts: "with Fresco already installed, or a browser that cannot install it, the tour keeps its five stops")
   Escenario: Navegador que no permite instalar
     Dado que Laura usa un navegador sin instalación de webapps, por ejemplo Firefox de escritorio
     Cuando termina el recorrido o abre Configuración
