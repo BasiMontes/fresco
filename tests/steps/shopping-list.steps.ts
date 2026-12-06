@@ -222,8 +222,11 @@ Given(
     // disjoint from the just-generated list — guarantees the suggestion
     // carousel has something to show, deterministically, instead of hoping
     // a fixed recipe id happens not to overlap this run's random menu.
+    // Active recipes only: get-shopping-list-suggestions keeps the favourites that pass
+    // filter_allowed_recipe_ids, which drops inactive ones, so an inactive pick (the seed has some, such as
+    // "Ensalada de atun") leaves the carousel empty whenever the random menu happens to be disjoint from it.
     const recipesRes = await request.get(
-      `${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/recipes?select=id,ingredientes_principales&limit=200`,
+      `${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/recipes?select=id,ingredientes_principales&activo=eq.true&limit=200`,
       { headers },
     );
     const recipes = await recipesRes.json() as { id: string, ingredientes_principales: string[] | null }[];
