@@ -611,17 +611,17 @@ Característica: Flujo completo de usuario en Fresco
 
   @invitado @notificaciones @solo-manual
   # @solo-manual (FRESCO-1265): cubierto por pruebas, sin e2e. `components/menu/push-prompt-banner.test.tsx` (se muestra a una usuaria registrada y
-  # nunca a una invitada, se registra una sola vez, "Ahora no" lo oculta sin suscribir, "Activar" suscribe y registra la concesión, una denegación
+  # nunca a una invitada, promete como mucho un aviso a la semana el domingo (FRESCO-1386), se registra una sola vez, "Ahora no" lo oculta sin suscribir, "Activar" suscribe y registra la concesión, una denegación
   # nativa lo oculta sin ruido, no sale si el navegador ya respondió ni si no acaba de generarse el primer menú) y `lib/push/first-menu-signal.test.ts`
   # (la señal se consume una sola vez, así que recargar no lo resucita). Un e2e no es posible: Chromium headless reporta el permiso en "denied".
   # REESCRITO el 2026-11-24 (FRESCO-1265): la versión anterior decía que lo veía "una visitante sin cuenta ni sesión". Desde FRESCO-779 una sesión
   # anónima no puede guardar una suscripción push y el aviso no se le ofrece nunca; lo ve una usuaria registrada, una sola vez.
 # Cubierto por: components/menu/push-prompt-banner.test.tsx, lib/push/first-menu-signal.test.ts
-# Tests: "a registered user sees the nudge right after the first menu"; "a guest never sees it"; ""Ahora no" hides it and subscribes to nothing"; ""Activar" subscribes, records the grant and hides the banner"; "it stays hidden when no first menu was just generated"; "markFirstMenuGenerated then consumeFirstMenuSignal returns true exactly once"
+# Tests: "a registered user sees the nudge right after the first menu"; "the nudge promises at most one notice a week, on Sunday, only when next week is not planned"; "a guest never sees it"; ""Ahora no" hides it and subscribes to nothing"; ""Activar" subscribes, records the grant and hides the banner"; "it stays hidden when no first menu was just generated"; "markFirstMenuGenerated then consumeFirstMenuSignal returns true exactly once"
   Escenario: Tras generar su primer menú, a una usuaria registrada se le pide permiso de notificaciones push en un momento de valor
     Dado que una usuaria registrada completa el onboarding y genera su primer menú
     Cuando llega a /menu
-    Entonces ve una sola vez el aviso "Te avisamos cuando sea buen momento para planificar tu próximo menú"
+    Entonces ve una sola vez el aviso "Te avisamos como mucho una vez a la semana, el domingo por la tarde, si aún no has planificado tu menú de la semana siguiente."
     Y "Activar" lanza el permiso nativo del navegador; "Ahora no" lo descarta sin que vuelva a aparecer
     Y una invitada con sesión anónima nunca lo ve, porque no puede guardar una suscripción push
     # FRESCO-372 (A4-H15): el único opt-in vivía enterrado en /profile (0

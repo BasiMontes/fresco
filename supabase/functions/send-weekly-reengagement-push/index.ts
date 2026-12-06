@@ -40,7 +40,7 @@ const FN_NAME = 'send-weekly-reengagement-push'
 // "planificaste".
 // FRESCO-1180: the cron runs on Sunday evening, when the current week is about to end, so the
 // reminder is about the NEXT week ("próxima semana"), the one the push banner promises
-// ("Te avisamos cuando sea buen momento para planificar tu próximo menú").
+// (`components/menu/push-prompt-banner.tsx`, which also names this cron's day: FRESCO-1386).
 const RE_ENGAGEMENT_TITLE = '¿Ya has planificado la próxima semana?'
 const RE_ENGAGEMENT_BODY = 'Todavía no has planificado tu menú de la semana que viene — hazlo en un par de minutos.'
 const RE_ENGAGEMENT_URL = '/menu'

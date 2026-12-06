@@ -86,7 +86,11 @@ export function PushPromptBanner({ isGuest = false }: PushPromptBannerProps = {}
       <CardContent className="flex flex-col items-start gap-3 text-body-sm sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-2">
           <Bell className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
-          <p>Te avisamos cuando sea buen momento para planificar tu próximo menú.</p>
+          {/* FRESCO-1386: this promise must match the only push sender, the pg_cron job `send-weekly-reengagement-push`
+              (live schedule in `cron.job`; set to Sunday 18:00 UTC by migrations 20260823212400 and 20260823234500).
+              It only reaches users with no plan for the next ISO week. Reschedule that job or change that rule and
+              this sentence has to change too. */}
+          <p>Te avisamos como mucho una vez a la semana, el domingo por la tarde, si aún no has planificado tu menú de la semana siguiente.</p>
         </div>
         <div className="flex shrink-0 gap-2">
           <button
