@@ -47,6 +47,14 @@ describe('PushPromptBanner', () => {
     await waitFor(() => expect(screen.getByTestId('push_prompt_banner')).toBeInTheDocument());
   });
 
+  // FRESCO-1386: the nudge states the cap and the day of the only push sender (Sunday cron, next week not planned).
+  test('the nudge promises at most one notice a week, on Sunday, only when next week is not planned', async () => {
+    renderWithProviders(<PushPromptBanner />);
+    await waitFor(() => expect(screen.getByTestId('push_prompt_banner')).toHaveTextContent(
+      'Te avisamos como mucho una vez a la semana, el domingo por la tarde, si aún no has planificado tu menú de la semana siguiente.',
+    ));
+  });
+
   test('a guest never sees it', async () => {
     renderWithProviders(<PushPromptBanner isGuest />);
     // Give the mount effect a chance to run, then assert nothing rendered.
