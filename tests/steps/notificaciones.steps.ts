@@ -1,9 +1,9 @@
-import type { Page } from '@playwright/test';
-import type { TestUser } from '../test-user-factory';
+import type { APIRequestContext, Page } from '@playwright/test';
+import type { TestUser, TestUserFactory } from '../test-user-factory';
 import { expect } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
 import { test } from '../fixtures';
-import { loginToApp, restHeaders, serviceRoleHeaders } from '../test-helpers';
+import { loginToApp, recordHealthDataConsent, restHeaders, serviceRoleHeaders } from '../test-helpers';
 import { seedFullWeekMenu } from '../test-user-factory';
 
 /**
@@ -12,14 +12,16 @@ import { seedFullWeekMenu } from '../test-user-factory';
  * - "Se puede marcar como favorita una receta recomendada..." (FRESCO-355)
  * - the payment-failed notice + bell-icon badge trio (FRESCO-399 / A4-L14,
  *   promoted from @pendiente).
+ * - the new-recipes bell dot trio (FRESCO-1395): a batch that fits lights it,
+ *   opening the centre clears it, a batch that does not fit leaves it off.
  *
  * Throwaway factory user per scenario (FRESCO-308), seeds its own data.
  */
 
 const { Given, When, Then } = createBdd(test);
 
-interface Ctx { testUser: TestUser | null }
-const ctx: Ctx = { testUser: null };
+interface Ctx { testUser: TestUser | null, batchRecipeIds: string[] }
+const ctx: Ctx = { testUser: null, batchRecipeIds: [] };
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 
 async function loginAndGoTo(page: Page, testUser: TestUser, path: string): Promise<void> {
@@ -123,6 +125,121 @@ Then(/^ve un punto rojo sobre el icono de Notificaciones de la cabecera, sin nin
 });
 
 Then(/^el icono de Notificaciones se ve sin ningún punto rojo$/, async ({ page }) => {
+  await expect(page.getByTestId('notificaciones_button')).toBeVisible();
+  await expect(page.getByTestId('notificaciones_badge')).toHaveCount(0);
+});
+
+// ── FRESCO-1395: the bell dot for new recipes ─────────────────────────────
+
+/** Saves the user's own profile fields with their own token, the way the app writes them. */
+async function patchOwnProfile(request: APIRequestContext, testUser: TestUser, data: Record<string, unknown>): Promise<void> {
+  const res = await request.patch(`${SUPABASE_URL}/rest/v1/user_profiles?id=eq.${testUser.id}`, {
+    headers: { ...restHeaders(testUser.accessToken), Prefer: 'return=minimal' },
+    data,
+  });
+  if (!res.ok()) { throw new Error(`[notificaciones] patch profile: ${res.status()} ${await res.text()}`); }
+}
+
+/** The recipes `get_filtered_recipes` lets through for this user, newest first: the same source as the recommendations. */
+async function fittingRecipesNewestFirst(request: APIRequestContext, testUser: TestUser): Promise<{ id: string, created_at: string }[]> {
+  const res = await request.post(`${SUPABASE_URL}/rest/v1/rpc/get_filtered_recipes?select=id,created_at&order=created_at.desc&limit=50`, {
+    headers: restHeaders(testUser.accessToken),
+    data: { p_user_id: testUser.id },
+  });
+  if (!res.ok()) { throw new Error(`[notificaciones] get_filtered_recipes: ${res.status()} ${await res.text()}`); }
+  const rows = await res.json() as { id: string, created_at: string }[];
+  if (rows.length === 0) { throw new Error('[notificaciones] the catalogue has no recipe for this profile'); }
+  return rows;
+}
+
+/**
+ * "Laura ya abrió su centro de avisos": every other notice is seen, so the only thing that can light the dot
+ * is a new recipe, and her last visit is now. `/menu` renders the bell only with a menu for the week.
+ */
+async function lauraWhoOpenedTheCentre(request: APIRequestContext, testUserFactory: TestUserFactory): Promise<TestUser> {
+  const testUser = await testUserFactory();
+  ctx.testUser = testUser;
+  ctx.batchRecipeIds = [];
+  await seedFullWeekMenu(request, testUser);
+  await patchOwnProfile(request, testUser, {
+    aviso_bienvenida_visto: true,
+    aviso_rutas_descartado: true,
+    planning_selection: { lunes: ['comida', 'cena'] },
+    aviso_recetas_visto_at: new Date().toISOString(),
+  });
+  return testUser;
+}
+
+/**
+ * A batch published after her last visit, without inserting recipes into the shared catalogue: the last
+ * visit moves to one second before the newest recipe that fits her, so that recipe (and any published with
+ * it) counts as new.
+ */
+async function publishBatchThatFits(request: APIRequestContext, testUser: TestUser): Promise<void> {
+  const rows = await fittingRecipesNewestFirst(request, testUser);
+  const lastVisit = new Date(Date.parse(rows[0].created_at) - 1000).toISOString();
+  ctx.batchRecipeIds = rows.filter(row => row.created_at > lastVisit).map(row => row.id);
+  await patchOwnProfile(request, testUser, { aviso_recetas_visto_at: lastVisit });
+}
+
+Given(/^que Laura ya abrió su centro de avisos$/, async ({ request, testUserFactory }) => {
+  await lauraWhoOpenedTheCentre(request, testUserFactory);
+});
+
+When(/^se publica un lote con al menos una receta que encaja con su dieta y sus alergias$/, async ({ request }) => {
+  await publishBatchThatFits(request, ctx.testUser!);
+});
+
+When(/^se publica un lote sin ninguna receta compatible con su dieta o sus alergias$/, async ({ request }) => {
+  const testUser = ctx.testUser!;
+  // Laura follows a keto diet (a diet write needs her health-data consent, FRESCO-917).
+  await recordHealthDataConsent(testUser.id);
+  await patchOwnProfile(request, testUser, { dieta_keto: true });
+  // Her last visit goes to the newest keto recipe, so everything published after it does not fit her.
+  const [newestKeto] = await fittingRecipesNewestFirst(request, testUser);
+  const newer = await request.get(
+    `${SUPABASE_URL}/rest/v1/recipes?select=id&activo=eq.true&created_at=gt.${encodeURIComponent(newestKeto.created_at)}&limit=1`,
+    { headers: restHeaders(testUser.accessToken) },
+  );
+  // The precondition of the scenario: the catalogue does have a batch newer than every keto recipe.
+  expect(await newer.json()).toHaveLength(1);
+  await patchOwnProfile(request, testUser, { aviso_recetas_visto_at: newestKeto.created_at });
+});
+
+Then(/^la campana de \/menu muestra el punto de avisos sin ver$/, async ({ page }) => {
+  await loginAndGoTo(page, ctx.testUser!, '/menu');
+  await expect(page.getByTestId('notificaciones_badge')).toBeVisible();
+});
+
+Then(/^la campana de \/menu no muestra el punto$/, async ({ page }) => {
+  await loginAndGoTo(page, ctx.testUser!, '/menu');
+  await expect(page.getByTestId('notificaciones_button')).toBeVisible();
+  await expect(page.getByTestId('notificaciones_badge')).toHaveCount(0);
+});
+
+Then(/^la sección de recomendaciones del centro de avisos incluye esa receta$/, async ({ page }) => {
+  await page.goto('/notifications');
+  const section = page.getByTestId('notifications_recommended_recipes_notice');
+  await expect(section).toBeVisible();
+  const hrefs = await section.locator('a[href^="/recipes/"]').evaluateAll(links => links.map(link => link.getAttribute('href')));
+  expect(hrefs.some(href => ctx.batchRecipeIds.some(id => href === `/recipes/${id}`))).toBe(true);
+});
+
+Given(/^que la campana muestra el punto por recetas nuevas$/, async ({ page, request, testUserFactory }) => {
+  const testUser = await lauraWhoOpenedTheCentre(request, testUserFactory);
+  await publishBatchThatFits(request, testUser);
+  await loginAndGoTo(page, testUser, '/menu');
+  await expect(page.getByTestId('notificaciones_badge')).toBeVisible();
+});
+
+When(/^Laura abre el centro de avisos$/, async ({ page }) => {
+  await page.getByTestId('notificaciones_button').click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Centro de Avisos' })).toBeVisible();
+});
+
+Then(/^al volver a \/menu la campana ya no muestra el punto$/, async ({ page }) => {
+  await page.getByTestId('notifications_back_link').click();
+  await expect(page).toHaveURL(/\/menu$/);
   await expect(page.getByTestId('notificaciones_button')).toBeVisible();
   await expect(page.getByTestId('notificaciones_badge')).toHaveCount(0);
 });

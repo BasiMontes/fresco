@@ -2319,6 +2319,35 @@ Característica: Flujo completo de usuario en Fresco
     Cuando abre /menu
     Entonces el icono de Notificaciones se ve sin ningún punto rojo
 
+  @notificaciones @recetas-nuevas @automatizado
+  # Automatizado: tests/steps/notificaciones.steps.ts (FRESCO-1395).
+  # Un lote es el conjunto de recetas que publica una migración: su created_at
+  # es la hora de publicación. El paso no crea recetas: mueve hacia atrás
+  # aviso_recetas_visto_at de la usuaria de prueba, justo antes de la receta
+  # compatible más nueva del catálogo.
+  Escenario: Un lote con recetas para Laura enciende el punto
+    Dado que Laura ya abrió su centro de avisos
+    Cuando se publica un lote con al menos una receta que encaja con su dieta y sus alergias
+    Entonces la campana de /menu muestra el punto de avisos sin ver
+    Y la sección de recomendaciones del centro de avisos incluye esa receta
+
+  @notificaciones @recetas-nuevas @automatizado
+  # Automatizado: tests/steps/notificaciones.steps.ts (FRESCO-1395).
+  Escenario: Abrir el centro de avisos apaga el punto
+    Dado que la campana muestra el punto por recetas nuevas
+    Cuando Laura abre el centro de avisos
+    Entonces al volver a /menu la campana ya no muestra el punto
+
+  @notificaciones @recetas-nuevas @edge-case @automatizado
+  # Automatizado: tests/steps/notificaciones.steps.ts (FRESCO-1395).
+  # Laura sigue una dieta keto y el lote más nuevo del catálogo no tiene
+  # ninguna receta keto: la última visita se pone en la receta keto más nueva,
+  # así que todo lo publicado después es incompatible con su perfil.
+  Escenario: Un lote sin recetas para Laura no enciende nada
+    Dado que Laura ya abrió su centro de avisos
+    Cuando se publica un lote sin ninguna receta compatible con su dieta o sus alergias
+    Entonces la campana de /menu no muestra el punto
+
   @notificaciones @verificado-manual-2026-08-19 @automatizado
   # Automatizado: tests/steps/notificaciones.steps.ts (FRESCO-355 mini-batch)
   Escenario: Se puede marcar como favorita una receta recomendada directamente desde Notificaciones
