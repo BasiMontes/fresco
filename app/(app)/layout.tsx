@@ -1,7 +1,6 @@
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { AppShell } from '@/components/layout/app-shell';
-import { InstallPromptListener } from '@/components/layout/install-prompt-listener';
 import { ServiceWorkerRegistrar } from '@/components/layout/service-worker-registrar';
 import { ReconsentDialog } from '@/components/legal/reconsent-dialog';
 import { FirstVisitTour } from '@/components/onboarding/first-visit-tour/first-visit-tour';
@@ -97,8 +96,6 @@ export default async function AppGroupLayout({ children }: { children: React.Rea
     <>
       {/* FRESCO-979: offline screen for every signed-in user. */}
       <ServiceWorkerRegistrar />
-      {/* FRESCO-1388: holds the browser's install offer for the tour's last stop and Configuración. */}
-      <InstallPromptListener />
       {missingConsents.length > 0 && <ReconsentDialog missing={missingConsents} />}
       {/* FRESCO-1197: first-visit tour. Mounted for every registered account so Configuración can replay it; it
           opens by itself only when `shouldAutoStartTour` says so. A guest never gets it. */}

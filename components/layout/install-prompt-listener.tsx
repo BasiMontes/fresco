@@ -5,10 +5,11 @@ import { useEffect } from 'react';
 import { useInstallStore } from '@/lib/store/install-store';
 
 /**
- * FRESCO-1388 — catches the browser's install offer for every signed-in user (mounted once, in
- * `app/(app)/layout.tsx`, next to `ServiceWorkerRegistrar`). The offer comes once per page load, so it has
- * to be held until the first-visit tour or Configuración asks for it. Holding it (`preventDefault`) also
- * keeps Chrome's own install bar off the screen: Fresco only offers installation in those two places.
+ * FRESCO-1388 — catches the browser's install offer on every page (mounted once, in the root `app/layout.tsx`).
+ * The offer comes once per page load, and onboarding reaches `/menu` without a new load, so it is caught
+ * wherever it lands and held until the first-visit tour or Configuración asks for it. Holding it
+ * (`preventDefault`) also keeps Chrome's own install bar off the screen: Fresco only offers installation in
+ * those two places.
  *
  * Renders nothing.
  */

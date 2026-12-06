@@ -40,6 +40,6 @@ describe('InstallPromptListener', () => {
 
     dispatchOffer();
 
-    expect(useInstallStore.getState().offered).toBe(false);
+    expect(useInstallStore.getState().deferredPrompt).toBeNull();
   });
 });

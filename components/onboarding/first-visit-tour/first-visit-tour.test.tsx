@@ -360,6 +360,20 @@ describe('FirstVisitTour: the install stop', () => {
     expect(screen.getByTestId('tour_spotlight').getAttribute('data-lifted')).toBe('false');
   });
 
+  // Chromium sends its offer only after some use of the page, often once the tour is already open.
+  test('an offer that arrives while the tour is open adds the stop at the end', async () => {
+    const user = setupUser();
+    renderWithProviders(<FirstVisitTour plan="free" autoStart />);
+    await next(user, 2);
+    expect(screen.getByTestId('tour_progress').textContent).toBe('3 de 5');
+
+    offerInstall();
+
+    expect(screen.getByTestId('tour_progress').textContent).toBe('3 de 6');
+    await next(user, 3);
+    expect(screen.getByTestId('tour_title').textContent).toBe('Añade Fresco a tu pantalla de inicio');
+  });
+
   test('Instalar opens the browser dialog and ends the tour', async () => {
     const user = setupUser();
     const prompt = offerInstall();

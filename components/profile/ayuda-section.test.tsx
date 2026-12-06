@@ -1,6 +1,6 @@
 import type { BeforeInstallPromptEvent } from '@/lib/store/install-store';
 import { AuthApiError } from '@supabase/supabase-js';
-import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test';
 import { CookieConsentProvider } from '@/components/legal/cookie-consent-context';
 import * as authApi from '@/lib/client-api/auth';
 import * as userProfileClient from '@/lib/client-api/user-profile';
@@ -243,6 +243,18 @@ describe('AyudaSection account menu requests', () => {
 
 // FRESCO-1388: Configuración offers adding Fresco to the home screen without going through the tour.
 describe('AyudaSection install row', () => {
+  // bun runs every test file in one process: put happy-dom's own matchMedia back for the files that follow.
+  let originalMatchMedia: PropertyDescriptor | undefined;
+  beforeAll(() => { originalMatchMedia = Object.getOwnPropertyDescriptor(window, 'matchMedia'); });
+  afterAll(() => {
+    if (originalMatchMedia) { Object.defineProperty(window, 'matchMedia', originalMatchMedia); }
+    else { delete (window as { matchMedia?: unknown }).matchMedia; }
+  });
+
+  function setUserAgent(userAgent: string) {
+    Object.defineProperty(window.navigator, 'userAgent', { configurable: true, value: userAgent });
+  }
+
   function setStandalone(matches: boolean) {
     Object.defineProperty(window, 'matchMedia', {
       configurable: true,
@@ -283,6 +295,15 @@ describe('AyudaSection install row', () => {
     expect(prompt).toHaveBeenCalledTimes(1);
   });
 
+  test('once its offer is used, the button goes away instead of doing nothing', () => {
+    offerInstall();
+    openSettings();
+
+    fireEvent.click(screen.getByTestId('instalar_fresco_button'));
+
+    expect(screen.queryByTestId('instalar_fresco_button')).toBeNull();
+  });
+
   test('the tour is then announced with six stops', () => {
     offerInstall();
     openSettings();
@@ -291,7 +312,7 @@ describe('AyudaSection install row', () => {
   });
 
   test('on an iPhone it explains the gesture instead of a button', () => {
-    Object.defineProperty(window.navigator, 'userAgent', { configurable: true, value: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Version/18.0 Mobile/15E148 Safari/604.1' });
+    setUserAgent('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Version/18.0 Mobile/15E148 Safari/604.1');
     openSettings();
 
     expect(screen.getByTestId('install_status_message')).toHaveTextContent('Pulsa Compartir y luego «Añadir a la pantalla de inicio».');
@@ -307,10 +328,20 @@ describe('AyudaSection install row', () => {
     expect(screen.getByTestId('recorrido_description')).toHaveTextContent('Repasa en cinco paradas cómo funciona Fresco.');
   });
 
-  test('a browser that cannot install it points to one that can', () => {
+  test('Firefox on a desktop, which cannot install it, points to one that can', () => {
+    setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0');
     openSettings();
 
     expect(screen.getByTestId('install_status_message')).toHaveTextContent('Tu navegador no permite instalar Fresco. Ábrela en Chrome, Edge o Safari.');
     expect(screen.queryByTestId('instalar_fresco_button')).toBeNull();
+  });
+
+  // Chrome before its offer, or with Fresco installed but open in a tab, and Safari on a Mac: nothing to promise or deny.
+  test('a browser whose ability is not known yet gets no install row and a five-stop tour', () => {
+    setUserAgent('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/131.0 Safari/537.36');
+    openSettings();
+
+    expect(screen.queryByTestId('install_row')).toBeNull();
+    expect(screen.getByTestId('recorrido_description')).toHaveTextContent('Repasa en cinco paradas cómo funciona Fresco.');
   });
 });

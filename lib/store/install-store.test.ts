@@ -13,13 +13,12 @@ beforeEach(() => {
 });
 
 describe('useInstallStore', () => {
-  test('an offer is held and marks the browser as able to install', () => {
+  test('an offer is held until it is used', () => {
     const { event } = fakeOffer();
 
     useInstallStore.getState().receiveOffer(event);
 
     expect(useInstallStore.getState().deferredPrompt).toBe(event);
-    expect(useInstallStore.getState().offered).toBe(true);
   });
 
   test('asking to install opens the browser dialog once and uses the offer up', async () => {
@@ -31,8 +30,19 @@ describe('useInstallStore', () => {
 
     expect(prompt).toHaveBeenCalledTimes(1);
     expect(useInstallStore.getState().deferredPrompt).toBeNull();
-    // Chromium sends a new offer after a dismissal: until it lands, the browser still counts as able to install.
-    expect(useInstallStore.getState().offered).toBe(true);
+  });
+
+  test('a new offer after a used one can open the dialog again', async () => {
+    const first = fakeOffer();
+    const second = fakeOffer();
+    useInstallStore.getState().receiveOffer(first.event);
+    await useInstallStore.getState().promptInstall();
+
+    useInstallStore.getState().receiveOffer(second.event);
+    await useInstallStore.getState().promptInstall();
+
+    expect(first.prompt).toHaveBeenCalledTimes(1);
+    expect(second.prompt).toHaveBeenCalledTimes(1);
   });
 
   test('a dialog that fails to open changes nothing for the person', async () => {
