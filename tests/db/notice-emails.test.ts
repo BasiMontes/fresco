@@ -251,6 +251,8 @@ describe.skipIf(!(RUN && reachable))('notice emails consent (real DB)', () => {
 
       const on = await setNoticeEmails(user.id, true);
       expect(code(on)).toBe(RAISED_EXCEPTION);
+      // The route tells the daily cap from the lifetime one by this hint.
+      expect((on.body as { hint?: string }).hint).toBe('notice_emails_daily_limit');
       expect(await noticeRowsOf(user)).toHaveLength(20);
 
       const legal = await recordConsentRows(user.id, ['terms', 'privacy', 'age_14']);
