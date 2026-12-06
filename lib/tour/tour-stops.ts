@@ -1,13 +1,15 @@
+import type { InstallStatus } from '@/lib/pwa/install-status';
 import type { Database } from '@/lib/supabase/types';
+import { canOfferInstall, INSTALL_IOS_STEPS } from '@/lib/pwa/install-status';
 
 export type TourPlan = Database['public']['Enums']['plan_usuario'];
 
 export interface TourStop {
-  id: 'menu' | 'calendar' | 'recipes' | 'list' | 'plan'
+  id: 'menu' | 'calendar' | 'recipes' | 'list' | 'plan' | 'install'
   /** The page the stop opens before it lifts its zone. */
   path: string
-  /** Value of the `data-tour` attribute that marks the zone to lift on that page. */
-  anchor: string
+  /** Value of the `data-tour` attribute that marks the zone to lift on that page; `null`: the card is centred, nothing is lifted. */
+  anchor: string | null
   /** `false`: the zone only exists on desktop, so on a small screen the card is centred over the dimmed page. */
   anchoredOnMobile: boolean
   placement: 'right' | 'below'
@@ -18,14 +20,19 @@ export interface TourStop {
 const PLAN_BODY_FREE = 'En Free tus marcas se guardan igual, pero no se aplican a tus menús. Con Pro, lo que marcas da forma a los menús que vienen.';
 const PLAN_BODY_PAID = 'Con tu plan Pro, lo que marcas como cocinado o descartado da forma a los menús que vienen.';
 
+const INSTALL_BODY = 'Ábrela al instante, como una app más de tu móvil.';
+
 /**
  * FRESCO-1197: the stops of the first-visit tour, in the order the owner ratified (2026-11-12). Each one
- * opens the page it explains. The last one depends on the plan, so a person who replays the tour from
+ * opens the page it explains. The plan stop depends on the plan, so a person who replays the tour from
  * Configuración does not read a sentence that does not apply to them (`.context/design/master-design-plan.md`
  * 4.21).
+ *
+ * FRESCO-1388: a sixth stop proposes adding Fresco to the home screen, only where this browser can still
+ * do it (`canOfferInstall`). It stays on the page of the stop before it and lifts nothing.
  */
-export function getTourStops(plan: TourPlan): readonly TourStop[] {
-  return [
+export function getTourStops(plan: TourPlan, install: InstallStatus): readonly TourStop[] {
+  const stops: TourStop[] = [
     {
       id: 'menu',
       path: '/menu',
@@ -72,4 +79,18 @@ export function getTourStops(plan: TourPlan): readonly TourStop[] {
       body: plan === 'free' ? PLAN_BODY_FREE : PLAN_BODY_PAID,
     },
   ];
+
+  if (canOfferInstall(install)) {
+    stops.push({
+      id: 'install',
+      path: '/profile',
+      anchor: null,
+      anchoredOnMobile: false,
+      placement: 'below',
+      title: 'Añade Fresco a tu pantalla de inicio',
+      body: install === 'ios' ? `${INSTALL_BODY} ${INSTALL_IOS_STEPS}` : INSTALL_BODY,
+    });
+  }
+
+  return stops;
 }

@@ -1,12 +1,14 @@
 'use client';
 
 import type { TourPlan } from '@/lib/tour/tour-stops';
-import { X } from 'lucide-react';
+import { Download, X } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import * as React from 'react';
 import { createPortal } from 'react-dom';
+import { useInstallStatus } from '@/components/layout/use-install-status';
 import { Button } from '@/components/ui/button';
 import { markTourSeen } from '@/lib/client-api/user-profile';
+import { useInstallStore } from '@/lib/store/install-store';
 import { useTourStore } from '@/lib/store/tour-store';
 import { placeCard } from '@/lib/tour/place-card';
 import { getTourStops } from '@/lib/tour/tour-stops';
@@ -25,6 +27,9 @@ import { useTourAnchor } from './use-tour-anchor';
  * Hand-rolled, like `Dialog`, because the layout is a lifted zone plus a card beside it, not a centred
  * modal; the same accessibility contract applies: labelled dialog, focus moves in and returns to where it
  * was, Tab stays inside, Escape closes. The arrows move between stops.
+ *
+ * FRESCO-1388: where the browser can still install Fresco, a last stop proposes it. With the browser's own
+ * dialog at hand it offers "Instalar" and "Ahora no"; on an iPhone or iPad it explains the gesture instead.
  */
 
 const SMALL_SCREEN = '(max-width: 767px)';
@@ -72,9 +77,13 @@ export function FirstVisitTour({ plan, autoStart }: FirstVisitTourProps) {
   const cardRef = React.useRef<HTMLDivElement>(null);
   const titleRef = React.useRef<HTMLHeadingElement>(null);
 
-  const stops = React.useMemo(() => getTourStops(plan), [plan]);
-  const stop = stops[index];
-  const isLast = index === stops.length - 1;
+  const install = useInstallStatus();
+  const stops = React.useMemo(() => getTourStops(plan, install), [plan, install]);
+  // The install stop comes and goes with the browser's offer: never point past the end of the list.
+  const current = Math.min(index, stops.length - 1);
+  const stop = stops[current];
+  const isLast = current === stops.length - 1;
+  const offersInstallButton = stop.id === 'install' && install === 'available';
   const hasZone = stop.anchoredOnMobile || !smallScreen;
   const rect = useTourAnchor(open && hasZone ? stop.anchor : null);
 
@@ -107,6 +116,12 @@ export function FirstVisitTour({ plan, autoStart }: FirstVisitTourProps) {
     setIndex(Math.min(Math.max(target, 0), stops.length - 1));
   }, [stops.length]);
 
+  // The browser's dialog opens inside the click (it needs the gesture), and the tour ends at the same time.
+  const installNow = React.useCallback(() => {
+    void useInstallStore.getState().promptInstall();
+    finish();
+  }, [finish]);
+
   // Focus: in on open, back where it was on close, Tab kept inside, Escape and the arrows on the keyboard.
   React.useEffect(() => {
     if (!open || !mounted) { return; }
@@ -118,15 +133,15 @@ export function FirstVisitTour({ plan, autoStart }: FirstVisitTourProps) {
   React.useEffect(() => {
     if (!open || !mounted) { return; }
     titleRef.current?.focus();
-  }, [open, mounted, index]);
+  }, [open, mounted, current]);
 
   React.useEffect(() => {
     if (!open || !mounted) { return; }
 
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') { finish(); return; }
-      if (event.key === 'ArrowRight') { if (isLast) { return; } goTo(index + 1); return; }
-      if (event.key === 'ArrowLeft') { goTo(index - 1); return; }
+      if (event.key === 'ArrowRight') { if (isLast) { return; } goTo(current + 1); return; }
+      if (event.key === 'ArrowLeft') { goTo(current - 1); return; }
       if (event.key !== 'Tab' || !cardRef.current) { return; }
 
       const nodes = cardRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
@@ -140,7 +155,7 @@ export function FirstVisitTour({ plan, autoStart }: FirstVisitTourProps) {
 
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [open, mounted, index, isLast, finish, goTo]);
+  }, [open, mounted, current, isLast, finish, goTo]);
 
   // Place the card beside the lifted zone, or centred when there is none.
   React.useLayoutEffect(() => {
@@ -153,7 +168,7 @@ export function FirstVisitTour({ plan, autoStart }: FirstVisitTourProps) {
       side: stop.placement,
       bottomInset: smallScreen ? BOTTOM_INSET_SMALL : BOTTOM_INSET_DESKTOP,
     }));
-  }, [open, rect, stop.placement, smallScreen, index]);
+  }, [open, rect, stop.placement, smallScreen, current]);
 
   if (!open || !mounted) { return null; }
 
@@ -192,6 +207,11 @@ export function FirstVisitTour({ plan, autoStart }: FirstVisitTourProps) {
           <X className="size-5" aria-hidden="true" />
         </button>
 
+        {stop.id === 'install' && (
+          <span aria-hidden="true" className="mb-3 flex size-10 items-center justify-center rounded-full border border-border text-primary">
+            <Download className="size-5" />
+          </span>
+        )}
         <h3 id={titleId} ref={titleRef} tabIndex={-1} data-testid="tour_title" className="pr-10 text-h4 outline-hidden md:text-h3">{stop.title}</h3>
         <p data-testid="tour_body" className="mt-2 text-body-md text-text">{stop.body}</p>
 
@@ -201,24 +221,36 @@ export function FirstVisitTour({ plan, autoStart }: FirstVisitTourProps) {
               {stops.map((candidate, position) => (
                 <span
                   key={candidate.id}
-                  className={cn('h-2 rounded-full transition-[width,background-color] duration-(--duration-fast) motion-reduce:transition-none', position === index ? 'w-[22px] bg-primary' : 'w-2 bg-accent-200')}
+                  className={cn('h-2 rounded-full transition-[width,background-color] duration-(--duration-fast) motion-reduce:transition-none', position === current ? 'w-[22px] bg-primary' : 'w-2 bg-accent-200')}
                 />
               ))}
             </div>
-            <span className="text-caption text-tertiary" aria-live="polite" data-testid="tour_progress">{`${index + 1} de ${stops.length}`}</span>
+            <span className="text-caption text-tertiary" aria-live="polite" data-testid="tour_progress">{`${current + 1} de ${stops.length}`}</span>
           </div>
 
           <div className="flex items-center gap-2">
             {!isLast && (
               <Button type="button" variant="ghost" size="sm" onClick={finish} data-testid="tour_skip_button">Saltar</Button>
             )}
-            <span className="flex-1" />
-            {index > 0 && (
-              <Button type="button" variant="secondary" size="sm" onClick={() => goTo(index - 1)} data-testid="tour_back_button">Atrás</Button>
+            {offersInstallButton && (
+              <Button type="button" variant="ghost" size="sm" onClick={finish} data-testid="tour_install_dismiss_button">Ahora no</Button>
             )}
-            <Button type="button" size="sm" onClick={() => (isLast ? finish() : goTo(index + 1))} data-testid="tour_next_button">
-              {isLast ? 'Empezar' : 'Siguiente'}
-            </Button>
+            <span className="flex-1" />
+            {current > 0 && (
+              <Button type="button" variant="secondary" size="sm" onClick={() => goTo(current - 1)} data-testid="tour_back_button">Atrás</Button>
+            )}
+            {offersInstallButton
+              ? (
+                  <Button type="button" size="sm" onClick={installNow} data-testid="tour_install_button">
+                    <Download className="size-4" aria-hidden="true" />
+                    Instalar
+                  </Button>
+                )
+              : (
+                  <Button type="button" size="sm" onClick={() => (isLast ? finish() : goTo(current + 1))} data-testid="tour_next_button">
+                    {isLast ? 'Empezar' : 'Siguiente'}
+                  </Button>
+                )}
           </div>
         </div>
       </div>

@@ -1,5 +1,7 @@
-import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test';
+import type { BeforeInstallPromptEvent } from '@/lib/store/install-store';
+import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test';
 import * as userProfileClient from '@/lib/client-api/user-profile';
+import { useInstallStore } from '@/lib/store/install-store';
 import { useTourStore } from '@/lib/store/tour-store';
 import { act, renderWithProviders, screen, setupUser, waitFor } from '@/tests/component-render';
 import { navState, routerMock } from '@/tests/mocks/next-navigation';
@@ -35,12 +37,15 @@ beforeEach(() => {
   routerMock.push.mockClear();
   navState.pathname = '/menu';
   useTourStore.getState().clear();
+  useInstallStore.getState().clear();
   setSmallScreen(false);
   markSpy = spyOn(userProfileClient, 'markTourSeen').mockResolvedValue(undefined);
 });
 
 afterEach(() => {
   markSpy.mockRestore();
+  // An iPhone set by a test lives on the navigator instance; deleting it brings back happy-dom's own.
+  delete (window.navigator as { userAgent?: string }).userAgent;
 });
 
 async function next(user: ReturnType<typeof setupUser>, times = 1) {
@@ -327,5 +332,92 @@ describe('FirstVisitTour: dialog behaviour', () => {
     await user.tab({ shift: true });
 
     expect(document.activeElement).toBe(screen.getByTestId('tour_next_button'));
+  });
+});
+
+// FRESCO-1388: where the browser can still install Fresco, a sixth and last stop proposes it.
+describe('FirstVisitTour: the install stop', () => {
+  function offerInstall() {
+    const prompt = mock(async () => {});
+    act(() => { useInstallStore.getState().receiveOffer({ prompt } as unknown as BeforeInstallPromptEvent); });
+    return prompt;
+  }
+
+  test('a browser that offers installation walks six stops and ends on the offer, with Instalar and Ahora no', async () => {
+    const user = setupUser();
+    offerInstall();
+    renderWithProviders(<FirstVisitTour plan="free" autoStart />);
+    expect(screen.getByTestId('tour_progress').textContent).toBe('1 de 6');
+
+    await next(user, 5);
+
+    expect(screen.getByTestId('tour_progress').textContent).toBe('6 de 6');
+    expect(screen.getByTestId('tour_title').textContent).toBe('Añade Fresco a tu pantalla de inicio');
+    expect(screen.getByTestId('tour_body').textContent).toBe('Ábrela al instante, como una app más de tu móvil.');
+    expect(screen.getByTestId('tour_install_button').textContent).toBe('Instalar');
+    expect(screen.getByTestId('tour_install_dismiss_button').textContent).toBe('Ahora no');
+    expect(screen.queryByTestId('tour_next_button')).toBeNull();
+    expect(screen.getByTestId('tour_spotlight').getAttribute('data-lifted')).toBe('false');
+  });
+
+  test('Instalar opens the browser dialog and ends the tour', async () => {
+    const user = setupUser();
+    const prompt = offerInstall();
+    renderWithProviders(<FirstVisitTour plan="free" autoStart />);
+    await next(user, 5);
+
+    await user.click(screen.getByTestId('tour_install_button'));
+
+    expect(prompt).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(markSpy).toHaveBeenCalledTimes(1);
+  });
+
+  test('Ahora no ends the tour without opening the browser dialog', async () => {
+    const user = setupUser();
+    const prompt = offerInstall();
+    renderWithProviders(<FirstVisitTour plan="free" autoStart />);
+    await next(user, 5);
+
+    await user.click(screen.getByTestId('tour_install_dismiss_button'));
+
+    expect(prompt).not.toHaveBeenCalled();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  test('on an iPhone the stop explains the gesture and the tour ends with Empezar', async () => {
+    Object.defineProperty(window.navigator, 'userAgent', { configurable: true, value: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Version/18.0 Mobile/15E148 Safari/604.1' });
+    const user = setupUser();
+    renderWithProviders(<FirstVisitTour plan="free" autoStart />);
+
+    await next(user, 5);
+
+    expect(screen.getByTestId('tour_body').textContent).toContain('Pulsa Compartir y luego «Añadir a la pantalla de inicio».');
+    expect(screen.queryByTestId('tour_install_button')).toBeNull();
+    expect(screen.getByTestId('tour_next_button').textContent).toBe('Empezar');
+  });
+
+  test('with Fresco already installed the tour keeps five stops and none proposes installing', async () => {
+    const user = setupUser();
+    offerInstall();
+    act(() => { useInstallStore.getState().markInstalled(); });
+    renderWithProviders(<FirstVisitTour plan="free" autoStart />);
+
+    await next(user, 4);
+
+    expect(screen.getByTestId('tour_progress').textContent).toBe('5 de 5');
+    expect(screen.getByTestId('tour_title').textContent).toBe('Qué aporta Pro');
+  });
+
+  test('if the browser reports the install while the offer is on screen, the tour falls back to the last stop left', async () => {
+    const user = setupUser();
+    offerInstall();
+    renderWithProviders(<FirstVisitTour plan="free" autoStart />);
+    await next(user, 5);
+
+    act(() => { useInstallStore.getState().markInstalled(); });
+
+    expect(screen.getByTestId('tour_progress').textContent).toBe('5 de 5');
+    expect(screen.getByTestId('tour_title').textContent).toBe('Qué aporta Pro');
   });
 });
