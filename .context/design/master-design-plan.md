@@ -780,6 +780,9 @@ stories) are listed at the end.
 | FRESCO-1393 | Correo del lunes si no abre Fresco 24 h después del push del domingo | EPIC-FRESCO-1389 Avisos por eventos: push, centro de avisos y correo | 4.22 Transactional emails (plantilla nueva "Tu menú de la semana está sin hacer") · 🔒 mockup-gated | — |
 | FRESCO-1394 | Correo al quinto día sin entrar en Fresco | EPIC-FRESCO-1389 Avisos por eventos: push, centro de avisos y correo | 4.22 Transactional emails (plantilla nueva "Hace días que no pasas por Fresco") · 🔒 mockup-gated | — |
 | FRESCO-1395 | Punto en la campana cuando hay recetas nuevas que encajan con la dieta | EPIC-FRESCO-1389 Avisos por eventos: push, centro de avisos y correo | 4.7 Home dashboard (`/menu`, punto de la campana) · 🔒 mockup-gated | 4.14 Notifications centre (sección de recomendaciones) |
+| FRESCO-1397 | Aviso «Hacer la compra» al día siguiente de crear el menú si no hay nada tachado | EPIC-FRESCO-1389 Avisos por eventos: push, centro de avisos y correo | 4.14 Notifications centre (aviso "Hacer la compra", enlace a la lista) · 🔒 mockup-gated | 4.7 Home dashboard (punto de la campana) · 4.22 Transactional emails (plantilla nueva "Hora de hacer la compra") |
+| FRESCO-1398 | Aviso del lunes para marcar los platos de la semana anterior | EPIC-FRESCO-1389 Avisos por eventos: push, centro de avisos y correo | 4.14 Notifications centre (aviso "Tienes N platos de la semana pasada sin marcar") · 🔒 mockup-gated | 4.7 Home dashboard (punto de la campana) · 4.8 Calendar (semana anterior) |
+| FRESCO-1399 | «Wrapped» mensual: resumen del mes en una pantalla nueva | EPIC-FRESCO-1389 Avisos por eventos: push, centro de avisos y correo | Pantalla nueva del resumen mensual (sin spec en §4) · 🔒 mockup-gated, datos por decidir | 4.14 Notifications centre (aviso del día 1) · 4.7 Home dashboard (punto de la campana) |
 
 **Epics with no user stories (task-driven — no §8 rows):**
 
