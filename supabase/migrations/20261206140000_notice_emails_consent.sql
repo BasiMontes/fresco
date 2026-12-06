@@ -43,9 +43,11 @@
 -- current state, and stamps each row with `clock_timestamp()`, so two tabs flipping the switch at once are
 -- applied one after the other and "latest row" is the order they were applied in.
 --
--- Cap: switching on is refused after 20 notice rows in the last 24 hours, a limit no person reaches by hand.
--- It is a rolling window, so nobody is locked out for good, and switching off is never refused (GDPR
--- art. 7.3).
+-- Caps: switching on is refused after 20 notice rows in the last 24 hours, a rolling window no person
+-- reaches by hand, and after 1,000 notice rows in all, so a script cannot grow the registry without end.
+-- Switching off is never refused (GDPR art. 7.3). The tests cover the daily cap; neither the edge of the
+-- window nor the 1,000 ceiling can be reached from a test, because no test role may backdate
+-- `accepted_at` and the daily cap stops a test long before 1,000 rows.
 
 alter table public.user_consents
   drop constraint user_consents_kind_check;
@@ -236,6 +238,16 @@ begin
 
     if v_rows >= 20 then
       raise exception 'set_notice_emails: user % changed notice emails 20 times in the last 24 hours', p_user_id
+        using errcode = 'P0001';
+    end if;
+
+    select count(*) into v_rows
+    from public.user_consents c
+    where c.user_id = p_user_id
+      and c.kind in ('notice_emails', 'notice_emails_withdrawn');
+
+    if v_rows >= 1000 then
+      raise exception 'set_notice_emails: user % reached the limit of 1000 notice email changes', p_user_id
         using errcode = 'P0001';
     end if;
   end if;
