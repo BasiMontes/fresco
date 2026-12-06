@@ -41,6 +41,7 @@ const makeData = (overrides: Partial<Data> = {}): Data => ({
   dietaryPreferences: PREFERENCES,
   pastWeeks: [],
   trialAvailable: true,
+  noticeEmailsEnabled: false,
   ...overrides,
 });
 
@@ -120,5 +121,20 @@ describe('ProfilePage', () => {
   test('?checkout=cancelled shows no notice', async () => {
     await renderPage('cancelled');
     expect(screen.queryByTestId('plan_activating_notice')).toBeNull();
+  });
+
+  // FRESCO-1392
+  test('the Notificaciones card has the email switch, starting from the state read on the server', async () => {
+    loaderSpy.mockResolvedValue(makeData({ noticeEmailsEnabled: true }));
+    await renderPage();
+    expect(screen.getByTestId('pushNotificationsToggle')).toContainElement(screen.getByTestId('noticeEmailsToggle'));
+    expect(screen.getByTestId('notice_emails_switch')).toHaveAttribute('aria-checked', 'true');
+  });
+
+  test('a guest, who has no email address, gets no email switch', async () => {
+    user = { id: 'guest-1', is_anonymous: true };
+    await renderPage();
+    expect(screen.getByTestId('pushNotificationsToggle')).toBeInTheDocument();
+    expect(screen.queryByTestId('noticeEmailsToggle')).toBeNull();
   });
 });

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { AppearanceCard } from '@/components/profile/appearance-card';
 import { MenuHistoryCard } from '@/components/profile/menu-history-card';
 import { NombreForm } from '@/components/profile/nombre-form';
+import { NoticeEmailsToggle } from '@/components/profile/notice-emails-toggle';
 import { ProfileAccountCards } from '@/components/profile/profile-account-cards';
 import { ProfileIdentityCard } from '@/components/profile/profile-identity-card';
 import { ProfilePlanCards } from '@/components/profile/profile-plan-cards';
@@ -50,7 +51,7 @@ export default async function ProfilePage({ searchParams }: { searchParams?: Pro
   // FRESCO-483: shared verified session read (React.cache) — no extra GoTrue round trip.
   const { data: { user } } = await getAuthUser();
 
-  const { plan, paymentFailedAt, nombre, dietaryPreferences, pastWeeks, trialAvailable } = await loadProfilePageData(supabase, user?.id);
+  const { plan, paymentFailedAt, nombre, dietaryPreferences, pastWeeks, trialAvailable, noticeEmailsEnabled } = await loadProfilePageData(supabase, user?.id);
   // FRESCO-871: only the Free upsell shows prices, so Pro users never pay for the Stripe read.
   const prices = plan === 'free' ? await getProPrices() : null;
 
@@ -79,8 +80,12 @@ export default async function ProfilePage({ searchParams }: { searchParams?: Pro
         {/* FRESCO-241 PR2: browser-only state (Notification.permission,
             PushSubscription), so this stays client-rendered rather than
             server-read like the cards around it — same reasoning as why
-            NombreForm is itself 'use client'. */}
-        <PushNotificationsToggle isGuest={isAnonymous} />
+            NombreForm is itself 'use client'. FRESCO-1392: the email row
+            reads its state on the server (a consent row) and is not shown
+            to guests, who have no email address. */}
+        <PushNotificationsToggle isGuest={isAnonymous}>
+          {!isAnonymous && <NoticeEmailsToggle initialEnabled={noticeEmailsEnabled} />}
+        </PushNotificationsToggle>
 
         <AppearanceCard />
 

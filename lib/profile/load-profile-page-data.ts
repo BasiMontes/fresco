@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/lib/supabase/types';
 import { listPastMealPlanWeeks } from '@/lib/api/meal-plan';
-import { getHasHealthDataConsent, getPaymentFailedAt, getUserDietaryPreferences, getUserNombre, getUserPlan, getUserProEntitlement, getUserTrialAvailable } from '@/lib/api/user-profile';
+import { getHasHealthDataConsent, getNoticeEmailsEnabled, getPaymentFailedAt, getUserDietaryPreferences, getUserNombre, getUserPlan, getUserProEntitlement, getUserTrialAvailable } from '@/lib/api/user-profile';
 
 type Client = SupabaseClient<Database>;
 
@@ -60,7 +60,7 @@ async function readHasHealthDataConsent({ supabase, userId, route }: ProfileRead
  * form lives on `/profile/preferences` since FRESCO-1070.
  */
 export async function loadProfilePageData(supabase: Client, userId: string | undefined) {
-  const [plan, paymentFailedAt, nombre, dietaryPreferences, pastWeeks, trialAvailable] = await Promise.all([
+  const [plan, paymentFailedAt, nombre, dietaryPreferences, pastWeeks, trialAvailable, noticeEmailsEnabled] = await Promise.all([
     getUserPlan(supabase, userId).catch((error) => {
       // Same judgment call as every other page reading server-side profile
       // data: a real read failure defaults to the more conservative 'free'
@@ -94,9 +94,15 @@ export async function loadProfilePageData(supabase: Client, userId: string | und
       console.error('[/profile] getUserTrialAvailable failed, defaulting to no trial promise', error);
       return false;
     }),
+    getNoticeEmailsEnabled(supabase, userId).catch((error): boolean | null => {
+      // FRESCO-1392: neither default is safe. "Off" could hide a consent the person gave and "on" could
+      // show one they never gave, so an unreadable state is null and the switch says it could not load.
+      console.error('[/profile] getNoticeEmailsEnabled failed, defaulting to unknown', error);
+      return null;
+    }),
   ]);
 
-  return { plan, paymentFailedAt, nombre, dietaryPreferences, pastWeeks, trialAvailable };
+  return { plan, paymentFailedAt, nombre, dietaryPreferences, pastWeeks, trialAvailable, noticeEmailsEnabled };
 }
 
 /**

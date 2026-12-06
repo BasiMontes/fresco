@@ -24,6 +24,7 @@ function spies() {
     preferences: spyOn(userProfile, 'getUserDietaryPreferences'),
     trial: spyOn(userProfile, 'getUserTrialAvailable'),
     consent: spyOn(userProfile, 'getHasHealthDataConsent'),
+    noticeEmails: spyOn(userProfile, 'getNoticeEmailsEnabled'),
     weeks: spyOn(mealPlan, 'listPastMealPlanWeeks'),
   };
 }
@@ -41,6 +42,7 @@ describe('loadProfilePageData', () => {
     s.preferences.mockResolvedValue(PREFERENCES);
     s.trial.mockResolvedValue(true);
     s.consent.mockResolvedValue(true);
+    s.noticeEmails.mockResolvedValue(true);
     s.weeks.mockResolvedValue([{ semana_iso: '2026-W41' }] as never);
   });
 
@@ -59,6 +61,7 @@ describe('loadProfilePageData', () => {
       dietaryPreferences: PREFERENCES,
       pastWeeks: [{ semana_iso: '2026-W41' }],
       trialAvailable: true,
+      noticeEmailsEnabled: true,
     });
     expect(s.plan).toHaveBeenCalledWith(supabase, 'user-1');
   });
@@ -79,7 +82,9 @@ describe('loadProfilePageData', () => {
     expect(data.nombre).toBeNull();
     expect(data.pastWeeks).toEqual([]);
     expect(data.dietaryPreferences).toMatchObject({ num_personas: 2, adultos: 2, ninos: 0, alergenos: [], dieta_vegano: false });
-    expect(consoleError).toHaveBeenCalledTimes(6);
+    // FRESCO-1392: an unreadable notice email state is unknown, never a guessed on or off.
+    expect(data.noticeEmailsEnabled).toBeNull();
+    expect(consoleError).toHaveBeenCalledTimes(7);
   });
 
   test('an unreadable trial is never promised', async () => {

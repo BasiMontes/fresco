@@ -1,7 +1,7 @@
 // FRESCO-809 — `user-profile.ts` (692 lines) split by domain. This barrel keeps
 // `@/lib/api/user-profile` as the one import path for every caller.
 export { getUserPresupuestoSemana } from './budget';
-export { getHasHealthDataConsent } from './consent';
+export { getHasHealthDataConsent, getNoticeEmailsEnabled } from './consent';
 export { UserProfileError } from './errors';
 export { updateHousehold } from './household';
 export { getUserNombre, updateNombre } from './nombre';

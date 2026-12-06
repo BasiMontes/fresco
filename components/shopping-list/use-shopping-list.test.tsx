@@ -62,7 +62,9 @@ describe('useShoppingList suggestions', () => {
     suggestionsSpy.mockRejectedValue(new Error('edge down'));
     const view = renderHook(() => useShoppingList({ list: LIST, onToggleFailure }));
     // The retry (FRESCO-1219) waits before the second and last attempt, then the failure is logged once.
-    await waitFor(() => expect(errorSpy).toHaveBeenCalled(), { timeout: 3000 });
+    // Wait for this failure's own log: a log left over from an earlier test file (the offline queue of
+    // ShoppingListView) can reach the spy first in a full run and end the wait before the retry.
+    await waitFor(() => expect(errorSpy).toHaveBeenCalledWith('[ShoppingListView] getShoppingListSuggestions failed', expect.any(Error)), { timeout: 3000 });
     expect(suggestionsSpy).toHaveBeenCalledTimes(2);
     expect(view.result.current.suggestions).toEqual([]);
     expect(view.result.current.errorMessage).toBeNull();
