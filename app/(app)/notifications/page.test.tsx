@@ -21,6 +21,7 @@ let failedAtSpy: ReturnType<typeof spyOn<typeof userProfileApi, 'getPaymentFaile
 let welcomeSpy: ReturnType<typeof spyOn<typeof userProfileApi, 'getShouldShowWelcomeNotice'>>;
 let routesSpy: ReturnType<typeof spyOn<typeof userProfileApi, 'getShouldShowRoutesNotice'>>;
 let seenSpy: ReturnType<typeof spyOn<typeof userProfileApi, 'markWelcomeNoticeSeen'>>;
+let recipesSeenSpy: ReturnType<typeof spyOn<typeof userProfileApi, 'markNewRecipesSeen'>>;
 let latestSpy: ReturnType<typeof spyOn<typeof recipesApi, 'getLatestAvailableRecipes'>>;
 let favoritesSpy: ReturnType<typeof spyOn<typeof favoritesApi, 'getFavoriteRecipeIds'>>;
 let errorSpy: ReturnType<typeof spyOn<typeof console, 'error'>>;
@@ -31,13 +32,14 @@ beforeEach(() => {
   welcomeSpy = spyOn(userProfileApi, 'getShouldShowWelcomeNotice').mockResolvedValue(false);
   routesSpy = spyOn(userProfileApi, 'getShouldShowRoutesNotice').mockResolvedValue(false);
   seenSpy = spyOn(userProfileApi, 'markWelcomeNoticeSeen').mockResolvedValue(undefined);
+  recipesSeenSpy = spyOn(userProfileApi, 'markNewRecipesSeen').mockResolvedValue(undefined);
   latestSpy = spyOn(recipesApi, 'getLatestAvailableRecipes').mockResolvedValue([]);
   favoritesSpy = spyOn(favoritesApi, 'getFavoriteRecipeIds').mockResolvedValue(new Set<string>());
   errorSpy = spyOn(console, 'error').mockImplementation(() => {});
 });
 
 afterEach(() => {
-  for (const spy of [planSpy, failedAtSpy, welcomeSpy, routesSpy, seenSpy, latestSpy, favoritesSpy, errorSpy]) { spy.mockRestore(); }
+  for (const spy of [planSpy, failedAtSpy, welcomeSpy, routesSpy, seenSpy, recipesSeenSpy, latestSpy, favoritesSpy, errorSpy]) { spy.mockRestore(); }
 });
 
 async function renderPage() {
@@ -70,6 +72,20 @@ describe('NotificationsPage', () => {
   test('no welcome means nothing is marked as seen', async () => {
     await renderPage();
     expect(seenSpy).not.toHaveBeenCalled();
+  });
+
+  // FRESCO-1395: opening the centre turns off the bell dot for the recipes published so far.
+  test('opening the page marks the new recipes as seen for this user, whatever else it shows', async () => {
+    await renderPage();
+    expect(recipesSeenSpy).toHaveBeenCalledTimes(1);
+    expect(recipesSeenSpy.mock.calls[0][1]).toBe('user-1');
+  });
+
+  test('when marking the new recipes as seen fails, the page still renders', async () => {
+    recipesSeenSpy.mockRejectedValue(new Error('db down'));
+    await renderPage();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Centro de Avisos');
+    expect(errorSpy).toHaveBeenCalledWith('[/notifications] markNewRecipesSeen failed', expect.any(Error));
   });
 
   test('the routes notice shows when it is due', async () => {

@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { EmptyState } from '@/components/ui/empty-state';
 import { getFavoriteRecipeIds } from '@/lib/api/favorites';
 import { getLatestAvailableRecipes } from '@/lib/api/recipes';
-import { getPaymentFailedAt, getShouldShowRoutesNotice, getShouldShowWelcomeNotice, getUserPlan, isPaymentFailedAlertActive, markWelcomeNoticeSeen } from '@/lib/api/user-profile';
+import { getPaymentFailedAt, getShouldShowRoutesNotice, getShouldShowWelcomeNotice, getUserPlan, isPaymentFailedAlertActive, markNewRecipesSeen, markWelcomeNoticeSeen } from '@/lib/api/user-profile';
 import { getAuthUser } from '@/lib/auth/current-user';
 import { createClient } from '@/lib/supabase/server';
 import { cn } from '@/lib/utils';
@@ -83,6 +83,12 @@ export default async function NotificationsPage() {
       console.error('[/notifications] markWelcomeNoticeSeen failed', error);
     });
   }
+
+  // FRESCO-1395: opening the page turns off the bell dot for the recipes published so far, until the next
+  // batch. A failed write leaves the dot on, the same conservative call as the welcome notice.
+  await markNewRecipesSeen(supabase, user?.id).catch((error) => {
+    console.error('[/notifications] markNewRecipesSeen failed', error);
+  });
 
   return (
     <div className="mx-auto max-w-3xl">

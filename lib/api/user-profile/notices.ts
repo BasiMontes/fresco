@@ -11,11 +11,13 @@ import { isPaymentFailedAlertActive } from './plan';
  * the welcome notice (`aviso_bienvenida_visto`), the routes notice
  * (`aviso_rutas_descartado`), and the payment-failed alert (`plan === 'pro'`
  * with a non-null `payment_failed_at`, same gate as `/profile`'s card).
- * Deliberately excludes `recommendedRecipes` — that section has no "seen"
- * state at all (no column backs it), so it can't participate in an
- * unseen/seen distinction without inventing new persistence, out of scope
- * here. Same conservative-default pattern as `getShouldShowWelcomeNotice`: a
- * missing profile row just means nothing is unseen.
+ * FRESCO-1395 adds new recipes: a recipe published after the person last
+ * opened the Centro de Avisos that fits their diet and allergies
+ * (`has_unseen_new_recipes`, asked only when nothing else is unseen). That
+ * function reads `auth.uid()`, so it always answers for the session user,
+ * which is the only user this is ever called for. Same conservative-default
+ * pattern as `getShouldShowWelcomeNotice`: a missing profile row just means
+ * nothing is unseen.
  */
 export async function getHasUnseenNotifications(
   client: SupabaseClient<Database>,
@@ -47,9 +49,54 @@ export async function getHasUnseenNotifications(
     return false;
   }
 
-  return !data.aviso_bienvenida_visto
+  if (!data.aviso_bienvenida_visto
     || !data.aviso_rutas_descartado
-    || isPaymentFailedAlertActive(data.plan, data.payment_failed_at);
+    || isPaymentFailedAlertActive(data.plan, data.payment_failed_at)) {
+    return true;
+  }
+
+  const { data: hasNewRecipes, error: recipesError } = await client.rpc('has_unseen_new_recipes');
+
+  if (recipesError) {
+    throw new UserProfileError(`No se pudieron comprobar las recetas nuevas: ${recipesError.message}`);
+  }
+
+  return hasNewRecipes === true;
+}
+
+/**
+ * FRESCO-1395 — records that the CURRENTLY authenticated user opened the
+ * Centro de Avisos, so recipes published until now stop lighting the bell
+ * dot of `/menu` until the next batch. Called when `/notifications` renders,
+ * like `markWelcomeNoticeSeen`. The time is the server's; recipes take the
+ * database's, and a skew of a second or two between them does not matter
+ * for a batch published by a migration. Public method: fails fast (throws),
+ * per `references/error-handling.md`.
+ */
+export async function markNewRecipesSeen(
+  client: SupabaseClient<Database>,
+  userId?: string,
+): Promise<void> {
+  let resolvedUserId = userId;
+
+  if (!resolvedUserId) {
+    const { data: { user }, error: userError } = await client.auth.getUser();
+
+    if (userError || !user) {
+      throw new UserProfileError('No hay una sesión autenticada para guardar el perfil.');
+    }
+
+    resolvedUserId = user.id;
+  }
+
+  const { error } = await client
+    .from('user_profiles')
+    .update({ aviso_recetas_visto_at: new Date().toISOString() })
+    .eq('id', resolvedUserId);
+
+  if (error) {
+    throw new UserProfileError(`No se pudo guardar el perfil: ${error.message}`);
+  }
 }
 
 /**

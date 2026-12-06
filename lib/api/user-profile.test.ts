@@ -4,7 +4,7 @@ import type { Database } from '@/lib/supabase/types';
 import { describe, expect, test } from 'bun:test';
 import { NOMBRE_TOO_LONG_MESSAGE, PROFILE_TOO_LARGE_MESSAGE } from '@/lib/api/user-profile/errors';
 import { createMockClient } from '@/lib/fixtures/mock-supabase-client';
-import { getShouldShowRoutesNotice, getShouldShowWelcomeNotice, getUserNombre, getUserPlan, getUserTrialAvailable, hasUserProfile, markRoutesNoticeDismissed, markWelcomeNoticeSeen, updateNombre, upsertUserProfile, UserProfileError } from './user-profile';
+import { getShouldShowRoutesNotice, getShouldShowWelcomeNotice, getUserNombre, getUserPlan, getUserTrialAvailable, hasUserProfile, markNewRecipesSeen, markRoutesNoticeDismissed, markWelcomeNoticeSeen, updateNombre, upsertUserProfile, UserProfileError } from './user-profile';
 
 const SAMPLE_PAYLOAD: OnboardingProfilePayload = {
   num_personas: 3,
@@ -491,6 +491,35 @@ describe('markWelcomeNoticeSeen', () => {
     const { client } = createMarkWelcomeNoticeSeenMockClient({ userId: 'user-123', updateErrorMessage: 'constraint violation' });
 
     await expectRejection(markWelcomeNoticeSeen(client));
+  });
+});
+
+// FRESCO-1395: opening the Centro de Avisos records the time, so the recipes published until then stop lighting the bell dot.
+describe('markNewRecipesSeen', () => {
+  test('records the current time as the last visit of the authenticated user', async () => {
+    const { client, updateCalls } = createMarkWelcomeNoticeSeenMockClient({ userId: 'user-123' });
+    const before = Date.now();
+
+    await markNewRecipesSeen(client);
+
+    expect(updateCalls).toHaveLength(1);
+    const { aviso_recetas_visto_at: seenAt } = updateCalls[0] as { aviso_recetas_visto_at: string };
+    expect(Object.keys(updateCalls[0] as object)).toEqual(['aviso_recetas_visto_at']);
+    expect(Date.parse(seenAt)).toBeGreaterThanOrEqual(before);
+    expect(Date.parse(seenAt)).toBeLessThanOrEqual(Date.now());
+  });
+
+  test('with a userId argument, skips the internal auth.getUser() call', async () => {
+    const { client, updateCalls } = createMarkWelcomeNoticeSeenMockClient({});
+
+    await markNewRecipesSeen(client, 'user-456');
+
+    expect(updateCalls).toHaveLength(1);
+  });
+
+  test('throws UserProfileError when there is no session or the update fails', async () => {
+    await expectRejection(markNewRecipesSeen(createMarkWelcomeNoticeSeenMockClient({}).client));
+    await expectRejection(markNewRecipesSeen(createMarkWelcomeNoticeSeenMockClient({ userId: 'user-123', updateErrorMessage: 'constraint violation' }).client));
   });
 });
 
