@@ -41,6 +41,7 @@ export default async function NotificationsPage() {
   // Same conservative-default judgment call as `/profile`'s reads: a real
   // read failure hides the notice rather than crashing the page — worst case
   // it shows once more on a later visit, never breaks navigation.
+  let recommendationsFailed = false;
   const [plan, paymentFailedAt, showWelcome, showRoutes, recommendedRecipes, favoriteRecipeIds] = await Promise.all([
     getUserPlan(supabase, user?.id).catch((error) => {
       // Same conservative-default judgment call as `/profile`'s read: a real
@@ -65,6 +66,7 @@ export default async function NotificationsPage() {
     }),
     getLatestAvailableRecipes(supabase, { userId: user?.id, limit: RECOMMENDED_RECIPES_LIMIT }).catch((error) => {
       console.error('[/notifications] getLatestAvailableRecipes failed, defaulting to hidden', error);
+      recommendationsFailed = true;
       return [];
     }),
     getFavoriteRecipeIds(supabase, user?.id).catch((error) => {
@@ -85,10 +87,13 @@ export default async function NotificationsPage() {
   }
 
   // FRESCO-1395: opening the page turns off the bell dot for the recipes published so far, until the next
-  // batch. A failed write leaves the dot on, the same conservative call as the welcome notice.
-  await markNewRecipesSeen(supabase, user?.id).catch((error) => {
-    console.error('[/notifications] markNewRecipesSeen failed', error);
-  });
+  // batch. Only when the recommendations were read: if that read failed the person saw no new recipe, so the
+  // dot stays on. A failed write leaves it on too, the same conservative call as the welcome notice.
+  if (!recommendationsFailed) {
+    await markNewRecipesSeen(supabase, user?.id).catch((error) => {
+      console.error('[/notifications] markNewRecipesSeen failed', error);
+    });
+  }
 
   return (
     <div className="mx-auto max-w-3xl">

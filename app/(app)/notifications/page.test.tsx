@@ -88,6 +88,13 @@ describe('NotificationsPage', () => {
     expect(errorSpy).toHaveBeenCalledWith('[/notifications] markNewRecipesSeen failed', expect.any(Error));
   });
 
+  test('when the recommendations cannot be read, the new recipes are not marked as seen', async () => {
+    latestSpy.mockRejectedValue(new Error('rpc down'));
+    await renderPage();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Centro de Avisos');
+    expect(recipesSeenSpy).not.toHaveBeenCalled();
+  });
+
   test('the routes notice shows when it is due', async () => {
     routesSpy.mockResolvedValue(true);
     await renderPage();
