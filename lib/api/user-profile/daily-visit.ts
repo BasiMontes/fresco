@@ -12,6 +12,9 @@
  */
 export const DAILY_VISIT_COOKIE = 'fresco_visit';
 
+/** A slow database must not hold every page of the day: past this the call is dropped and the next page retries. */
+export const RECORD_VISIT_TIMEOUT_MS = 1000;
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 const NOTICE_DAY_START_HOUR_UTC = 18;
 
@@ -28,9 +31,49 @@ export function noticeDayStart(at: Date): Date {
 }
 
 /**
+ * True for a page the person opened: a document navigation, or an App Router navigation inside an open tab.
+ * Everything else carries the session cookie too and is not a visit: the notification icon and the service
+ * worker update check that the browser fetches on its own when the Sunday push arrives, assets, API calls,
+ * and link prefetches. Counting those would mark everyone who got the push as back, and nobody would get
+ * the Monday email.
+ */
+export function isPageVisit(headers: Headers): boolean {
+  if (headers.has('service-worker')) {
+    return false;
+  }
+  if (headers.get('rsc') === '1') {
+    return !headers.has('next-router-prefetch') && !headers.has('next-router-segment-prefetch');
+  }
+  const destination = headers.get('sec-fetch-dest');
+  if (destination) {
+    return destination === 'document';
+  }
+  // A browser without Fetch Metadata: only a navigation asks for HTML.
+  return (headers.get('accept') ?? '').includes('text/html');
+}
+
+/**
+ * The `sub` claim of an access token, read WITHOUT verifying it: it only keys the cookie, the database
+ * verifies the token. Reading it here instead of `session.user` keeps auth-js from warning on every request.
+ */
+export function subjectOf(accessToken: string | undefined): string | undefined {
+  const payload = accessToken?.split('.')[1];
+  if (!payload) {
+    return undefined;
+  }
+  try {
+    const claims = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))) as { sub?: unknown };
+    return typeof claims.sub === 'string' ? claims.sub : undefined;
+  }
+  catch {
+    return undefined;
+  }
+}
+
+/**
  * Records today's visit of `userId` unless `cookieValue` says it is already recorded. Returns the cookie to
  * set, or null when there is nothing to set: no session, already recorded, or the write failed (the next
- * request tries again). Never throws: a failed write must not break the page.
+ * page tries again). Never throws: a failed write must not break the page.
  */
 export async function recordDailyVisit({ record, userId, cookieValue, now = new Date() }: {
   record: () => PromiseLike<{ error: { message: string } | null }>

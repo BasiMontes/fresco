@@ -14,9 +14,10 @@ let getSessionCalls = 0;
 let getUserCalls = 0;
 let currentUser: { id: string } | null = null;
 /** The cookie-local session `getSession()` returns (FRESCO-1393 daily visit). */
-let currentSession: { user: { id: string } } | null = null;
+let currentSession: { access_token: string } | null = null;
 let rpcCalls: string[] = [];
-let rpcError: { message: string } | null = null;
+let rpcSignals: unknown[] = [];
+let rpcFailure: 'error' | 'throw' | null = null;
 /** When set, `getSession()` behaves like a token renewal and writes this value to the session cookie. */
 let renewedSessionCookie: string | null = null;
 
@@ -39,25 +40,31 @@ await mock.module('@supabase/ssr', () => ({
         return { data: { user: currentUser }, error: null };
       },
     },
-    rpc: async (fn: string) => {
-      rpcCalls.push(fn);
-      return { data: null, error: rpcError };
-    },
+    rpc: (fn: string) => ({
+      abortSignal: async (signal: unknown) => {
+        rpcCalls.push(fn);
+        rpcSignals.push(signal);
+        if (rpcFailure === 'throw') {
+          throw new Error('fetch failed');
+        }
+        return { data: null, error: rpcFailure === 'error' ? { message: 'db down' } : null };
+      },
+    }),
   }),
 }));
 
 const { proxy, config } = await import('./proxy');
 
-function requestTo(path = '/menu'): NextRequest {
-  return new NextRequest(`https://fresco.test${path}`);
+function requestTo(path = '/menu', headers?: HeadersInit): NextRequest {
+  return new NextRequest(`https://fresco.test${path}`, { headers });
 }
 
 /**
  * A request that arrives with a session cookie. Set through `cookies` because the happy-dom preload drops a
  * `cookie` header passed to the constructor.
  */
-function signedRequestTo(path: string): NextRequest {
-  const request = requestTo(path);
+function signedRequestTo(path: string, headers?: HeadersInit): NextRequest {
+  const request = requestTo(path, headers);
   request.cookies.set('sb-token', 'old');
   return request;
 }
@@ -72,7 +79,8 @@ beforeEach(() => {
   currentUser = null;
   currentSession = null;
   rpcCalls = [];
-  rpcError = null;
+  rpcSignals = [];
+  rpcFailure = null;
   renewedSessionCookie = null;
   process.env.ADMIN_USER_ID = 'admin-1';
 });
@@ -82,30 +90,57 @@ afterEach(() => {
 });
 
 /**
- * FRESCO-1393: the first request of each notice day (18:00 UTC to 18:00 UTC) records the visit that stops the
- * Monday email, then a cookie keeps the rest of that day's requests away from the database.
+ * FRESCO-1393: the first page a person opens each notice day (18:00 UTC to 18:00 UTC) records the visit that
+ * stops the Monday email, then a cookie keeps the rest of that day's requests away from the database.
  */
 describe('proxy — daily visit for the Monday email', () => {
   const SUNDAY_EVENING = new Date('2026-12-06T19:30:00Z');
   const todaysValue = `user-1.${Date.parse('2026-12-06T18:00:00Z')}`;
+  const PAGE = { accept: 'text/html,application/xhtml+xml' };
 
-  it('records the first visit of the notice day and remembers it until the next 18:00 UTC', async () => {
+  /** A session whose unverified access token names `sub`, as the cookie holds it. */
+  function sessionOf(sub: string): { access_token: string } {
+    const payload = btoa(JSON.stringify({ sub, exp: 9_999_999_999 })).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+    return { access_token: `header.${payload}.signature` };
+  }
+
+  it('records the first page of the notice day and remembers it until the next 18:00 UTC', async () => {
     setSystemTime(SUNDAY_EVENING);
-    currentSession = { user: { id: 'user-1' } };
+    currentSession = sessionOf('user-1');
 
-    const res = await proxy(requestTo('/menu'));
+    const res = await proxy(requestTo('/menu', PAGE));
 
     expect(rpcCalls).toEqual(['record_visit']);
+    expect(rpcSignals[0]).toBeDefined();
     const cookie = res.cookies.get('fresco_visit');
     expect(cookie?.value).toBe(todaysValue);
     expect(new Date(cookie!.expires!).toISOString()).toBe('2026-12-07T18:00:00.000Z');
     expect(cookie?.httpOnly).toBe(true);
   });
 
+  it('an App Router navigation inside an open tab is a visit too', async () => {
+    currentSession = sessionOf('user-1');
+
+    await proxy(requestTo('/calendar', { rsc: '1', accept: '*/*' }));
+
+    expect(rpcCalls).toEqual(['record_visit']);
+  });
+
+  it('what the browser fetches on its own when the push arrives is not a visit, nor are prefetches or API calls', async () => {
+    currentSession = sessionOf('user-1');
+
+    await proxy(requestTo('/brand/logo-base.svg', { accept: 'image/avif,image/webp,image/svg+xml,*/*' }));
+    await proxy(requestTo('/sw.js', { 'service-worker': 'script', 'accept': '*/*' }));
+    await proxy(requestTo('/recipes', { 'rsc': '1', 'next-router-prefetch': '1' }));
+    await proxy(requestTo('/api/notifications', { accept: 'application/json' }));
+
+    expect(rpcCalls).toEqual([]);
+  });
+
   it('a request carrying today\'s cookie does not go to the database', async () => {
     setSystemTime(SUNDAY_EVENING);
-    currentSession = { user: { id: 'user-1' } };
-    const request = requestTo('/menu');
+    currentSession = sessionOf('user-1');
+    const request = requestTo('/menu', PAGE);
     request.cookies.set('fresco_visit', todaysValue);
 
     await proxy(request);
@@ -115,10 +150,10 @@ describe('proxy — daily visit for the Monday email', () => {
 
   it('a cookie from the afternoon before the push, or from another account, records the visit again', async () => {
     setSystemTime(SUNDAY_EVENING);
-    currentSession = { user: { id: 'user-1' } };
-    const afternoon = requestTo('/menu');
+    currentSession = sessionOf('user-1');
+    const afternoon = requestTo('/menu', PAGE);
     afternoon.cookies.set('fresco_visit', `user-1.${Date.parse('2026-12-05T18:00:00Z')}`);
-    const otherAccount = requestTo('/menu');
+    const otherAccount = requestTo('/menu', PAGE);
     otherAccount.cookies.set('fresco_visit', `user-2.${Date.parse('2026-12-06T18:00:00Z')}`);
 
     await proxy(afternoon);
@@ -127,21 +162,45 @@ describe('proxy — daily visit for the Monday email', () => {
     expect(rpcCalls).toEqual(['record_visit', 'record_visit']);
   });
 
-  it('a failed write sets no cookie and the page is still served', async () => {
-    currentSession = { user: { id: 'user-1' } };
-    rpcError = { message: 'db down' };
+  it('a failed or timed-out write sets no cookie and the page is still served', async () => {
+    currentSession = sessionOf('user-1');
 
-    const res = await proxy(requestTo('/menu'));
+    rpcFailure = 'error';
+    const failed = await proxy(requestTo('/menu', PAGE));
+    rpcFailure = 'throw';
+    const thrown = await proxy(requestTo('/menu', PAGE));
 
-    expect(res.cookies.get('fresco_visit')).toBeUndefined();
-    expect(res.status).toBe(200);
+    for (const res of [failed, thrown]) {
+      expect(res.cookies.get('fresco_visit')).toBeUndefined();
+      expect(res.status).toBe(200);
+    }
   });
 
   it('without a session nothing is recorded', async () => {
-    const res = await proxy(requestTo('/menu'));
+    const res = await proxy(requestTo('/menu', PAGE));
 
     expect(rpcCalls).toEqual([]);
     expect(res.cookies.get('fresco_visit')).toBeUndefined();
+  });
+
+  it('the page that renews the session keeps both the renewed session cookie and the visit cookie', async () => {
+    renewedSessionCookie = 'new';
+    currentSession = sessionOf('user-1');
+
+    const res = await proxy(signedRequestTo('/menu', PAGE));
+
+    expect(res.cookies.get('sb-token')?.value).toBe('new');
+    expect(res.cookies.get('fresco_visit')).toBeDefined();
+  });
+
+  it('the admin 404 rewrite carries the visit cookie', async () => {
+    currentUser = { id: 'user-2' };
+    currentSession = sessionOf('user-2');
+
+    const res = await proxy(signedRequestTo('/admin/recipes', PAGE));
+
+    expect(res.status).toBe(404);
+    expect(res.cookies.get('fresco_visit')?.value).toStartWith('user-2.');
   });
 });
 

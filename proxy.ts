@@ -1,7 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse } from 'next/server';
-import { DAILY_VISIT_COOKIE, recordDailyVisit } from '@/lib/api/user-profile/daily-visit';
+import { DAILY_VISIT_COOKIE, isPageVisit, RECORD_VISIT_TIMEOUT_MS, recordDailyVisit, subjectOf } from '@/lib/api/user-profile/daily-visit';
 import { isAdminUser } from '@/lib/auth/is-admin';
 import { clientEnv } from '@/lib/env';
 import { ingestRewrite } from '@/lib/posthog/ingest-proxy';
@@ -25,7 +25,7 @@ import { buildContentSecurityPolicy, sentryCspReportUri } from '@/lib/security/c
  *    has no request to derive a nonce from. Consequence: every page is now
  *    dynamically rendered (documented nonce tradeoff — no CDN caching).
  *
- * It also records the signed-in person's first visit of each notice day (FRESCO-1393), which is what
+ * It also records the first page a signed-in person opens each notice day (FRESCO-1393), which is what
  * keeps the Monday email from going to someone who already came back after the Sunday push.
  *
  * Named `proxy.ts` (not `middleware.ts`): Next.js 16 renamed the `middleware`
@@ -95,14 +95,16 @@ export async function proxy(request: NextRequest) {
   // needed. Its only other use is the daily visit below.
   const { data: { session } } = await supabase.auth.getSession();
 
-  // FRESCO-1393: the first request of each notice day records the visit (one database call per device and
-  // day, then a cookie). The cookie-local session only keys the cookie; `record_visit()` writes the row of
-  // the verified `auth.uid()`. Set before the admin rewrite below, which copies the response cookies.
-  const visit = await recordDailyVisit({
-    record: () => supabase.rpc('record_visit'),
-    userId: session?.user.id,
-    cookieValue: request.cookies.get(DAILY_VISIT_COOKIE)?.value,
-  });
+  // FRESCO-1393: the first page the person opens each notice day records the visit (one database call per
+  // device and day, then a cookie). The unverified token only keys the cookie; `record_visit()` writes the
+  // row of the verified `auth.uid()`. Set before the admin rewrite below, which copies the response cookies.
+  const visit = isPageVisit(request.headers)
+    ? await recordDailyVisit({
+        record: () => supabase.rpc('record_visit').abortSignal(AbortSignal.timeout(RECORD_VISIT_TIMEOUT_MS)),
+        userId: subjectOf(session?.access_token),
+        cookieValue: request.cookies.get(DAILY_VISIT_COOKIE)?.value,
+      })
+    : null;
   if (visit) {
     response.cookies.set(visit.name, visit.value, {
       expires: visit.expires,
