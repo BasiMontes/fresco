@@ -137,4 +137,15 @@ describe('PRIVACY_SECTIONS — notice emails (FRESCO-1392)', () => {
   test('names the notice emails among the uses based on consent', () => {
     expect(section('Cómo Usamos tu Información').body).toContain('avisos por correo');
   });
+
+  test('FRESCO-1393: says the last visit is kept, why and on what basis, and how long the notice log lives', () => {
+    expect(section('Información que Recopilamos').body).toContain('el día de tu última visita');
+    expect(section('Cómo Usamos tu Información').body).toContain('no te enviamos el correo del lunes');
+    expect(section('Cómo Usamos tu Información').body).toContain('Art. 6.1.f, con derecho de oposición');
+    expect(section('Avisos por Correo').body).toContain('borramos ese registro a las 8 semanas');
+  });
+
+  test('FRESCO-1393: names Google as the sender of the notice emails', () => {
+    expect(section('Encargados del Tratamiento y Transferencias Internacionales').body).toContain('de confirmación de la lista de espera y los avisos por correo');
+  });
 });

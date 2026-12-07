@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { DAILY_VISIT_COOKIE } from '@/lib/api/user-profile/daily-visit';
 import { COOKIE_TABLE } from './legal-content-data';
 
 /**
@@ -28,5 +29,12 @@ describe('COOKIE_TABLE', () => {
 
     expect(row?.type).toBe('Técnica');
     expect(row?.purpose).toContain('aviso de presupuesto');
+  });
+
+  test('FRESCO-1393: declares the cookie that records a visit once a day, under the name the proxy sets', () => {
+    const row = COOKIE_TABLE.find(item => item.name === DAILY_VISIT_COOKIE);
+
+    expect(row?.type).toBe('Técnica');
+    expect(row?.duration).toBe('Como mucho 24 horas');
   });
 });
