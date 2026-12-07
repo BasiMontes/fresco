@@ -41,6 +41,23 @@ function getTransport(password: string): Transporter {
   return cachedTransport.transport;
 }
 
+/** nodemailer error codes raised before the message reached Gmail: it was certainly not sent. */
+const NOT_SENT_CODES = new Set(['EAUTH', 'EENVELOPE', 'ECONNECTION', 'EDNS']);
+
+/**
+ * FRESCO-1393: true only when a failed `sendViaGmailSmtp` certainly delivered nothing: Gmail answered with
+ * an SMTP error (4xx or 5xx), or the connection, the login or the envelope failed first. A timeout or a
+ * dropped socket is NOT a refusal: the message may already be on its way, so a caller that reserved a
+ * send keeps the reservation rather than risk a second copy.
+ */
+export function isDefiniteSmtpRefusal(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) {
+    return false;
+  }
+  const { responseCode, code } = error as { responseCode?: unknown, code?: unknown };
+  return (typeof responseCode === 'number' && responseCode >= 400) || (typeof code === 'string' && NOT_SENT_CODES.has(code));
+}
+
 export async function sendViaGmailSmtp({ to, subject, html }: { to: string, subject: string, html: string }): Promise<void> {
   const password = process.env[GMAIL_SMTP_PASSWORD_ENV];
   if (!password) {
