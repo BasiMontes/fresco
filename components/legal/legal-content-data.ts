@@ -34,7 +34,11 @@ export const COOKIE_TABLE: CookieTableRow[] = [
   },
   {
     // FRESCO-1393: `lib/api/user-profile/daily-visit.ts` (DAILY_VISIT_COOKIE), set by `proxy.ts`; httpOnly,
-    // it expires at the end of the notice day (the next 18:00 UTC), so at most 24 hours.
+    // it expires at the end of the notice day (the next 18:00 UTC), so at most 24 hours. Classed as
+    // technical (no consent) by owner decision on 2026-12-07: first party, no tracking or profiling, set
+    // only with a session, and it is what keeps the visit from being written on every page and a notice
+    // from going to someone who already came back. Asking consent for it was rejected: a refusal would
+    // mean a database write per page or a Monday email to someone who already opened Fresco.
     name: 'fresco_visit',
     provider: 'Fresco',
     purpose: 'Anotar tu visita una sola vez al día',
