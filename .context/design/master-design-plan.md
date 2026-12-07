@@ -594,7 +594,7 @@ Jira / `.context/qa/regression.feature`, not re-listed here.
 
 ### 4.22 Transactional emails — typography (FRESCO-1198)
 
-- **Purpose.** The five transactional emails keep the brand typography of the web. Not an app screen: table
+- **Purpose.** The six transactional emails keep the brand typography of the web. Not an app screen: table
   layout with inline styles, so every value is a literal.
 - **Scope.** `supabase/templates/confirmation.html`, `recovery.html`, `email_change.html` (Supabase Auth, applied
   to the three environments at once through the Management API, see that folder's README),
@@ -609,7 +609,7 @@ Jira / `.context/qa/regression.feature`, not re-listed here.
   embedded). The waitlist email stays plain (FRESCO-1008: no logo, no tracking); only its type changes.
 - **Out of scope.** The orange button with white text has low contrast, and the waitlist email uses a green and
   radii that are not the brand's: separate tickets.
-- **Checklist.** [ ] no `font-family` outside the contract in any of the five (a test renders each template and
+- **Checklist.** [ ] no `font-family` outside the contract in any of the six (a test renders each template and
   fails on one) · [ ] Fraunces and Caprasimo gone · [ ] Young Serif and Figtree loaded the way the current
   templates load Figtree · [ ] Apple Mail and Gmail, light and dark, checked by the owner with real emails.
 - **Provenance.** Mockup ratified by the owner 2026-11-12: `.context/designs/fresco/email-typography/`

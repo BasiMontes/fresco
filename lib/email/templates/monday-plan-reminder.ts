@@ -107,7 +107,7 @@ export function renderMondayPlanReminderEmailHtml({ menuUrl, unsubscribeUrl }: M
                   </td>
                 </tr>
                 <tr>
-                  <td align="center" class="body-text" style="font-size:16px; line-height:1.6; color:#524A3D; padding-bottom:8px;">
+                  <td align="center" class="body-text" style="font-size:15px; line-height:1.55; color:#524A3D; padding-bottom:8px;">
                     Todavía no has planificado el menú de esta semana. En un par de minutos lo tienes listo y sabrás qué comprar.
                   </td>
                 </tr>
