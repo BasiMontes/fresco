@@ -1,6 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse } from 'next/server';
+import { DAILY_VISIT_COOKIE, recordDailyVisit } from '@/lib/api/user-profile/daily-visit';
 import { isAdminUser } from '@/lib/auth/is-admin';
 import { clientEnv } from '@/lib/env';
 import { ingestRewrite } from '@/lib/posthog/ingest-proxy';
@@ -23,6 +24,9 @@ import { buildContentSecurityPolicy, sentryCspReportUri } from '@/lib/security/c
  *    CSP is enforced from here and not `next.config.mjs` — a static header
  *    has no request to derive a nonce from. Consequence: every page is now
  *    dynamically rendered (documented nonce tradeoff — no CDN caching).
+ *
+ * It also records the signed-in person's first visit of each notice day (FRESCO-1393), which is what
+ * keeps the Monday email from going to someone who already came back after the Sunday push.
  *
  * Named `proxy.ts` (not `middleware.ts`): Next.js 16 renamed the `middleware`
  * file convention to `proxy` — see
@@ -88,9 +92,26 @@ export async function proxy(request: NextRequest) {
   // lives in `(app)/layout.tsx` via `getAuthUser()`). `getSession()` reads the
   // cookie locally and only hits the network when the access token is within
   // `@supabase/ssr`'s 90 s expiry margin, which is exactly when a refresh is
-  // needed. The result is intentionally ignored — this call is fired only for
-  // its refresh side effect.
-  await supabase.auth.getSession();
+  // needed. Its only other use is the daily visit below.
+  const { data: { session } } = await supabase.auth.getSession();
+
+  // FRESCO-1393: the first request of each notice day records the visit (one database call per device and
+  // day, then a cookie). The cookie-local session only keys the cookie; `record_visit()` writes the row of
+  // the verified `auth.uid()`. Set before the admin rewrite below, which copies the response cookies.
+  const visit = await recordDailyVisit({
+    record: () => supabase.rpc('record_visit'),
+    userId: session?.user.id,
+    cookieValue: request.cookies.get(DAILY_VISIT_COOKIE)?.value,
+  });
+  if (visit) {
+    response.cookies.set(visit.name, visit.value, {
+      expires: visit.expires,
+      path: '/',
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: request.nextUrl.protocol === 'https:',
+    });
+  }
 
   // FRESCO-840: real 404 for a signed-in non-admin on /admin/*. The page's own
   // `notFound()` runs under `(app)/loading.tsx`'s Suspense, after the response

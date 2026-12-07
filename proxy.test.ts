@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, it, mock, setSystemTime } from 'bun:test';
 import { NextRequest } from 'next/server';
 
 /**
@@ -13,6 +13,10 @@ import { NextRequest } from 'next/server';
 let getSessionCalls = 0;
 let getUserCalls = 0;
 let currentUser: { id: string } | null = null;
+/** The cookie-local session `getSession()` returns (FRESCO-1393 daily visit). */
+let currentSession: { user: { id: string } } | null = null;
+let rpcCalls: string[] = [];
+let rpcError: { message: string } | null = null;
 /** When set, `getSession()` behaves like a token renewal and writes this value to the session cookie. */
 let renewedSessionCookie: string | null = null;
 
@@ -28,12 +32,16 @@ await mock.module('@supabase/ssr', () => ({
         if (renewedSessionCookie) {
           cookies.setAll([{ name: 'sb-token', value: renewedSessionCookie, options: { path: '/' } }]);
         }
-        return { data: { session: null }, error: null };
+        return { data: { session: currentSession }, error: null };
       },
       getUser: async () => {
         getUserCalls += 1;
         return { data: { user: currentUser }, error: null };
       },
+    },
+    rpc: async (fn: string) => {
+      rpcCalls.push(fn);
+      return { data: null, error: rpcError };
     },
   }),
 }));
@@ -62,8 +70,79 @@ beforeEach(() => {
   getSessionCalls = 0;
   getUserCalls = 0;
   currentUser = null;
+  currentSession = null;
+  rpcCalls = [];
+  rpcError = null;
   renewedSessionCookie = null;
   process.env.ADMIN_USER_ID = 'admin-1';
+});
+
+afterEach(() => {
+  setSystemTime();
+});
+
+/**
+ * FRESCO-1393: the first request of each notice day (18:00 UTC to 18:00 UTC) records the visit that stops the
+ * Monday email, then a cookie keeps the rest of that day's requests away from the database.
+ */
+describe('proxy — daily visit for the Monday email', () => {
+  const SUNDAY_EVENING = new Date('2026-12-06T19:30:00Z');
+  const todaysValue = `user-1.${Date.parse('2026-12-06T18:00:00Z')}`;
+
+  it('records the first visit of the notice day and remembers it until the next 18:00 UTC', async () => {
+    setSystemTime(SUNDAY_EVENING);
+    currentSession = { user: { id: 'user-1' } };
+
+    const res = await proxy(requestTo('/menu'));
+
+    expect(rpcCalls).toEqual(['record_visit']);
+    const cookie = res.cookies.get('fresco_visit');
+    expect(cookie?.value).toBe(todaysValue);
+    expect(new Date(cookie!.expires!).toISOString()).toBe('2026-12-07T18:00:00.000Z');
+    expect(cookie?.httpOnly).toBe(true);
+  });
+
+  it('a request carrying today\'s cookie does not go to the database', async () => {
+    setSystemTime(SUNDAY_EVENING);
+    currentSession = { user: { id: 'user-1' } };
+    const request = requestTo('/menu');
+    request.cookies.set('fresco_visit', todaysValue);
+
+    await proxy(request);
+
+    expect(rpcCalls).toEqual([]);
+  });
+
+  it('a cookie from the afternoon before the push, or from another account, records the visit again', async () => {
+    setSystemTime(SUNDAY_EVENING);
+    currentSession = { user: { id: 'user-1' } };
+    const afternoon = requestTo('/menu');
+    afternoon.cookies.set('fresco_visit', `user-1.${Date.parse('2026-12-05T18:00:00Z')}`);
+    const otherAccount = requestTo('/menu');
+    otherAccount.cookies.set('fresco_visit', `user-2.${Date.parse('2026-12-06T18:00:00Z')}`);
+
+    await proxy(afternoon);
+    await proxy(otherAccount);
+
+    expect(rpcCalls).toEqual(['record_visit', 'record_visit']);
+  });
+
+  it('a failed write sets no cookie and the page is still served', async () => {
+    currentSession = { user: { id: 'user-1' } };
+    rpcError = { message: 'db down' };
+
+    const res = await proxy(requestTo('/menu'));
+
+    expect(res.cookies.get('fresco_visit')).toBeUndefined();
+    expect(res.status).toBe(200);
+  });
+
+  it('without a session nothing is recorded', async () => {
+    const res = await proxy(requestTo('/menu'));
+
+    expect(rpcCalls).toEqual([]);
+    expect(res.cookies.get('fresco_visit')).toBeUndefined();
+  });
 });
 
 describe('proxy — Content-Security-Policy', () => {
