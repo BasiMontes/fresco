@@ -142,7 +142,8 @@ describe('PRIVACY_SECTIONS — notice emails (FRESCO-1392)', () => {
     expect(section('Información que Recopilamos').body).toContain('el día de tu última visita');
     expect(section('Cómo Usamos tu Información').body).toContain('no te enviamos el correo del lunes');
     expect(section('Cómo Usamos tu Información').body).toContain('Art. 6.1.f, con derecho de oposición');
-    expect(section('Avisos por Correo').body).toContain('borramos ese registro a las 8 semanas');
+    expect(section('Cómo Usamos tu Información').body).toContain('si ya te llegó la notificación del domingo antes de mandarte el correo del lunes');
+    expect(section('Cómo Usamos tu Información').body).toContain('Borramos ese registro a las 8 semanas');
   });
 
   test('FRESCO-1393: names Google as the sender of the notice emails', () => {
