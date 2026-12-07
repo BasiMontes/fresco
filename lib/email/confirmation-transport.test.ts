@@ -53,7 +53,7 @@ describe('sendViaGmailSmtp', () => {
 
     await sendViaGmailSmtp({ to: 'ana@example.com', subject: 'Asunto', html: '<p>Hola</p>' });
 
-    expect(createTransport).toHaveBeenCalledWith({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user: CONTACT_EMAIL, pass: 'app-password-1' } });
+    expect(createTransport).toHaveBeenCalledWith({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user: CONTACT_EMAIL, pass: 'app-password-1' }, connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 20_000 });
     expect(sendMail).toHaveBeenCalledWith({ from: `Fresco <${CONTACT_EMAIL}>`, to: 'ana@example.com', subject: 'Asunto', html: '<p>Hola</p>' });
   });
 

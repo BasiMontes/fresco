@@ -43,6 +43,7 @@ async function cronCall(authorization = `Bearer ${SECRET}`) {
 beforeEach(() => {
   process.env.CRON_SECRET = SECRET;
   process.env.GMAIL_SMTP_APP_PASSWORD = 'route-test-app-password';
+  process.env.VERCEL_ENV = 'production';
   rpcResults = { get_monday_plan_email_recipients: { data: [], error: null } };
   heartbeats = [];
   rpcCalls = [];
@@ -52,6 +53,7 @@ beforeEach(() => {
 afterEach(() => {
   delete process.env.CRON_SECRET;
   delete process.env.GMAIL_SMTP_APP_PASSWORD;
+  delete process.env.VERCEL_ENV;
 });
 
 describe('GET /api/cron/monday-plan-email', () => {
@@ -69,6 +71,14 @@ describe('GET /api/cron/monday-plan-email', () => {
   test('401 for anyone who is not the cron', async () => {
     expect((await cronCall('Bearer guess')).status).toBe(401);
     expect(rpcCalls).toEqual([]);
+  });
+
+  test('outside production it sends nothing: every environment shares the database', async () => {
+    process.env.VERCEL_ENV = 'preview';
+
+    expect((await cronCall()).status).toBe(403);
+    expect(rpcCalls).toEqual([]);
+    expect(heartbeats).toEqual([]);
   });
 
   test('500, reported, and nothing read when Gmail is not configured', async () => {

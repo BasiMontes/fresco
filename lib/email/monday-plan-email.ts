@@ -11,6 +11,10 @@ import { MONDAY_PLAN_REMINDER_SUBJECT, renderMondayPlanReminderEmailHtml } from 
  * repeated or overlapping run gets null and sends nothing. A send that certainly delivered nothing gives the
  * claim back; a timeout keeps it, because a second copy is worse than a missed week.
  *
+ * Failures are counted by kind and reported once by the route, never one event per person, and never with
+ * the raw SMTP error (its text can carry the address). A failure that hits every send (Gmail refusing the
+ * login, or refusing everything) stops the pass instead of repeating the same refusal for everyone.
+ *
  * The sender and the client are passed in, so the pass is tested without mocking modules.
  */
 
@@ -21,7 +25,17 @@ export type MondayPlanEmailOutcome = 'sent' | 'capped' | 'refused' | 'uncertain'
 export interface MondayPlanEmailPass {
   recipients: number
   counts: Record<MondayPlanEmailOutcome, number>
-  skippedForTime: number
+  /** Failures by kind: `claim`, `release`, an SMTP reply code (`smtp-550`) or a nodemailer code (`ETIMEDOUT`). */
+  failures: Record<string, number>
+  /** Recipients never started: the time budget ran out, or the pass stopped. */
+  skipped: number
+  /** Why the pass stopped early, or null when it did not. */
+  stoppedBecause: string | null
+}
+
+export interface FailureContext {
+  error: unknown
+  [detail: string]: unknown
 }
 
 interface Recipient {
@@ -31,11 +45,6 @@ interface Recipient {
   semana_iso: string
 }
 
-export interface FailureContext {
-  error: unknown
-  [detail: string]: unknown
-}
-
 interface PassOptions {
   supabase: ServiceClient
   send: (message: { to: string, subject: string, html: string }) => Promise<void>
@@ -43,9 +52,15 @@ interface PassOptions {
   appUrl: string
   /** No new send starts after this instant (ms since epoch). */
   deadline: number
-  /** Called for every failure worth a Sentry event; the route owns the reporting. */
+  /** Pass-level failures (the purge, the recipients read); the route owns the reporting. */
   report: (message: string, context: FailureContext) => void
   now?: Date
+}
+
+interface PassState {
+  counts: Record<MondayPlanEmailOutcome, number>
+  failures: Record<string, number>
+  stoppedBecause: string | null
 }
 
 const NOTICE = 'weekly_plan';
@@ -53,29 +68,33 @@ const NOTICE = 'weekly_plan';
 /** Sends in flight at once: a handful of Gmail connections, well inside its limits. */
 const SEND_CONCURRENCY = 5;
 
+/** Refusals with nothing sent yet after which the pass assumes Gmail refuses everything (a quota, a block). */
+const REFUSALS_BEFORE_STOP = 5;
+
 /** Data minimisation: the cap reads only the last 7 notice days; 8 weeks leaves room to look into a complaint. */
 const DELIVERY_RETENTION_DAYS = 56;
 
-async function runWithinBudget<T>({ items, limit, deadline, worker }: { items: T[], limit: number, deadline: number, worker: (item: T) => Promise<void> }): Promise<number> {
-  let next = 0;
-  const lane = async () => {
-    while (next < items.length && Date.now() <= deadline) {
-      const item = items[next++];
-      await worker(item);
-    }
-  };
-  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, lane));
-  return items.length - next;
+/** The kind of an SMTP failure, without its text: the reply code, else the nodemailer code. */
+function failureKind(error: unknown): string {
+  const { responseCode, code } = (typeof error === 'object' && error !== null ? error : {}) as { responseCode?: unknown, code?: unknown };
+  if (typeof responseCode === 'number') {
+    return `smtp-${responseCode}`;
+  }
+  return typeof code === 'string' ? code : 'unknown';
 }
 
-async function emailOne(recipient: Recipient, { supabase, send, appUrl, report }: PassOptions): Promise<MondayPlanEmailOutcome> {
+function countFailure(state: PassState, kind: string): void {
+  state.failures[kind] = (state.failures[kind] ?? 0) + 1;
+}
+
+async function emailOne(recipient: Recipient, { supabase, send, appUrl, state }: PassOptions & { state: PassState }): Promise<MondayPlanEmailOutcome> {
   const { data: claimId, error: claimError } = await supabase.rpc('claim_notice_email', {
     p_user_id: recipient.user_id,
     p_notice: NOTICE,
     p_semana_iso: recipient.semana_iso,
   });
   if (claimError) {
-    report('claim_notice_email failed', { error: claimError, userId: recipient.user_id });
+    countFailure(state, 'claim');
     return 'failed';
   }
   // Typed `number` by the generator, but null when the cap or a parallel run already took the week.
@@ -95,20 +114,23 @@ async function emailOne(recipient: Recipient, { supabase, send, appUrl, report }
     return 'sent';
   }
   catch (error) {
+    const kind = failureKind(error);
+    countFailure(state, kind);
     if (!isDefiniteSmtpRefusal(error)) {
-      report('A Monday email may not have gone out; its claim is kept so it is not sent twice', { error, userId: recipient.user_id });
       return 'uncertain';
     }
+    if ((error as { code?: unknown }).code === 'EAUTH') {
+      state.stoppedBecause ??= 'Gmail refused the login';
+    }
     const { error: releaseError } = await supabase.from('notice_deliveries').delete().eq('id', claimId);
-    report(
-      releaseError ? 'Gmail refused a Monday email and its claim could not be given back' : 'Gmail refused a Monday email; its claim was given back',
-      { error, userId: recipient.user_id, ...(releaseError ? { releaseError: releaseError.message } : {}) },
-    );
+    if (releaseError) {
+      countFailure(state, 'release');
+    }
     return 'refused';
   }
 }
 
-/** Returns null when the recipients cannot be read (nothing was sent); otherwise what happened to each. */
+/** Returns null when the recipients cannot be read (nothing was sent); otherwise what happened. */
 export async function sendMondayPlanEmails(options: PassOptions): Promise<MondayPlanEmailPass | null> {
   const { supabase, deadline, report, now = new Date() } = options;
 
@@ -126,15 +148,24 @@ export async function sendMondayPlanEmails(options: PassOptions): Promise<Monday
   }
   const recipients: Recipient[] = data ?? [];
 
-  const counts: Record<MondayPlanEmailOutcome, number> = { sent: 0, capped: 0, refused: 0, uncertain: 0, failed: 0 };
-  const skippedForTime = await runWithinBudget({
-    items: recipients,
-    limit: SEND_CONCURRENCY,
-    deadline,
-    worker: async (recipient) => {
-      counts[await emailOne(recipient, options)]++;
-    },
-  });
+  const state: PassState = { counts: { sent: 0, capped: 0, refused: 0, uncertain: 0, failed: 0 }, failures: {}, stoppedBecause: null };
+  let next = 0;
+  const lane = async () => {
+    while (next < recipients.length && Date.now() <= deadline && state.stoppedBecause === null) {
+      const recipient = recipients[next++];
+      state.counts[await emailOne(recipient, { ...options, state })]++;
+      if (state.counts.sent === 0 && state.counts.refused >= REFUSALS_BEFORE_STOP) {
+        state.stoppedBecause ??= `Gmail refused the first ${REFUSALS_BEFORE_STOP} emails`;
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(SEND_CONCURRENCY, recipients.length) }, lane));
 
-  return { recipients: recipients.length, counts, skippedForTime };
+  return {
+    recipients: recipients.length,
+    counts: state.counts,
+    failures: state.failures,
+    skipped: recipients.length - next,
+    stoppedBecause: state.stoppedBecause,
+  };
 }

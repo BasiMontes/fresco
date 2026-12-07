@@ -42,6 +42,12 @@ export async function GET(request: Request): Promise<NextResponse> {
     return NextResponse.json({ error: 'No autorizado.' }, { status: 401 });
   }
 
+  // Every environment shares one database: a Preview run would email real people with links to a Preview
+  // site and use up their week. Only production sends.
+  if (process.env.VERCEL_ENV !== 'production') {
+    return NextResponse.json({ error: 'Este envío solo sale desde producción.' }, { status: 403 });
+  }
+
   if (!isGmailSmtpConfigured()) {
     reportFailure('GMAIL_SMTP_APP_PASSWORD is not set: the Monday email cannot be sent', { error: new Error('GMAIL_SMTP_APP_PASSWORD is not set') });
     return NextResponse.json({ error: 'Job no configurado.' }, { status: 500 });
@@ -60,15 +66,19 @@ export async function GET(request: Request): Promise<NextResponse> {
   }
 
   const { sent, capped, refused, uncertain, failed } = pass.counts;
-  const summary = { recipients: pass.recipients, sent, capped, refused, uncertain, failed, skipped_for_time: pass.skippedForTime };
-  if (pass.skippedForTime > 0) {
-    Sentry.captureMessage('monday-plan-email ran out of its time budget', { level: 'warning', tags: SENTRY_TAGS, extra: summary });
-  }
+  const summary = { recipients: pass.recipients, sent, capped, refused, uncertain, failed, skipped: pass.skipped, failures: pass.failures, stopped_because: pass.stoppedBecause };
 
-  // FRESCO-1183's honest heartbeat: a pass in which nothing went out and something failed did not work.
-  if (sent === 0 && refused + uncertain + failed > 0) {
-    reportFailure('No Monday email went out and every attempt failed', { error: new Error('monday-plan-email: every send failed'), ...summary });
-    return NextResponse.json({ error: 'Ningún correo salió.', ...summary }, { status: 500 });
+  // FRESCO-1183's honest heartbeat: a pass that stopped on a failure every send would hit, or in which nothing
+  // went out and something failed, did not work. One aggregated event, never one per person.
+  if (pass.stoppedBecause !== null || (sent === 0 && refused + uncertain + failed > 0)) {
+    reportFailure(`The Monday email pass failed: ${pass.stoppedBecause ?? 'every attempt failed'}`, { error: new Error('monday-plan-email: pass failed'), ...summary });
+    return NextResponse.json({ error: 'El envío del lunes falló.', ...summary }, { status: 500 });
+  }
+  if (refused + uncertain + failed > 0) {
+    Sentry.captureMessage('Some Monday emails failed', { level: 'error', tags: SENTRY_TAGS, extra: summary });
+  }
+  if (pass.skipped > 0) {
+    Sentry.captureMessage('monday-plan-email ran out of its time budget', { level: 'warning', tags: SENTRY_TAGS, extra: summary });
   }
 
   try {
