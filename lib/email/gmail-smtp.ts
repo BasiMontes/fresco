@@ -24,6 +24,8 @@ const SMTP_HOST = 'smtp.gmail.com';
 /** Implicit TLS. */
 const SMTP_PORT = 465;
 
+const SMTP_TIMEOUTS = { connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 20_000 };
+
 let cachedTransport: { password: string, transport: Transporter } | undefined;
 
 export function isGmailSmtpConfigured(): boolean {
@@ -35,10 +37,39 @@ function getTransport(password: string): Transporter {
   if (cachedTransport?.password !== password) {
     cachedTransport = {
       password,
-      transport: nodemailer.createTransport({ host: SMTP_HOST, port: SMTP_PORT, secure: true, auth: { user: CONTACT_EMAIL, pass: password } }),
+      transport: nodemailer.createTransport({
+        host: SMTP_HOST,
+        port: SMTP_PORT,
+        secure: true,
+        auth: { user: CONTACT_EMAIL, pass: password },
+        // FRESCO-1393: nodemailer waits up to 2 min to connect and 10 min on a silent socket, longer than the
+        // Vercel function that sends. A stalled send now fails as ETIMEDOUT while the function can still report it.
+        ...SMTP_TIMEOUTS,
+      }),
     };
   }
   return cachedTransport.transport;
+}
+
+/**
+ * nodemailer error codes raised before the message reached Gmail: it was certainly not sent. `ECONNECTION` is
+ * NOT one: nodemailer also raises it when the server closes while the reply to DATA is pending, after the body
+ * went out (`_onClose`), and its own `isTransientError` groups it with `ESOCKET` and `ETIMEDOUT`.
+ */
+const NOT_SENT_CODES = new Set(['EAUTH', 'EENVELOPE', 'EDNS']);
+
+/**
+ * FRESCO-1393: true only when a failed `sendViaGmailSmtp` certainly delivered nothing: Gmail answered with
+ * an SMTP error (4xx or 5xx), or the login, the envelope or the DNS lookup failed first. A timeout or a
+ * dropped or closed connection is NOT a refusal: the message may already be on its way, so a caller that
+ * reserved a send keeps the reservation rather than risk a second copy.
+ */
+export function isDefiniteSmtpRefusal(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) {
+    return false;
+  }
+  const { responseCode, code } = error as { responseCode?: unknown, code?: unknown };
+  return (typeof responseCode === 'number' && responseCode >= 400) || (typeof code === 'string' && NOT_SENT_CODES.has(code));
 }
 
 export async function sendViaGmailSmtp({ to, subject, html }: { to: string, subject: string, html: string }): Promise<void> {

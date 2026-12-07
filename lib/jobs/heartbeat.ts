@@ -5,6 +5,8 @@ type Client = SupabaseClient<Database>;
 
 /** The Stripe reconciliation cron (ADR-0015): `app/api/cron/stripe-reconcile/route.ts`. */
 export const STRIPE_RECONCILE_JOB = 'stripe-reconcile';
+/** FRESCO-1393: the Monday notice email. Watched by the monitor once its schedule exists (PR 3). */
+export const MONDAY_PLAN_EMAIL_JOB = 'monday-plan-email';
 
 /**
  * FRESCO-915 (definitive audit C-11): a job writes its own heartbeat once a whole pass has
