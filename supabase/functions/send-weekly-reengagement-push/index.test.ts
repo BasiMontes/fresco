@@ -289,6 +289,36 @@ describe('send-weekly-reengagement-push/index.ts', () => {
       expect((await call()).status).toBe(200)
 
       expect(pushRows()).toEqual([[{ user_id: 'user_1', notice: 'weekly_plan', channel: 'push', semana_iso: '2026-W46' }]])
+      // ON CONFLICT DO NOTHING: an upsert that updates would need the UPDATE grant service_role does not have.
+      expect(svc.upsertOptions.filter(([table]) => table === 'notice_deliveries').map(([, options]) => options))
+        .toEqual([{ onConflict: 'user_id,notice,channel,semana_iso', ignoreDuplicates: true }])
+    })
+
+    test('one row that fails (an account deleted during the loop) costs only that row', async () => {
+      const errorLines: string[] = []
+      const realConsoleError = console.error
+      console.error = (line: unknown) => { errorLines.push(String(line)) }
+      try {
+        svc = fakeEdgeClient({
+          rpc: { get_push_subscriptions_without_current_plan: { data: [row(1), row(2), row(3)] } },
+          upsertError: {
+            notice_deliveries: (rows: Array<{ user_id: string }>) =>
+              rows.some(r => r.user_id === 'user_2') ? { message: 'violates foreign key constraint' } : null,
+          },
+        })
+
+        expect((await call()).status).toBe(200)
+
+        expect(pushRows().slice(1)).toEqual([
+          [expect.objectContaining({ user_id: 'user_1' })],
+          [expect.objectContaining({ user_id: 'user_2' })],
+          [expect.objectContaining({ user_id: 'user_3' })],
+        ])
+        expect(errorLines.join('\n')).toContain('"users":1')
+      }
+      finally {
+        console.error = realConsoleError
+      }
     })
 
     test('a pass with nothing delivered records nobody', async () => {

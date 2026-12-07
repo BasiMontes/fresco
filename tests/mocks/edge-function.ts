@@ -75,7 +75,7 @@ export interface FakeEdgeClientConfig {
   deleteError?: Record<string, unknown>
   /** Keyed by table → the error a `.from(t).insert(p)` resolves with. */
   insertError?: Record<string, unknown>
-  /** Keyed by table → the error a `.from(t).upsert(p, opts)` resolves with. */
+  /** Keyed by table → the error a `.from(t).upsert(p, opts)` resolves with, or a function of the payload that returns it (null = that call succeeds). */
   upsertError?: Record<string, unknown>
   /** `auth.admin.deleteUser()` result. */
   adminDeleteError?: unknown
@@ -93,6 +93,8 @@ export interface FakeEdgeClient {
   inserts: Array<[string, Record<string, unknown>]>
   /** `[table, payload]` for every `.from(t).upsert(p, opts)` that ran. */
   upserts: Array<[string, Record<string, unknown>]>
+  /** `[table, opts]` for every `.from(t).upsert(p, opts)` that ran, in the same order as `upserts`. */
+  upsertOptions: Array<[string, unknown]>
   deletedUserIds: string[]
 }
 
@@ -107,6 +109,7 @@ export function fakeEdgeClient(config: FakeEdgeClientConfig = {}): FakeEdgeClien
   const deletes: FakeEdgeClient['deletes'] = [];
   const inserts: FakeEdgeClient['inserts'] = [];
   const upserts: FakeEdgeClient['upserts'] = [];
+  const upsertOptions: FakeEdgeClient['upsertOptions'] = [];
   const deletedUserIds: string[] = [];
 
   const selectCalls: Record<string, number> = {};
@@ -184,14 +187,16 @@ export function fakeEdgeClient(config: FakeEdgeClientConfig = {}): FakeEdgeClien
         inserts.push([table, payload]);
         return { error: config.insertError?.[table] ?? null };
       },
-      upsert: async (payload: Record<string, unknown>) => {
+      upsert: async (payload: Record<string, unknown>, options?: unknown) => {
         upserts.push([table, payload]);
-        return { error: config.upsertError?.[table] ?? null };
+        upsertOptions.push([table, options]);
+        const failing = config.upsertError?.[table];
+        return { error: typeof failing === 'function' ? failing(payload) : failing ?? null };
       },
     }),
   };
 
-  return { client, updates, rpcCalls, deletes, inserts, upserts, deletedUserIds };
+  return { client, updates, rpcCalls, deletes, inserts, upserts, upsertOptions, deletedUserIds };
 }
 
 /** A `Request` shaped like what the Supabase Edge Runtime hands the handler. */

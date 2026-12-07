@@ -220,17 +220,25 @@ Deno.serve(async (req: Request) => {
     // records it. One row per person and week; a repeated run adds nothing (ON CONFLICT DO NOTHING, so
     // service_role needs no UPDATE). A failed write is reported and the pass goes on: the push went out.
     if (deliveredUsers.size > 0) {
-      const { error: deliveriesError } = await serviceClient
+      const rows = [...deliveredUsers].map(userId => ({ user_id: userId, notice: 'weekly_plan', channel: 'push', semana_iso: semanaIso }))
+      const recordPush = (batch: typeof rows) => serviceClient
         .from('notice_deliveries')
-        .upsert(
-          [...deliveredUsers].map(userId => ({ user_id: userId, notice: 'weekly_plan', channel: 'push', semana_iso: semanaIso })),
-          { onConflict: 'user_id,notice,channel,semana_iso', ignoreDuplicates: true },
-        )
+        .upsert(batch, { onConflict: 'user_id,notice,channel,semana_iso', ignoreDuplicates: true })
+      const { error: deliveriesError } = await recordPush(rows)
       if (deliveriesError) {
-        await reportJobFailure(FN_NAME, 'Could not record who got the push: the Monday email misses them this week', {
-          users: deliveredUsers.size,
-          error: deliveriesError.message,
-        })
+        // One bad row fails the whole INSERT (an account deleted during the loop breaks its foreign key),
+        // so retry one by one and lose only the rows that really fail.
+        let notRecorded = 0
+        for (const row of rows) {
+          const { error: rowError } = await recordPush([row])
+          if (rowError) notRecorded++
+        }
+        if (notRecorded > 0) {
+          await reportJobFailure(FN_NAME, 'Could not record who got the push: the Monday email misses them this week', {
+            users: notRecorded,
+            error: deliveriesError.message,
+          })
+        }
       }
     }
 
