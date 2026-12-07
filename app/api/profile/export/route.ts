@@ -91,6 +91,8 @@ export async function GET() {
     { name: 'recipe_user_feedback', rows: exported.recipeFeedback },
     // FRESCO-1302: the marks of weeks that were later deleted or overwritten.
     { name: 'recipe_mark_history', rows: exported.recipeMarkHistory },
+    // FRESCO-1393: the weekly log of notices sent, push and email, that the privacy policy describes.
+    { name: 'notice_deliveries', rows: exported.noticeDeliveries },
   ];
 
   const csvBlocks = sections

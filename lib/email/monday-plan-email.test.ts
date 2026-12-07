@@ -11,12 +11,10 @@ interface Sent { to: string, subject: string, html: string }
 
 const LAURA = { user_id: 'u-laura', email: 'laura@example.com', token: 'tok/1 2', semana_iso: '2026-W51' };
 const PEDRO = { user_id: 'u-pedro', email: 'pedro@example.com', token: 'tok-2', semana_iso: '2026-W51' };
-const NOW = new Date('2026-12-14T18:00:00Z');
 
 let rpcResults: Record<string, (args: Record<string, unknown>) => { data: unknown, error: unknown }>;
 let deletes: Array<{ table: string, column: string, op: 'eq' | 'lt', value: unknown }>;
 let releaseError: unknown;
-let purgeError: unknown;
 let sent: Sent[];
 let sendImpl: (message: Sent) => Promise<void>;
 let reports: string[];
@@ -28,7 +26,7 @@ function fakeClient() {
       delete: () => ({
         lt: async (column: string, value: unknown) => {
           deletes.push({ table, column, op: 'lt', value });
-          return { error: purgeError };
+          return { error: null };
         },
         eq: async (column: string, value: unknown) => {
           deletes.push({ table, column, op: 'eq', value });
@@ -49,7 +47,6 @@ async function pass(deadline = Number.MAX_SAFE_INTEGER) {
     appUrl: 'https://fresco-pro.vercel.app',
     deadline,
     report: message => reports.push(message),
-    now: NOW,
   });
 }
 
@@ -63,7 +60,6 @@ function withRecipients(recipients: unknown[], claim: (userId: string) => { data
 beforeEach(() => {
   withRecipients([]);
   deletes = [];
-  purgeError = null;
   releaseError = null;
   sent = [];
   sendImpl = async () => {};
@@ -186,15 +182,13 @@ describe('sendMondayPlanEmails', () => {
     expect(deletes.filter(d => d.op === 'eq')).toEqual([]);
   });
 
-  it('deletes delivery rows older than 8 weeks, and a failed delete does not stop the pass', async () => {
+  it('deletes nothing by age: the schedule purges old rows, so the retention does not depend on this pass', async () => {
     withRecipients([LAURA]);
-    purgeError = { message: 'denied' };
 
     const result = await pass();
 
-    expect(deletes).toContainEqual({ table: 'notice_deliveries', column: 'sent_at', op: 'lt', value: '2026-10-19T18:00:00.000Z' });
-    expect(reports).toContain('Could not delete notice deliveries older than 8 weeks');
     expect(result?.counts.sent).toBe(1);
+    expect(deletes).toEqual([]);
   });
 
   it('recipients that cannot be read send nothing and return null', async () => {

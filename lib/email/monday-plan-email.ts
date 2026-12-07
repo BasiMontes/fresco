@@ -52,9 +52,8 @@ interface PassOptions {
   appUrl: string
   /** No new send starts after this instant (ms since epoch). */
   deadline: number
-  /** Pass-level failures (the purge, the recipients read); the route owns the reporting. */
+  /** Pass-level failures (the recipients read); the route owns the reporting. */
   report: (message: string, context: FailureContext) => void
-  now?: Date
 }
 
 interface PassState {
@@ -70,9 +69,6 @@ const SEND_CONCURRENCY = 5;
 
 /** Refusals with nothing sent yet after which the pass assumes Gmail refuses everything (a quota, a block). */
 const REFUSALS_BEFORE_STOP = 5;
-
-/** Data minimisation: the cap reads only the last 7 notice days; 8 weeks leaves room to look into a complaint. */
-const DELIVERY_RETENTION_DAYS = 56;
 
 /** The kind of an SMTP failure, without its text: the reply code, else the nodemailer code. */
 function failureKind(error: unknown): string {
@@ -132,15 +128,10 @@ async function emailOne(recipient: Recipient, { supabase, send, appUrl, state }:
 
 /** Returns null when the recipients cannot be read (nothing was sent); otherwise what happened. */
 export async function sendMondayPlanEmails(options: PassOptions): Promise<MondayPlanEmailPass | null> {
-  const { supabase, deadline, report, now = new Date() } = options;
+  const { supabase, deadline, report } = options;
 
-  // Housekeeping first and fail-soft: an old row left one more week harms nobody.
-  const cutoff = new Date(now.getTime() - DELIVERY_RETENTION_DAYS * 24 * 60 * 60 * 1000).toISOString();
-  const { error: purgeError } = await supabase.from('notice_deliveries').delete().lt('sent_at', cutoff);
-  if (purgeError) {
-    report('Could not delete notice deliveries older than 8 weeks', { error: purgeError });
-  }
-
+  // Old delivery rows are deleted by the schedule itself (migration `schedule_monday_plan_email`), so the
+  // retention holds even when this pass cannot run (no Gmail password, a route that is not deployed).
   const { data, error: recipientsError } = await supabase.rpc('get_monday_plan_email_recipients');
   if (recipientsError) {
     report('get_monday_plan_email_recipients failed', { error: recipientsError });

@@ -13,8 +13,9 @@ void mock.module('@/lib/supabase/server', () => ({ createClient: async () => sup
 
 let feedbackRows: Record<string, unknown>[] = [];
 let historyRows: Record<string, unknown>[] = [];
+let noticeRows: Record<string, unknown>[] = [];
 void mock.module('@/lib/supabase/service', () => ({
-  createServiceClient: () => fakeSupabase({ recipe_user_feedback: { rows: feedbackRows }, recipe_mark_history: { rows: historyRows } }).client,
+  createServiceClient: () => fakeSupabase({ recipe_user_feedback: { rows: feedbackRows }, recipe_mark_history: { rows: historyRows }, notice_deliveries: { rows: noticeRows } }).client,
 }));
 
 const { GET } = await import('./route');
@@ -26,6 +27,7 @@ function withUser(user: { id: string, email?: string } | null, tables = {}) {
 beforeEach(() => {
   feedbackRows = [];
   historyRows = [];
+  noticeRows = [];
   supa = withUser({ id: 'user_1' });
 });
 
@@ -100,6 +102,15 @@ describe('GET /api/profile/export', () => {
 
     expect(body).toContain('# recipe_mark_history\n');
     expect(body).toContain('r_8');
+  });
+
+  test('FRESCO-1393: includes the weekly log of notices sent', async () => {
+    noticeRows = [{ notice: 'weekly_plan', channel: 'push', semana_iso: '2026-W51', sent_at: '2026-12-13T18:01:00Z' }];
+
+    const body = await (await GET()).text();
+
+    expect(body).toContain('# notice_deliveries\n');
+    expect(body).toContain('2026-W51');
   });
 
   test('FRESCO-910: a session without an address leaves out the account section', async () => {

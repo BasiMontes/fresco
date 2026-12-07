@@ -65,7 +65,7 @@ describe('GET /api/health/jobs', () => {
     const res = await GET();
 
     expect(res.status).toBe(503);
-    expect(await res.json()).toEqual({ status: 'stale', jobs: { ...allJobs('stale'), 'send-weekly-reengagement-push': 'ok' } });
+    expect(await res.json()).toEqual({ status: 'stale', jobs: { ...allJobs('stale'), 'send-weekly-reengagement-push': 'ok', 'monday-plan-email': 'ok' } });
   });
 
   test('503 and unknown when the heartbeats cannot be read, with no error text in the body', async () => {
