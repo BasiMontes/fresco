@@ -126,6 +126,8 @@ Deno.serve(async (req: Request) => {
     // A pass in which nothing was sent and something failed is not a healthy pass.
     let failedSends = 0
     const failuresByStatus: Record<string, number> = {}
+    // FRESCO-1393: the people with at least one notification delivered, recorded after the loop.
+    const deliveredUsers = new Set<string>()
 
     const deliver = async (sub: PushSubscriptionRow): Promise<void> => {
       try {
@@ -135,6 +137,7 @@ Deno.serve(async (req: Request) => {
           { timeout: SEND_TIMEOUT_MS }
         )
         notificationsSent++
+        deliveredUsers.add(sub.user_id)
 
         // FRESCO-372 (A4-H15): fire-and-forget, never blocks/fails the send
         // loop (captureServerEvent silent-fails on its own — see
@@ -211,6 +214,32 @@ Deno.serve(async (req: Request) => {
       }
       // `deliver` catches its own errors, so `Promise.all` never rejects.
       await Promise.all(targets.slice(i, i + SEND_CONCURRENCY).map(deliver))
+    }
+
+    // FRESCO-1393: "got the Sunday push" is the first condition of the Monday email, and nothing else
+    // records it. One row per person and week; a repeated run adds nothing (ON CONFLICT DO NOTHING, so
+    // service_role needs no UPDATE). A failed write is reported and the pass goes on: the push went out.
+    if (deliveredUsers.size > 0) {
+      const rows = [...deliveredUsers].map(userId => ({ user_id: userId, notice: 'weekly_plan', channel: 'push', semana_iso: semanaIso }))
+      const recordPush = (batch: typeof rows) => serviceClient
+        .from('notice_deliveries')
+        .upsert(batch, { onConflict: 'user_id,notice,channel,semana_iso', ignoreDuplicates: true })
+      const { error: deliveriesError } = await recordPush(rows)
+      if (deliveriesError) {
+        // One bad row fails the whole INSERT (an account deleted during the loop breaks its foreign key),
+        // so retry one by one and lose only the rows that really fail.
+        let notRecorded = 0
+        for (const row of rows) {
+          const { error: rowError } = await recordPush([row])
+          if (rowError) notRecorded++
+        }
+        if (notRecorded > 0) {
+          await reportJobFailure(FN_NAME, 'Could not record who got the push: the Monday email misses them this week', {
+            users: notRecorded,
+            error: deliveriesError.message,
+          })
+        }
+      }
     }
 
     // FRESCO-1183: a 401/403 from the push service means the VAPID keys do not match the ones the

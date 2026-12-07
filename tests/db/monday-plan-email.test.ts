@@ -218,6 +218,25 @@ describe.skipIf(!(RUN && reachable))('Monday plan email (real DB)', () => {
     });
   });
 
+  describe('the Sunday push sender\'s write', () => {
+    test('records a push row with insert-only rights, and a repeated run adds nothing', async () => {
+      const user = await ctx.createUser();
+      const write = async () => rest('notice_deliveries', {
+        method: 'POST',
+        serviceRole: true,
+        prefer: 'resolution=ignore-duplicates,return=minimal',
+        query: 'on_conflict=user_id,notice,channel,semana_iso',
+        body: [{ user_id: user.id, notice: 'weekly_plan', channel: 'push', semana_iso: farWeek(40).semanaIso }],
+      });
+
+      expect((await write()).status).toBeLessThan(300);
+      expect((await write()).status).toBeLessThan(300);
+
+      const rows = await rest('notice_deliveries', { serviceRole: true, query: `user_id=eq.${user.id}&select=id` });
+      expect(rows.body as unknown[]).toHaveLength(1);
+    });
+  });
+
   describe('claim_notice_email', () => {
     function claimer(user: DbTestUser): (week: number) => Promise<number | null> {
       return async (week) => {

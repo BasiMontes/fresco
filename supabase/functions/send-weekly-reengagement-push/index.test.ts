@@ -262,7 +262,7 @@ describe('send-weekly-reengagement-push/index.ts', () => {
       const res = await call()
 
       expect(res.status).toBe(200)
-      expect(svc.upserts).toHaveLength(1)
+      expect(svc.upserts.filter(([table]) => table === 'job_heartbeat')).toHaveLength(1)
       expect(messages()).toContain('Some push sends were rejected with 401/403: VAPID configuration failure')
       expect(svc.deletes).toEqual([])
     })
@@ -274,6 +274,81 @@ describe('send-weekly-reengagement-push/index.ts', () => {
 
       expect(res.status).toBe(200)
       expect(svc.upserts).toHaveLength(1)
+    })
+  })
+
+  /** FRESCO-1393: who got the push is the first condition of the Monday email, and only this pass knows it. */
+  describe('records who got the push', () => {
+    const pushRows = (): unknown[] => svc.upserts.filter(([table]) => table === 'notice_deliveries').map(([, rows]) => rows)
+
+    test('one row per person with a notification delivered, for the week the reminder is about', async () => {
+      setSystemTime(new Date('2026-11-08T18:00:00Z')) // Sunday of 2026-W45: the reminder is about 2026-W46
+      withTargets([row(1), { ...row(2), user_id: 'user_1' }, row(3)])
+      sendImpl = async (endpoint) => { if (endpoint.endsWith('/3')) throw Object.assign(new Error('gone'), { statusCode: 410 }) }
+
+      expect((await call()).status).toBe(200)
+
+      expect(pushRows()).toEqual([[{ user_id: 'user_1', notice: 'weekly_plan', channel: 'push', semana_iso: '2026-W46' }]])
+      // ON CONFLICT DO NOTHING: an upsert that updates would need the UPDATE grant service_role does not have.
+      expect(svc.upsertOptions.filter(([table]) => table === 'notice_deliveries').map(([, options]) => options))
+        .toEqual([{ onConflict: 'user_id,notice,channel,semana_iso', ignoreDuplicates: true }])
+    })
+
+    test('one row that fails (an account deleted during the loop) costs only that row', async () => {
+      const errorLines: string[] = []
+      const realConsoleError = console.error
+      console.error = (line: unknown) => { errorLines.push(String(line)) }
+      try {
+        svc = fakeEdgeClient({
+          rpc: { get_push_subscriptions_without_current_plan: { data: [row(1), row(2), row(3)] } },
+          upsertError: {
+            notice_deliveries: (rows: Array<{ user_id: string }>) =>
+              rows.some(r => r.user_id === 'user_2') ? { message: 'violates foreign key constraint' } : null,
+          },
+        })
+
+        expect((await call()).status).toBe(200)
+
+        expect(pushRows().slice(1)).toEqual([
+          [expect.objectContaining({ user_id: 'user_1' })],
+          [expect.objectContaining({ user_id: 'user_2' })],
+          [expect.objectContaining({ user_id: 'user_3' })],
+        ])
+        expect(errorLines.join('\n')).toContain('"users":1')
+      }
+      finally {
+        console.error = realConsoleError
+      }
+    })
+
+    test('a pass with nothing delivered records nobody', async () => {
+      withTargets([row(1)])
+      sendImpl = async () => { throw Object.assign(new Error('gone'), { statusCode: 410 }) }
+
+      await call()
+
+      expect(pushRows()).toEqual([])
+    })
+
+    test('a failed write is reported and the pass still counts', async () => {
+      const errorLines: string[] = []
+      const realConsoleError = console.error
+      console.error = (line: unknown) => { errorLines.push(String(line)) }
+      try {
+        svc = fakeEdgeClient({
+          rpc: { get_push_subscriptions_without_current_plan: { data: [row(1)] } },
+          upsertError: { notice_deliveries: { message: 'insert denied' } },
+        })
+
+        const res = await call()
+
+        expect(res.status).toBe(200)
+        expect(svc.upserts.filter(([table]) => table === 'job_heartbeat')).toHaveLength(1)
+        expect(errorLines.join('\n')).toContain('Could not record who got the push')
+      }
+      finally {
+        console.error = realConsoleError
+      }
     })
   })
 
