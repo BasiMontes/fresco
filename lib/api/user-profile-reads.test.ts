@@ -99,12 +99,55 @@ describe('isPaymentFailedAlertActive', () => {
 describe('getHasUnseenNotifications', () => {
   const seen = { aviso_bienvenida_visto: true, aviso_rutas_descartado: true, payment_failed_at: null, plan: 'free' };
 
+  /** The profile read of `createMockClient`, plus an answer of its own for `has_unseen_new_recipes` (FRESCO-1395). */
+  function withRecipesAnswer(created: ReturnType<typeof createMockClient>, answer: { data?: boolean, errorMessage?: string }) {
+    const rpcCalls: unknown[][] = [];
+    const client = {
+      ...(created.client as unknown as Record<string, unknown>),
+      rpc: async (...args: unknown[]) => {
+        rpcCalls.push(args);
+        return answer.errorMessage
+          ? { data: null, error: { message: answer.errorMessage } }
+          : { data: answer.data ?? false, error: null };
+      },
+    } as unknown as SupabaseClient<Database>;
+    return { client, rpcCalls };
+  }
+
+  test('is true when everything else was seen but a recipe that fits was published since the last visit', async () => {
+    const { client, rpcCalls } = withRecipesAnswer(createMockClient({ data: seen }), { data: true });
+
+    expect(await getHasUnseenNotifications(client, 'user-1')).toBe(true);
+    expect(rpcCalls).toEqual([['has_unseen_new_recipes']]);
+  });
+
+  test('is false when everything was seen and no recipe that fits was published since', async () => {
+    const { client } = withRecipesAnswer(createMockClient({ data: seen }), { data: false });
+
+    expect(await getHasUnseenNotifications(client, 'user-1')).toBe(false);
+  });
+
+  test('does not ask about recipes when another notice already lights the dot', async () => {
+    const { client, rpcCalls } = withRecipesAnswer(createMockClient({ data: { ...seen, aviso_bienvenida_visto: false } }), { data: false });
+
+    expect(await getHasUnseenNotifications(client, 'user-1')).toBe(true);
+    expect(rpcCalls).toEqual([]);
+  });
+
+  test('a failed recipes check is an error, never "nothing unseen"', async () => {
+    const { client } = withRecipesAnswer(createMockClient({ data: seen }), { errorMessage: 'boom' });
+
+    expect(await rejectionOf(getHasUnseenNotifications(client, 'user-1'))).toBeInstanceOf(UserProfileError);
+  });
+
   test('is false when there is no profile row yet: nothing is unseen', async () => {
     expect(await getHasUnseenNotifications(createMockClient({ data: null }).client, 'user-1')).toBe(false);
   });
 
   test('is false when everything was seen and nothing failed', async () => {
-    expect(await getHasUnseenNotifications(createMockClient({ data: seen }).client, 'user-1')).toBe(false);
+    const { client } = withRecipesAnswer(createMockClient({ data: seen }), { data: false });
+
+    expect(await getHasUnseenNotifications(client, 'user-1')).toBe(false);
   });
 
   test('is true while the welcome notice is unseen', async () => {
@@ -126,19 +169,19 @@ describe('getHasUnseenNotifications', () => {
   });
 
   test('is false for a Free user with a stale failed-payment date', async () => {
-    const { client } = createMockClient({ data: { ...seen, payment_failed_at: '2026-10-01T10:00:00Z' } });
+    const { client } = withRecipesAnswer(createMockClient({ data: { ...seen, payment_failed_at: '2026-10-01T10:00:00Z' } }), { data: false });
 
     expect(await getHasUnseenNotifications(client, 'user-1')).toBe(false);
   });
 
   test('reads the row of the given user, or of the signed-in one when none is given', async () => {
     const given = createMockClient({ data: seen });
-    await getHasUnseenNotifications(given.client, 'user-1');
+    await getHasUnseenNotifications(withRecipesAnswer(given, { data: false }).client, 'user-1');
     expect(given.callsOf('auth.getUser')).toEqual([]);
     expect(given.callsOf('eq')).toEqual([['id', 'user-1']]);
 
     const signedIn = createMockClient({ userId: 'user-7', data: seen });
-    await getHasUnseenNotifications(signedIn.client);
+    await getHasUnseenNotifications(withRecipesAnswer(signedIn, { data: false }).client);
     expect(signedIn.callsOf('eq')).toEqual([['id', 'user-7']]);
   });
 
