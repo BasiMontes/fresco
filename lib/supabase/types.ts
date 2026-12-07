@@ -349,6 +349,33 @@ export type Database = {
           },
         ]
       }
+      notice_deliveries: {
+        Row: {
+          channel: string
+          id: number
+          notice: string
+          semana_iso: string
+          sent_at: string
+          user_id: string
+        }
+        Insert: {
+          channel: string
+          id?: never
+          notice: string
+          semana_iso: string
+          sent_at?: string
+          user_id: string
+        }
+        Update: {
+          channel?: string
+          id?: never
+          notice?: string
+          semana_iso?: string
+          sent_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       notice_email_tokens: {
         Row: {
           created_at: string
@@ -1017,6 +1044,7 @@ export type Database = {
           stripe_subscription_id: string | null
           tiempo_max_finde_min: number
           tiempo_max_semana_min: number
+          ultima_visita_at: string | null
           updated_at: string
         }
         Insert: {
@@ -1064,6 +1092,7 @@ export type Database = {
           stripe_subscription_id?: string | null
           tiempo_max_finde_min?: number
           tiempo_max_semana_min?: number
+          ultima_visita_at?: string | null
           updated_at?: string
         }
         Update: {
@@ -1111,6 +1140,7 @@ export type Database = {
           stripe_subscription_id?: string | null
           tiempo_max_finde_min?: number
           tiempo_max_semana_min?: number
+          ultima_visita_at?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -1178,6 +1208,10 @@ export type Database = {
       compute_recipe_season: {
         Args: { p_clasificacion: Json; p_ingredientes: Json; p_slug: string }
         Returns: string[]
+      }
+      claim_notice_email: {
+        Args: { p_notice: string; p_semana_iso: string; p_user_id: string }
+        Returns: number
       }
       compute_recipe_temporada: {
         Args: { p_ingredientes: Json }
@@ -1264,6 +1298,15 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      get_monday_plan_email_recipients: {
+        Args: never
+        Returns: {
+          email: string
+          semana_iso: string
+          token: string
+          user_id: string
+        }[]
       }
       get_push_subscriptions_without_current_plan: {
         Args: { p_semana_iso: string }
@@ -1361,6 +1404,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      notice_day_start: { Args: { p_at: string }; Returns: string }
       reassign_guest_data: {
         Args: { p_from_user_id: string; p_to_user_id: string }
         Returns: number
@@ -1442,6 +1486,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      record_visit: { Args: never; Returns: undefined }
       remove_waitlist_signup: {
         Args: { p_token_hash: string }
         Returns: boolean
