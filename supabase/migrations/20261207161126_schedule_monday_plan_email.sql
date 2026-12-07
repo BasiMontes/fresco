@@ -20,13 +20,26 @@
 -- Monday is the 24 hours the story promises (the recipients query only takes pushes 23 to 48 hours
 -- old). One pass sends for at most 45 seconds; the two later runs pick up whoever that pass did not
 -- reach. They cannot email anyone twice: a person who got the email (or whose send is uncertain) holds
--- a notice_deliveries row, which both the recipients query and claim_notice_email exclude.
+-- a notice_deliveries row, which both the recipients query and claim_notice_email exclude. A push row
+-- written after Sunday 19:40 UTC (a manual re-run of the Sunday function) is never emailed: by the
+-- last run it is under 23 hours old. Accepted: the Sunday send runs at 18:00.
+--
+-- RETENTION: each run first deletes notice_deliveries rows older than 49 days. It lives here, in the
+-- database, and not in the route, so it holds even when the route cannot send (no Gmail password, not
+-- deployed): the Sunday function writes push rows every week either way. The purge only runs on
+-- Mondays, so a row lives up to a week past the cutoff: a Sunday push row goes after 50 days, a Monday
+-- email row after 49 to 56. No row outlives the 8 weeks the privacy policy states, and none goes before
+-- 7 weeks, time enough to look into a complaint. The cap only reads the last 7 notice days. A
+-- multi-statement pg_cron command is one transaction.
 --
 -- TIMEOUT: net.http_get waits 5 seconds by default; a pass takes up to 45. 65 seconds covers the
 -- route's maxDuration of 60, so pg_net does not hang up on a pass that is still sending.
 --
--- DEPLOY ORDER: the route must be live in production before the first Monday. Promote the route
--- (PR 2b, #1188) to main with or before this migration.
+-- DEPLOY ORDER: this is applied to the shared database after the merge to staging (the migration drift
+-- check on a staging push asks for it), usually before the route reaches production. Until then the
+-- Monday runs get a 404 from production and send nothing; the first email goes out on the first Monday
+-- after the promotion. When that Monday is not 2026-12-14, move JOB_MONITORED_SINCE for
+-- monday-plan-email (lib/jobs/heartbeat.ts) to the Monday before it.
 --
 -- pg_net calls are fire-and-forget, so cron.job_run_details never shows the HTTP result (ADR-0011).
 -- The route writes the `monday-plan-email` heartbeat when a pass worked, and /api/health/jobs watches
@@ -38,6 +51,7 @@ select cron.schedule(
   'monday-plan-email',
   '0,20,40 18 * * 1', -- Mondays at 18:00, 18:20 and 18:40 UTC
   $$
+  delete from public.notice_deliveries where sent_at < now() - interval '49 days';
   select net.http_get(
     url := 'https://fresco-pro.vercel.app/api/cron/monday-plan-email',
     headers := jsonb_build_object(

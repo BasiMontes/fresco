@@ -149,6 +149,17 @@ describe('the Monday email is monitored (FRESCO-1393)', () => {
     expect(schedule).toContain('https://fresco-pro.vercel.app/api/cron/monday-plan-email');
   });
 
+  // cron.schedule never checks its command, so a typo here would only show up as a silent Monday.
+  test('the schedule runs on Monday evenings, sends the stripe-reconcile CRON_SECRET, waits for the pass and purges old rows', () => {
+    const stripeSchedule = readFileSync('supabase/migrations/20260828174500_schedule_stripe_reconciliation.sql', 'utf8');
+
+    expect(schedule).toContain('\'0,20,40 18 * * 1\'');
+    expect(schedule).toContain('where name = \'stripe_reconcile_cron_secret\'');
+    expect(stripeSchedule).toContain('where name = \'stripe_reconcile_cron_secret\'');
+    expect(schedule).toContain('timeout_milliseconds := 65000');
+    expect(schedule).toContain('delete from public.notice_deliveries where sent_at < now() - interval \'49 days\';');
+  });
+
   test('is weekly, and pending until one hour after its first Monday run', () => {
     const since = JOB_MONITORED_SINCE[MONDAY_PLAN_EMAIL_JOB];
     const staleAfterHours = JOB_STALE_AFTER_HOURS[MONDAY_PLAN_EMAIL_JOB];
