@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'bun:test';
-import { JOB_MONITORED_SINCE, JOB_STALE_AFTER_HOURS, jobStatus, MONITORED_JOBS, readJobStatuses, recordJobHeartbeat, STALE_AFTER_HOURS, STRIPE_RECONCILE_JOB } from '@/lib/jobs/heartbeat';
+import { JOB_MONITORED_SINCE, JOB_STALE_AFTER_HOURS, jobStatus, MONDAY_PLAN_EMAIL_JOB, MONITORED_JOBS, readJobStatuses, recordJobHeartbeat, STALE_AFTER_HOURS, STRIPE_RECONCILE_JOB } from '@/lib/jobs/heartbeat';
 import { fakeSupabase } from '@/tests/mocks/supabase-query-builder';
 
 /** FRESCO-915 — a job writes its own heartbeat; the table is closed to clients, so it takes the service-role client. */
@@ -137,6 +137,25 @@ describe('every monitored job has a writer (FRESCO-1017)', () => {
     expect(MONITORED_JOBS).toContain(job);
     expect(read(`supabase/functions/${job}/index.ts`)).toContain('recordJobHeartbeat(serviceClient, FN_NAME, FN_NAME)');
     expect(read(`supabase/functions/${job}/index.ts`)).toContain(`const FN_NAME = '${job}'`);
+  });
+});
+
+describe('the Monday email is monitored (FRESCO-1393)', () => {
+  const schedule = readFileSync('supabase/migrations/20261207161126_schedule_monday_plan_email.sql', 'utf8');
+
+  test('its route writes the heartbeat and the schedule calls that route', () => {
+    expect(MONITORED_JOBS).toContain(MONDAY_PLAN_EMAIL_JOB);
+    expect(readFileSync('app/api/cron/monday-plan-email/route.ts', 'utf8')).toContain('recordJobHeartbeat(supabase, MONDAY_PLAN_EMAIL_JOB)');
+    expect(schedule).toContain('https://fresco-pro.vercel.app/api/cron/monday-plan-email');
+  });
+
+  test('is weekly, and pending until one hour after its first Monday run', () => {
+    const since = JOB_MONITORED_SINCE[MONDAY_PLAN_EMAIL_JOB];
+    const staleAfterHours = JOB_STALE_AFTER_HOURS[MONDAY_PLAN_EMAIL_JOB];
+
+    expect(staleAfterHours).toBe(JOB_STALE_AFTER_HOURS['send-weekly-reengagement-push']);
+    expect(jobStatus({ lastSuccessAt: null, monitoredSince: since, now: new Date('2026-12-14T18:30:00Z'), staleAfterHours })).toBe('pending');
+    expect(jobStatus({ lastSuccessAt: null, monitoredSince: since, now: new Date('2026-12-14T19:01:00Z'), staleAfterHours })).toBe('stale');
   });
 });
 

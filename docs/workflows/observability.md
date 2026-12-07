@@ -57,6 +57,7 @@ FRESCO-1017 (A7-OPS-02) extended the heartbeat to the other `pg_cron` jobs. Each
 | `purge-waitlist-signups` | daily 03:30 UTC | the last statement of its cron command (same migration) | 25 h |
 | `retry-posthog-erasures` | daily 04:30 UTC | its Edge Function, via `supabase/functions/_shared/job-heartbeat.ts`; not written when the PostHog credentials are missing | 25 h |
 | `send-weekly-reengagement-push` | Sundays 18:00 UTC | its Edge Function, via `_shared/job-heartbeat.ts` | 169 h |
+| `monday-plan-email` | Mondays 18:00, 18:20 and 18:40 UTC (FRESCO-1393) | the Next.js route (`recordJobHeartbeat`); not written when the pass stopped on a Gmail failure or nothing went out and something failed. Its Sentry events carry `cron_job: monday-plan-email`. It sends the same `CRON_SECRET` as `stripe-reconcile`, from the same Vault secret, so a rotation breaks both | 169 h |
 
 - **SQL jobs**: a multi-statement `pg_cron` command is one transaction, so the heartbeat row exists only when the whole pass completed.
 - **Edge jobs**: a failed heartbeat write is logged and never fails the run, so the worst case is a false `stale`, the safe direction.

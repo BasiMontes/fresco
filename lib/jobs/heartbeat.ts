@@ -5,7 +5,7 @@ type Client = SupabaseClient<Database>;
 
 /** The Stripe reconciliation cron (ADR-0015): `app/api/cron/stripe-reconcile/route.ts`. */
 export const STRIPE_RECONCILE_JOB = 'stripe-reconcile';
-/** FRESCO-1393: the Monday notice email. Watched by the monitor once its schedule exists (PR 3). */
+/** FRESCO-1393: the Monday notice email: `app/api/cron/monday-plan-email/route.ts`. */
 export const MONDAY_PLAN_EMAIL_JOB = 'monday-plan-email';
 
 /**
@@ -33,7 +33,7 @@ export async function recordJobHeartbeat(client: Client, job: string): Promise<v
  */
 export const STALE_AFTER_HOURS = 25;
 
-/** A weekly job (Sunday 18:00 UTC) is at most 168 h old when healthy, plus the same hour of slack. */
+/** A weekly job (the Sunday push, the Monday email) is at most 168 h old when healthy, plus the same hour of slack. */
 const WEEKLY_STALE_AFTER_HOURS = 169;
 
 /**
@@ -48,6 +48,7 @@ export const JOB_STALE_AFTER_HOURS: Readonly<Record<string, number>> = {
   'purge-waitlist-signups': STALE_AFTER_HOURS,
   'retry-posthog-erasures': STALE_AFTER_HOURS,
   'send-weekly-reengagement-push': WEEKLY_STALE_AFTER_HOURS,
+  [MONDAY_PLAN_EMAIL_JOB]: WEEKLY_STALE_AFTER_HOURS,
 };
 
 export const MONITORED_JOBS: readonly string[] = Object.keys(JOB_STALE_AFTER_HOURS);
@@ -58,6 +59,10 @@ export const MONITORED_JOBS: readonly string[] = Object.keys(JOB_STALE_AFTER_HOU
  * stale Vault key answers 401) stays `pending` for ever and the monitor never fires. Each date is the
  * migration that added the writer: `job_heartbeat` for the Stripe route, `cron_job_heartbeats` for
  * the other four. Add the date of its writer when adding a job to `JOB_STALE_AFTER_HOURS`.
+ *
+ * The Monday email is the exception: its date is 168 h before its first scheduled run (Monday
+ * 2026-12-14 18:00 UTC), so it turns stale one hour after that run if the run did not work, and not
+ * before it. If the route reaches production after that Monday, move this date to the Monday before.
  */
 export const JOB_MONITORED_SINCE: Readonly<Record<string, string>> = {
   [STRIPE_RECONCILE_JOB]: '2026-10-13T15:00:00Z',
@@ -65,6 +70,7 @@ export const JOB_MONITORED_SINCE: Readonly<Record<string, string>> = {
   'purge-waitlist-signups': '2026-10-20T10:00:00Z',
   'retry-posthog-erasures': '2026-10-20T10:00:00Z',
   'send-weekly-reengagement-push': '2026-10-20T10:00:00Z',
+  [MONDAY_PLAN_EMAIL_JOB]: '2026-12-07T18:00:00Z',
 };
 
 /**
