@@ -146,6 +146,14 @@ describe('PRIVACY_SECTIONS — notice emails (FRESCO-1392)', () => {
     expect(section('Cómo Usamos tu Información').body).toContain('Borramos ese registro a las 8 semanas');
   });
 
+  test('FRESCO-1394: says the email after five days without visiting exists, comes once per absence and shares the weekly limit', () => {
+    const body = section('Cómo Usamos tu Información').body;
+
+    expect(body).toContain('llevas cinco días sin abrir Fresco, te escribimos un correo para que vuelvas');
+    expect(body).toContain('solo una vez por cada ausencia');
+    expect(body).toContain('cuenta para el mismo límite de un correo a la semana');
+  });
+
   test('FRESCO-1393: names Google as the sender of the notice emails', () => {
     expect(section('Encargados del Tratamiento y Transferencias Internacionales').body).toContain('de confirmación de la lista de espera y los avisos por correo');
   });

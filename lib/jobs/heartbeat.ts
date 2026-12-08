@@ -51,6 +51,7 @@ export const JOB_STALE_AFTER_HOURS: Readonly<Record<string, number>> = {
   'retry-posthog-erasures': STALE_AFTER_HOURS,
   'send-weekly-reengagement-push': WEEKLY_STALE_AFTER_HOURS,
   [MONDAY_PLAN_EMAIL_JOB]: WEEKLY_STALE_AFTER_HOURS,
+  [INACTIVE_USER_EMAIL_JOB]: STALE_AFTER_HOURS,
 };
 
 export const MONITORED_JOBS: readonly string[] = Object.keys(JOB_STALE_AFTER_HOURS);
@@ -65,6 +66,12 @@ export const MONITORED_JOBS: readonly string[] = Object.keys(JOB_STALE_AFTER_HOU
  * The Monday email is the exception: its date is 168 h before its first scheduled run (Monday
  * 2026-12-14 18:00 UTC), so it turns stale one hour after that run if the run did not work, and not
  * before it. If the route reaches production after that Monday, move this date to the Monday before.
+ *
+ * The inactive-user email (FRESCO-1394) is daily, so its date is 24 h before its first run that production
+ * can serve (2026-12-14 19:00 UTC, the evening of the day the first Monday email goes out): it turns stale at
+ * 20:00 that day if the run did not work. The schedule is applied to the shared database when the PR merges to
+ * staging, usually before the route reaches production, and those runs answer 404 until then. If the promotion
+ * lands after 2026-12-14, move this date to the day before the first run production will serve.
  */
 export const JOB_MONITORED_SINCE: Readonly<Record<string, string>> = {
   [STRIPE_RECONCILE_JOB]: '2026-10-13T15:00:00Z',
@@ -73,6 +80,7 @@ export const JOB_MONITORED_SINCE: Readonly<Record<string, string>> = {
   'retry-posthog-erasures': '2026-10-20T10:00:00Z',
   'send-weekly-reengagement-push': '2026-10-20T10:00:00Z',
   [MONDAY_PLAN_EMAIL_JOB]: '2026-12-07T18:00:00Z',
+  [INACTIVE_USER_EMAIL_JOB]: '2026-12-13T19:00:00Z',
 };
 
 /**
