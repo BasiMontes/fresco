@@ -154,6 +154,15 @@ describe('PRIVACY_SECTIONS — notice emails (FRESCO-1392)', () => {
     expect(body).toContain('cuenta para el mismo límite de un correo a la semana');
   });
 
+  test('FRESCO-1397: says the shopping email exists, that the two values it needs are kept for every account, and that the email is consent-based and shares the weekly limit', () => {
+    const body = section('Cómo Usamos tu Información').body;
+
+    expect(body).toContain('al día siguiente de crear tu menú de la semana te escribimos para que hagas la compra');
+    expect(body).toContain('la fecha en que tachas por primera vez un elemento de tu lista y la semana del aviso que cierras');
+    expect(body).toContain('en todas las cuentas guardamos la fecha en que tachas por primera vez');
+    expect(body).toContain('Este correo va con tu consentimiento y también cuenta para el mismo límite de un correo a la semana');
+  });
+
   test('FRESCO-1393: names Google as the sender of the notice emails', () => {
     expect(section('Encargados del Tratamiento y Transferencias Internacionales').body).toContain('de confirmación de la lista de espera y los avisos por correo');
   });

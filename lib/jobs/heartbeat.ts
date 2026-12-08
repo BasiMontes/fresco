@@ -54,6 +54,7 @@ export const JOB_STALE_AFTER_HOURS: Readonly<Record<string, number>> = {
   'send-weekly-reengagement-push': WEEKLY_STALE_AFTER_HOURS,
   [MONDAY_PLAN_EMAIL_JOB]: WEEKLY_STALE_AFTER_HOURS,
   [INACTIVE_USER_EMAIL_JOB]: STALE_AFTER_HOURS,
+  [SHOPPING_LIST_EMAIL_JOB]: STALE_AFTER_HOURS,
 };
 
 export const MONITORED_JOBS: readonly string[] = Object.keys(JOB_STALE_AFTER_HOURS);
@@ -74,6 +75,10 @@ export const MONITORED_JOBS: readonly string[] = Object.keys(JOB_STALE_AFTER_HOU
  * 20:00 that day if the run did not work. The schedule is applied to the shared database when the PR merges to
  * staging, usually before the route reaches production, and those runs answer 404 until then. If the promotion
  * lands after 2026-12-14, move this date to the day before the first run production will serve.
+ *
+ * The shopping-list email (FRESCO-1397) is daily as well, an hour after the inactive-user one: 24 h before its first
+ * run production can serve (2026-12-14 20:00 UTC), so it turns stale at 21:00 that day if the run did not work.
+ * Same deploy-order caveat and same remedy as the inactive-user email.
  */
 export const JOB_MONITORED_SINCE: Readonly<Record<string, string>> = {
   [STRIPE_RECONCILE_JOB]: '2026-10-13T15:00:00Z',
@@ -83,6 +88,7 @@ export const JOB_MONITORED_SINCE: Readonly<Record<string, string>> = {
   'send-weekly-reengagement-push': '2026-10-20T10:00:00Z',
   [MONDAY_PLAN_EMAIL_JOB]: '2026-12-07T18:00:00Z',
   [INACTIVE_USER_EMAIL_JOB]: '2026-12-13T19:00:00Z',
+  [SHOPPING_LIST_EMAIL_JOB]: '2026-12-13T20:00:00Z',
 };
 
 /**
