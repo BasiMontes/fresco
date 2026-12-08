@@ -4,7 +4,7 @@ import type { Database } from '@/lib/supabase/types';
 import { describe, expect, test } from 'bun:test';
 import { NOMBRE_TOO_LONG_MESSAGE, PROFILE_TOO_LARGE_MESSAGE } from '@/lib/api/user-profile/errors';
 import { createMockClient } from '@/lib/fixtures/mock-supabase-client';
-import { dismissShoppingNotice, getShoppingNotice, getShouldShowRoutesNotice, getShouldShowWelcomeNotice, getUserNombre, getUserPlan, getUserTrialAvailable, hasUserProfile, markNewRecipesSeen, markRoutesNoticeDismissed, markWelcomeNoticeSeen, updateNombre, upsertUserProfile, UserProfileError } from './user-profile';
+import { dismissShoppingNotice, dismissUnmarkedDishesNotice, getShoppingNotice, getShouldShowRoutesNotice, getShouldShowWelcomeNotice, getUnmarkedDishesNotice, getUserNombre, getUserPlan, getUserTrialAvailable, hasUserProfile, markNewRecipesSeen, markRoutesNoticeDismissed, markWelcomeNoticeSeen, updateNombre, upsertUserProfile, UserProfileError } from './user-profile';
 
 const SAMPLE_PAYLOAD: OnboardingProfilePayload = {
   num_personas: 3,
@@ -701,6 +701,68 @@ describe('getShoppingNotice', () => {
 
   test('a failed read is an error, never "no notice"', async () => {
     await expectRejection(getShoppingNotice(createShoppingNoticeMockClient({ errorMessage: 'boom' }).client));
+  });
+});
+
+describe('dismissUnmarkedDishesNotice', () => {
+  test('stores the closed week for the authenticated user', async () => {
+    const { client, updateCalls } = createMarkRoutesNoticeDismissedMockClient({ userId: 'user-123' });
+
+    await dismissUnmarkedDishesNotice(client, { semanaIso: '2026-W50' });
+
+    expect(updateCalls).toEqual([{ aviso_platos_descartado_semana: '2026-W50' }]);
+  });
+
+  test('with a userId argument, skips the internal auth.getUser() call', async () => {
+    const { client, updateCalls } = createMarkRoutesNoticeDismissedMockClient({});
+
+    await dismissUnmarkedDishesNotice(client, { semanaIso: '2026-W50', userId: 'user-456' });
+
+    expect(updateCalls).toHaveLength(1);
+  });
+
+  test('throws UserProfileError when there is no authenticated session', async () => {
+    const { client } = createMarkRoutesNoticeDismissedMockClient({});
+
+    await expectRejection(dismissUnmarkedDishesNotice(client, { semanaIso: '2026-W50' }));
+  });
+
+  test('throws UserProfileError when the update itself fails', async () => {
+    const { client } = createMarkRoutesNoticeDismissedMockClient({ userId: 'user-123', updateErrorMessage: 'check violation' });
+
+    await expectRejection(dismissUnmarkedDishesNotice(client, { semanaIso: 'later' }));
+  });
+});
+
+/** Mock client for `getUnmarkedDishesNotice()`: only `.rpc('get_unmarked_dishes_notice')`. */
+function createUnmarkedDishesMockClient(answer: { rows?: { meal_plan_id: string, semana_iso: string, platos_sin_marcar: number }[] | null, errorMessage?: string }) {
+  const rpcCalls: unknown[][] = [];
+  const client = {
+    rpc: async (...args: unknown[]) => {
+      rpcCalls.push(args);
+      return answer.errorMessage
+        ? { data: null, error: { message: answer.errorMessage } }
+        : { data: answer.rows ?? null, error: null };
+    },
+  } as unknown as SupabaseClient<Database>;
+  return { client, rpcCalls };
+}
+
+describe('getUnmarkedDishesNotice', () => {
+  test('returns the week and the count the database names, asking with no identity at all', async () => {
+    const { client, rpcCalls } = createUnmarkedDishesMockClient({ rows: [{ meal_plan_id: 'plan-1', semana_iso: '2026-W50', platos_sin_marcar: 5 }] });
+
+    expect(await getUnmarkedDishesNotice(client)).toEqual({ mealPlanId: 'plan-1', semanaIso: '2026-W50', platosSinMarcar: 5 });
+    expect(rpcCalls).toEqual([['get_unmarked_dishes_notice']]);
+  });
+
+  test('is null when the database names no week', async () => {
+    expect(await getUnmarkedDishesNotice(createUnmarkedDishesMockClient({ rows: [] }).client)).toBeNull();
+    expect(await getUnmarkedDishesNotice(createUnmarkedDishesMockClient({ rows: null }).client)).toBeNull();
+  });
+
+  test('a failed read is an error, never "no notice"', async () => {
+    await expectRejection(getUnmarkedDishesNotice(createUnmarkedDishesMockClient({ errorMessage: 'boom' }).client));
   });
 });
 
