@@ -1044,6 +1044,7 @@ export type Database = {
           planning_selection: Json
           presupuesto_semana_euros: number | null
           recorrido_visto: boolean
+          resumen_mensual_abierto_mes: string | null
           stripe_customer_id: string | null
           stripe_livemode: boolean | null
           stripe_subscription_id: string | null
@@ -1094,6 +1095,7 @@ export type Database = {
           planning_selection?: Json
           presupuesto_semana_euros?: number | null
           recorrido_visto?: boolean
+          resumen_mensual_abierto_mes?: string | null
           stripe_customer_id?: string | null
           stripe_livemode?: boolean | null
           stripe_subscription_id?: string | null
@@ -1144,6 +1146,7 @@ export type Database = {
           planning_selection?: Json
           presupuesto_semana_euros?: number | null
           recorrido_visto?: boolean
+          resumen_mensual_abierto_mes?: string | null
           stripe_customer_id?: string | null
           stripe_livemode?: boolean | null
           stripe_subscription_id?: string | null
@@ -1324,6 +1327,13 @@ export type Database = {
           semana_iso: string
           token: string
           user_id: string
+        }[]
+      }
+      get_monthly_summary: { Args: { p_month: string }; Returns: Json }
+      get_monthly_summary_notice: {
+        Args: { p_desde?: string }
+        Returns: {
+          mes: string
         }[]
       }
       get_push_subscriptions_without_current_plan: {
