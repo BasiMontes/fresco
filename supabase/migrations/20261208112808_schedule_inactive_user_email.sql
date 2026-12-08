@@ -12,19 +12,22 @@
 -- A rotation of that secret breaks all three jobs.
 --
 -- CADENCE: every day at 19:00, 19:20 and 19:40 UTC. Why 19:00: the Monday email runs at 18:00, 18:20 and
--- 18:40 UTC and the two share one cap (a single notice email in 7 notice days), so this job must start
--- after the Monday job has finished, or on a Monday it could take the cap first and the person would get the
--- weaker of the two emails. A notice day starts at 18:00 UTC, so 19:00 is also the first hour of the notice
--- day: the "5 days without visiting" count in get_inactive_user_email_recipients is the same all evening, and
--- the week label `semana_iso` (UTC ISO week) cannot flip between the three runs. One pass sends for at most
--- 45 seconds; the two later runs pick up whoever it did not reach. They cannot email anyone twice: a person
--- who got the email (or whose send is uncertain) holds a notice_deliveries row, which both the recipients
--- function and claim_notice_email exclude.
+-- 18:40 UTC and the two share one cap (a single notice email in 7 notice days), so on a Monday this job runs
+-- after the Monday job has finished and cannot take the cap from it within the same evening. The cap is
+-- weekly, though: an inactive-user email sent earlier in the week (a Sunday at 19:00, say) also uses the
+-- week's cap, and the Monday email then finds that person capped. The person still gets exactly one email.
+-- A notice day starts at 18:00 UTC, so 19:00 is also the first hour of the notice day: the "5 days without
+-- visiting" count in get_inactive_user_email_recipients is the same all evening, and the week label
+-- `semana_iso` (UTC ISO week) cannot flip between the three runs. One pass sends for at most 45 seconds;
+-- the two later runs pick up whoever it did not reach. They cannot email anyone twice: a person who got the
+-- email (or whose send is uncertain) holds a notice_deliveries row, which both the recipients function and
+-- claim_notice_email exclude.
 --
 -- RETENTION: each run deletes notice_deliveries rows older than 49 days, the same statement the Monday job
 -- runs. It is repeated here so the 8-week limit of the privacy policy holds even if the Monday job is ever
 -- removed or renamed: the table has two writers now. Running it daily makes a row live 49 to 50 days, inside
--- the 7 to 8 weeks the policy and the Monday job's comment state. A multi-statement pg_cron command is one
+-- the 7 to 8 weeks the policy states (the Monday job's own comment says 49 to 56 days, which assumed it was
+-- the only purge). A multi-statement pg_cron command is one
 -- transaction.
 --
 -- TIMEOUT: net.http_get waits 5 seconds by default; a pass takes up to 45. 65 seconds covers the route's

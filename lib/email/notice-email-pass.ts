@@ -142,8 +142,9 @@ async function emailOne(recipient: Recipient, { supabase, send, appUrl, notice, 
 export async function sendNoticeEmails(options: NoticeEmailPassOptions): Promise<NoticeEmailPass | null> {
   const { deadline, report, notice, readRecipients } = options;
 
-  // Old delivery rows are deleted by the schedule itself (migration `schedule_monday_plan_email`), so the
-  // retention holds even when this pass cannot run (no Gmail password, a route that is not deployed).
+  // Old delivery rows are deleted by the schedules themselves (migrations `schedule_monday_plan_email` and
+  // `schedule_inactive_user_email`), so the retention holds even when this pass cannot run (no Gmail password,
+  // a route that is not deployed).
   const { data, error: recipientsError } = await readRecipients();
   if (recipientsError) {
     report(`The recipients of ${notice} could not be read`, { error: recipientsError });

@@ -184,6 +184,9 @@ describe('the inactive-user email is monitored (FRESCO-1394)', () => {
   test('the schedule runs every evening after the Monday email, sends the shared CRON_SECRET, waits for the pass and purges old rows', () => {
     expect(schedule).toContain('\'0,20,40 19 * * *\'');
     expect(mondaySchedule).toContain('\'0,20,40 18 * * 1\'');
+    // The hour is what keeps this job behind the Monday one on a Monday: compare the hour fields, not the strings.
+    const hourOf = (sql: string) => Number(/'0,20,40 (\d+) \* \* [^']+'/.exec(sql)?.[1]);
+    expect(hourOf(schedule)).toBeGreaterThan(hourOf(mondaySchedule));
     expect(schedule).toContain('where name = \'stripe_reconcile_cron_secret\'');
     expect(schedule).toContain('timeout_milliseconds := 65000');
     expect(schedule).toContain('delete from public.notice_deliveries where sent_at < now() - interval \'49 days\';');
