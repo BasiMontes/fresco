@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { createMockClient } from '@/lib/fixtures/mock-supabase-client';
-import { getMonthlySummary, markMonthlySummaryOpened } from './monthly-summary';
+import { monthlySummaryFrom } from '@/lib/monthly-summary/from';
+import { getMonthlySummary, getMonthlySummaryNotice, markMonthlySummaryOpened } from './monthly-summary';
 import { UserProfileError } from './user-profile';
 
 // FRESCO-1399 — the two paths between the monthly summary and the database: reading a month through
@@ -22,6 +23,35 @@ const RPC_ANSWER = {
   favoritas: { total: 5, nombres: ['Lentejas', 'Tortilla', 'Merluza'] },
   presupuesto_semana_euros: 80,
 };
+
+describe('getMonthlySummaryNotice', () => {
+  test('asks for the notice with the floor it is given and names the month the database returns', async () => {
+    const { client, callsOf } = createMockClient({ data: [{ mes: '2026-11' }] });
+
+    expect(await getMonthlySummaryNotice(client, '2026-12')).toEqual({ mes: '2026-11' });
+    expect(callsOf('rpc')).toEqual([['get_monthly_summary_notice', { p_desde: '2026-12' }]]);
+  });
+
+  test('without a floor it uses the configured one, which is December 2026 unless MONTHLY_SUMMARY_FROM says otherwise', async () => {
+    const { client, callsOf } = createMockClient({ data: [] });
+
+    await getMonthlySummaryNotice(client);
+
+    expect(callsOf('rpc')).toEqual([['get_monthly_summary_notice', { p_desde: monthlySummaryFrom() }]]);
+  });
+
+  test('no row, or no data at all, is no notice', async () => {
+    expect(await getMonthlySummaryNotice(createMockClient({ data: [] }).client, '2026-12')).toBeNull();
+    expect(await getMonthlySummaryNotice(createMockClient({ data: null }).client, '2026-12')).toBeNull();
+  });
+
+  test('a database error is a failure, never "no notice"', async () => {
+    const error = await rejectionOf(getMonthlySummaryNotice(createMockClient({ errorMessage: 'boom' }).client, '2026-12'));
+
+    expect(error).toBeInstanceOf(UserProfileError);
+    expect((error as Error).message).toContain('boom');
+  });
+});
 
 describe('getMonthlySummary', () => {
   test('asks the function for that month and maps its answer to the domain shape', async () => {

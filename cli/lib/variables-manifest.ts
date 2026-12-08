@@ -463,6 +463,20 @@ export const VAR_MANIFEST: VarSpec[] = [
     obtainHint: 'Password of the always-Pro test account for the pro environment. Typed by the owner into .env; never through chat, code, plans or PR bodies.',
     note: 'Password of the always-Pro test account (pro environment). Local only, secret.',
   },
+  // --- Monthly summary notice floor (FRESCO-1399) ---
+  // The first month whose summary the Centro de Avisos may announce (`get_monthly_summary_notice(p_desde)`). The
+  // app default is `2026-12` (no retroactive summary), so no deployed environment sets it. `.env.ci` lowers it to
+  // `2000-01` so the e2e suite can seed last month's menu on any date. Local only, never pushed to Vercel.
+  {
+    name: 'MONTHLY_SUMMARY_FROM',
+    destinations: ['local'],
+    secret: false,
+    required: false,
+    critical: false,
+    obtainHint: 'Leave it empty: the app then announces summaries from 2026-12. Only the e2e overlay (`.env.ci`) sets it, to 2000-01.',
+    note: 'First month (YYYY-MM) whose monthly summary may be announced in the Centro de Avisos. Empty = the app default (2026-12). Local only.',
+    schema: { example: '2026-12' },
+  },
   // --- n8n automation (non-critical, local only, set when you adopt n8n) ---
   {
     name: 'N8N_API_URL',

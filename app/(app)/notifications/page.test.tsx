@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test';
 import * as favoritesApi from '@/lib/api/favorites';
+import * as monthlySummaryApi from '@/lib/api/monthly-summary';
 import * as recipesApi from '@/lib/api/recipes';
 import * as userProfileApi from '@/lib/api/user-profile';
 import { makeFixtureRecipes } from '@/lib/fixtures/recipe';
@@ -22,6 +23,7 @@ let welcomeSpy: ReturnType<typeof spyOn<typeof userProfileApi, 'getShouldShowWel
 let routesSpy: ReturnType<typeof spyOn<typeof userProfileApi, 'getShouldShowRoutesNotice'>>;
 let shoppingSpy: ReturnType<typeof spyOn<typeof userProfileApi, 'getShoppingNotice'>>;
 let unmarkedSpy: ReturnType<typeof spyOn<typeof userProfileApi, 'getUnmarkedDishesNotice'>>;
+let monthlySummarySpy: ReturnType<typeof spyOn<typeof monthlySummaryApi, 'getMonthlySummaryNotice'>>;
 let seenSpy: ReturnType<typeof spyOn<typeof userProfileApi, 'markWelcomeNoticeSeen'>>;
 let recipesSeenSpy: ReturnType<typeof spyOn<typeof userProfileApi, 'markNewRecipesSeen'>>;
 let latestSpy: ReturnType<typeof spyOn<typeof recipesApi, 'getLatestAvailableRecipes'>>;
@@ -35,6 +37,7 @@ beforeEach(() => {
   routesSpy = spyOn(userProfileApi, 'getShouldShowRoutesNotice').mockResolvedValue(false);
   shoppingSpy = spyOn(userProfileApi, 'getShoppingNotice').mockResolvedValue(null);
   unmarkedSpy = spyOn(userProfileApi, 'getUnmarkedDishesNotice').mockResolvedValue(null);
+  monthlySummarySpy = spyOn(monthlySummaryApi, 'getMonthlySummaryNotice').mockResolvedValue(null);
   seenSpy = spyOn(userProfileApi, 'markWelcomeNoticeSeen').mockResolvedValue(undefined);
   recipesSeenSpy = spyOn(userProfileApi, 'markNewRecipesSeen').mockResolvedValue(undefined);
   latestSpy = spyOn(recipesApi, 'getLatestAvailableRecipes').mockResolvedValue([]);
@@ -43,7 +46,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  for (const spy of [planSpy, failedAtSpy, welcomeSpy, routesSpy, shoppingSpy, unmarkedSpy, seenSpy, recipesSeenSpy, latestSpy, favoritesSpy, errorSpy]) { spy.mockRestore(); }
+  for (const spy of [planSpy, failedAtSpy, welcomeSpy, routesSpy, shoppingSpy, unmarkedSpy, monthlySummarySpy, seenSpy, recipesSeenSpy, latestSpy, favoritesSpy, errorSpy]) { spy.mockRestore(); }
 });
 
 async function renderPage() {
@@ -149,6 +152,38 @@ describe('NotificationsPage', () => {
     expect(screen.queryByTestId('notifications_unmarked_dishes_notice')).toBeNull();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Centro de Avisos');
     expect(errorSpy).toHaveBeenCalledWith('[/notifications] getUnmarkedDishesNotice failed, defaulting to hidden', expect.any(Error));
+  });
+
+  // FRESCO-1399: the monthly summary notice has no close button and links to the month that ended.
+  test('the monthly summary notice names the month, links to it, has no close button and replaces the empty state', async () => {
+    monthlySummarySpy.mockResolvedValue({ mes: '2026-11' });
+    await renderPage();
+    expect(screen.getByTestId('notifications_monthly_summary_notice')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Resumen de noviembre' })).toBeInTheDocument();
+    expect(screen.getByTestId('notifications_monthly_summary_notice_text')).toHaveTextContent('Tu resumen de noviembre ya está listo.');
+    expect(screen.getByTestId('notifications_monthly_summary_notice_link')).toHaveAttribute('href', '/resumen?mes=2026-11');
+    expect(screen.queryByRole('button', { name: 'Descartar aviso' })).toBeNull();
+    expect(screen.queryByTestId('notifications_empty_state')).toBeNull();
+  });
+
+  test('without a monthly summary notice the card is not there', async () => {
+    await renderPage();
+    expect(screen.queryByTestId('notifications_monthly_summary_notice')).toBeNull();
+  });
+
+  test('opening the centre does not clear the monthly summary notice: only opening the summary does', async () => {
+    monthlySummarySpy.mockResolvedValue({ mes: '2026-11' });
+    await renderPage();
+    expect(seenSpy).not.toHaveBeenCalled();
+    expect(screen.getByTestId('notifications_monthly_summary_notice')).toBeInTheDocument();
+  });
+
+  test('when the monthly summary notice cannot be read the card is hidden and the page still renders', async () => {
+    monthlySummarySpy.mockRejectedValue(new Error('rpc down'));
+    await renderPage();
+    expect(screen.queryByTestId('notifications_monthly_summary_notice')).toBeNull();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Centro de Avisos');
+    expect(errorSpy).toHaveBeenCalledWith('[/notifications] getMonthlySummaryNotice failed, defaulting to hidden', expect.any(Error));
   });
 
   test('recommended recipes show and replace the empty state, asking for at most 3', async () => {

@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { MonthlySummaryRaw } from '@/lib/monthly-summary/build';
 import type { Database } from '@/lib/supabase/types';
 import { z } from 'zod';
+import { monthlySummaryFrom } from '@/lib/monthly-summary/from';
 import { isSummaryMonth } from '@/lib/monthly-summary/month';
 import { UserProfileError } from './user-profile/errors';
 
@@ -60,6 +61,32 @@ export async function getMonthlySummary(client: SupabaseClient<Database>, mes: s
     favoritas: parsed.data.favoritas,
     presupuestoSemanaEuros: parsed.data.presupuesto_semana_euros,
   };
+}
+
+/** The month whose summary the Centro de Avisos announces (FRESCO-1399). */
+export interface MonthlySummaryNotice {
+  mes: string
+}
+
+/**
+ * FRESCO-1399 — the summary notice of the CURRENTLY authenticated user, or `null` when there is none: the previous
+ * Madrid month, when she planned a menu in it, has not opened its summary and it is not before `desde`. The rule lives
+ * in the database (`get_monthly_summary_notice`, SECURITY INVOKER, no identity parameter), so the bell dot of `/menu`
+ * and the card of `/notifications` cannot disagree. `desde` is the floor from `MONTHLY_SUMMARY_FROM`. Public method:
+ * fails fast (throws), a failed read is never "no notice".
+ */
+export async function getMonthlySummaryNotice(
+  client: SupabaseClient<Database>,
+  desde: string = monthlySummaryFrom(),
+): Promise<MonthlySummaryNotice | null> {
+  const { data, error } = await client.rpc('get_monthly_summary_notice', { p_desde: desde });
+
+  if (error) {
+    throw new UserProfileError(`No se pudo comprobar el aviso del resumen mensual: ${error.message}`);
+  }
+
+  const row = data?.[0];
+  return row ? { mes: row.mes } : null;
 }
 
 /**

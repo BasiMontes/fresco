@@ -10,9 +10,14 @@ const FIRST_MONTH = '2026-01';
 
 const MONTH_NAMES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
+/** `mes` has the shape `YYYY-MM` with a real month. Says nothing about whether a summary can exist for it. */
+export function isMonthFormat(mes: string): boolean {
+  return MONTH_PATTERN.test(mes);
+}
+
 /** `mes` is a well-formed `YYYY-MM` the summary can be asked for (not before the app existed). */
 export function isSummaryMonth(mes: string): boolean {
-  return MONTH_PATTERN.test(mes) && mes >= FIRST_MONTH;
+  return isMonthFormat(mes) && mes >= FIRST_MONTH;
 }
 
 /** The month that is still running: its summary does not exist yet. `hoy` is the Madrid date, `YYYY-MM-DD`. */
