@@ -1011,6 +1011,7 @@ export type Database = {
           analytics_consent_version: string | null
           aviso_bienvenida_visto: boolean
           aviso_compra_descartado_semana: string | null
+          aviso_platos_descartado_semana: string | null
           aviso_recetas_visto_at: string
           aviso_rutas_descartado: boolean
           cocinas_favoritas: Database["public"]["Enums"]["tipo_cocina"][]
@@ -1060,6 +1061,7 @@ export type Database = {
           analytics_consent_version?: string | null
           aviso_bienvenida_visto?: boolean
           aviso_compra_descartado_semana?: string | null
+          aviso_platos_descartado_semana?: string | null
           aviso_recetas_visto_at?: string
           aviso_rutas_descartado?: boolean
           cocinas_favoritas?: Database["public"]["Enums"]["tipo_cocina"][]
@@ -1109,6 +1111,7 @@ export type Database = {
           analytics_consent_version?: string | null
           aviso_bienvenida_visto?: boolean
           aviso_compra_descartado_semana?: string | null
+          aviso_platos_descartado_semana?: string | null
           aviso_recetas_visto_at?: string
           aviso_rutas_descartado?: boolean
           cocinas_favoritas?: Database["public"]["Enums"]["tipo_cocina"][]
@@ -1410,6 +1413,14 @@ export type Database = {
           semana_iso: string
           token: string
           user_id: string
+        }[]
+      }
+      get_unmarked_dishes_notice: {
+        Args: never
+        Returns: {
+          meal_plan_id: string
+          platos_sin_marcar: number
+          semana_iso: string
         }[]
       }
       has_unseen_new_recipes: { Args: never; Returns: boolean }
