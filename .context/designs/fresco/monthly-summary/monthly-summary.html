@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FRESCO-1399 · Resumen mensual · mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+  /* Tokens: DESIGN.md + the light-dark() pairs of app/globals.css. Nothing new is defined here. */
+  :root {
+    color-scheme: light dark;
+    --primary: light-dark(#0f4e0e, #63b85e);
+    --background: light-dark(#faf3e3, #011101);
+    --surface: light-dark(#f1e3c6, #04180a);
+    --raised: light-dark(#fbf6ec, #0c2712);
+    --text: light-dark(#201e1d, #f2e8d2);
+    --tertiary: light-dark(#6f5f43, #a99a7c);
+    --border: color-mix(in srgb, var(--text) 16%, transparent);
+    --accent-100: light-dark(#e1e8e0, #0a2510);
+    --shadow-sm: 0 1px 2px color-mix(in srgb, #2f281c 14%, transparent);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --r-card: 20px;
+    --s1: 4.4px; --s2: 8.8px; --s3: 13.2px; --s4: 17.6px; --s6: 26.4px; --s8: 35.2px; --s12: 52.8px;
+    font-family: Figtree, system-ui, sans-serif;
+  }
+  body[data-theme="light"] { color-scheme: light; }
+  body[data-theme="dark"] { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #d9d2c0; color: var(--text); }
+  body[data-theme="dark"] { background: #000; }
+
+  /* Review chrome: not part of the design. */
+  .bar { position: sticky; top: 0; z-index: 5; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    padding: 10px 16px; background: #1b1b1b; color: #eee; font: 600 13px Figtree, system-ui, sans-serif; }
+  .bar button { font: inherit; color: #eee; background: transparent; border: 1px solid #666; border-radius: 999px;
+    padding: 6px 14px; min-height: 36px; cursor: pointer; }
+  .bar button[aria-pressed="true"] { background: #eee; color: #111; }
+  .scene { padding: 28px 16px 8px; max-width: 1560px; margin: 0 auto; }
+  .scene > h2.cap { font: 600 12px Figtree, system-ui; letter-spacing: .08em; text-transform: uppercase;
+    color: color-mix(in srgb, currentColor 70%, transparent); margin: 0 0 12px; }
+  .row { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+  .frame { background: var(--background); color: var(--text); border-radius: 16px; overflow: hidden;
+    border: 1px solid var(--border); }
+  .frame.desk { width: 1040px; max-width: 100%; }
+  .frame.mob { width: 390px; max-width: 100%; }
+  .page { padding: var(--s12) var(--s8) 70px; }
+  .mob .page { padding: var(--s8) var(--s4) var(--s12); }
+  .col { max-width: 720px; margin: 0 auto; }
+
+  /* Type: Young Serif on h1 and h2 only. */
+  h1, h2 { font-family: "Young Serif", Georgia, serif; font-weight: 400; margin: 0; }
+  h1 { font-size: 44px; line-height: 1.04; letter-spacing: -.025em; }
+  h2 { font-size: 32px; line-height: 1.08; letter-spacing: -.02em; }
+  .mob h1 { font-size: 36px; }
+  .mob h2 { font-size: 28px; }
+  h3, h4, h5, h6, p { margin: 0; }
+  h3 { font-size: 22px; line-height: 1.25; font-weight: 600; letter-spacing: -.01em; }
+  h5 { font-size: 15px; line-height: 1.3; font-weight: 600; }
+  h6 { font-size: 12px; line-height: 1.2; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--tertiary); }
+  .body { font-size: 15px; line-height: 1.55; }
+  .small { font-size: 13px; line-height: 1.55; color: var(--tertiary); }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Components */
+  .card { background: var(--raised); border: 1px solid var(--border); border-radius: var(--r-card);
+    box-shadow: var(--shadow-sm); padding: var(--s6); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 var(--s6);
+    border-radius: 999px; font: 600 14px/1.2 Figtree, system-ui; text-decoration: none; border: 1px solid transparent;
+    cursor: pointer; transition: transform 160ms var(--ease), background-color 150ms var(--ease); }
+  .btn:active { transform: scale(.97); }
+  .btn:focus-visible, .link:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+  .btn-primary { background: var(--primary); color: var(--background); }
+  .btn-ghost { background: transparent; color: var(--primary); padding: 0 var(--s3); }
+  .link { color: var(--primary); font-weight: 600; font-size: 14px; text-underline-offset: 3px; }
+  .tag { display: inline-flex; align-items: center; min-height: 28px; padding: var(--s1) var(--s3); border: 1px solid var(--border);
+    border-radius: 999px; font-size: 13px; color: var(--tertiary); }
+  .icon { width: 24px; height: 24px; stroke: var(--primary); stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+  /* Notice card (same family as the other notices of /notifications) */
+  .notices { display: grid; gap: var(--s4); }
+  .notice { display: flex; gap: var(--s4); align-items: flex-start; }
+  .notice .txt { display: grid; gap: var(--s2); }
+  .notice-head { padding: var(--s8) 0 var(--s6); }
+
+  /* Summary header */
+  .kicker { margin-bottom: var(--s3); }
+  .lead { margin-top: var(--s4); max-width: 46ch; }
+
+  /* The month, week by week: the signature. */
+  .month { margin-top: var(--s12); }
+  .month h2 { margin-bottom: var(--s2); }
+  .weeks { margin-top: var(--s6); display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: var(--s6) var(--s4); }
+  .week { display: grid; gap: var(--s3); align-content: start; }
+  .grid { display: grid; grid-template-columns: repeat(7, 12px); grid-template-rows: repeat(3, 12px); grid-auto-flow: column; gap: 5px; }
+  .grid i { display: block; width: 12px; height: 12px; position: relative; }
+  .grid .c::after { content: ""; position: absolute; inset: 1px; border-radius: 50%; background: var(--primary); }
+  .grid .p::after { content: ""; position: absolute; inset: 1px; border-radius: 50%; border: 1.5px solid var(--primary); }
+  .grid .x::after { content: ""; position: absolute; left: 1px; right: 1px; top: 5px; height: 2px; border-radius: 2px; background: var(--tertiary); }
+  .grid .n::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--border); }
+  .week .cap { font-size: 13px; line-height: 1.4; color: var(--tertiary); }
+  .week .cap b { color: var(--text); font-weight: 600; }
+  .week.empty .grid { opacity: .7; }
+  .legend { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s6); margin-top: var(--s6); padding-top: var(--s4); border-top: 1px solid var(--border); }
+  .legend span { display: inline-flex; align-items: center; gap: var(--s2); font-size: 13px; color: var(--tertiary); }
+  .legend .grid { grid-template-columns: 12px; grid-template-rows: 12px; }
+
+  /* Ledger: one row per block, hairline between rows */
+  .ledger { margin-top: var(--s12); border-top: 1px solid var(--border); }
+  .item { display: grid; grid-template-columns: 180px 1fr; gap: var(--s6); padding: var(--s6) 0; border-bottom: 1px solid var(--border); }
+  .mob .item { grid-template-columns: 1fr; gap: var(--s3); }
+  .item .what { display: grid; gap: var(--s2); align-content: start; }
+  .tags { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
+
+  /* Spend bars with the budget line */
+  .bars { margin-top: var(--s4); display: grid; gap: var(--s3); position: relative; }
+  .bar-row { display: grid; grid-template-columns: 72px 1fr 64px; gap: var(--s3); align-items: center; font-size: 13px; color: var(--tertiary); }
+  .track { position: relative; height: 12px; }
+  .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--primary); }
+  .fill.over { background: transparent; border: 2px solid var(--primary); }
+  .budget { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 1.5px dashed var(--tertiary); }
+  .bar-row b { color: var(--text); font-weight: 600; text-align: right; }
+  .bar-note { display: flex; align-items: center; gap: var(--s2); font-size: 13px; color: var(--tertiary); margin-top: var(--s2); }
+  .bar-note i { display: inline-block; width: 0; height: 14px; border-left: 1.5px dashed var(--tertiary); }
+
+  .foot { margin-top: var(--s8); display: grid; gap: var(--s4); justify-items: start; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--s3); }
+
+  /* One quiet entrance, seen once a month. Transform and opacity only. */
+  @media (prefers-reduced-motion: no-preference) {
+    .rise { animation: rise 250ms var(--ease) both; animation-delay: calc(var(--i, 0) * 45ms); }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+  }
+</style>
+</head>
+<body data-theme="light">
+<div class="bar" role="toolbar" aria-label="Revisión del mockup">
+  <span>FRESCO-1399 · resumen mensual</span>
+  <button type="button" data-theme-btn="light" aria-pressed="true">Claro</button>
+  <button type="button" data-theme-btn="dark" aria-pressed="false">Oscuro</button>
+  <span style="opacity:.6;font-weight:400">Mockup de revisión: la barra no forma parte del diseño. El marco de la app (menú lateral y barra inferior) se omite.</span>
+</div>
+
+<!-- Scene 1: the notice -->
+<section class="scene" aria-label="Aviso en el centro de avisos">
+  <h2 class="cap">1 · Centro de avisos · día 1 del mes</h2>
+  <div class="row">
+    <div class="frame desk"><div class="page"><div class="col">
+      <div class="notice-head"><h1>Avisos</h1></div>
+      <div class="notices">
+        <article class="card notice" data-testid="notifications_monthly_summary_notice">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>
+          <div class="txt">
+            <h5>Resumen de noviembre</h5>
+            <p class="body">Tu resumen de noviembre ya está listo.</p>
+            <a class="link" href="#resumen-completo">Ver mi resumen</a>
+          </div>
+        </article>
+        <article class="card notice">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <div class="txt">
+            <h5>Platos sin marcar</h5>
+            <p class="body">Tienes 5 platos de la semana pasada sin marcar.</p>
+            <a class="link" href="#">Ver la semana pasada</a>
+          </div>
+        </article>
+      </div>
+      <p class="small" style="margin-top:var(--s6)">El resumen no se cierra con una cruz: el aviso desaparece cuando lo abres, o el último día del mes. El punto de la campana se apaga al abrirlo.</p>
+    </div></div></div>
+
+    <div class="frame mob"><div class="page"><div>
+      <div class="notice-head" style="padding-top:0"><h1>Avisos</h1></div>
+      <div class="notices">
+        <article class="card notice" style="padding:var(--s4)">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>
+          <div class="txt">
+            <h5>Resumen de noviembre</h5>
+            <p class="body">Tu resumen de noviembre ya está listo.</p>
+            <a class="link" href="#resumen-completo-m">Ver mi resumen</a>
+          </div>
+        </article>
+      </div>
+    </div></div></div>
+  </div>
+</section>
+
+<!-- Scene 2: full month. Scene 3: sparse month. Both generated below from data. -->
+<section class="scene" id="resumen-completo" aria-label="Resumen de un mes con datos">
+  <h2 class="cap">2 · Resumen de un mes con datos en todos los bloques</h2>
+  <div class="row" id="full"></div>
+</section>
+<section class="scene" aria-label="Resumen de un mes con pocos datos">
+  <h2 class="cap">3 · Resumen de un mes con pocos datos: los bloques sin datos suficientes no aparecen</h2>
+  <div class="row" id="sparse"></div>
+</section>
+
+<script>
+  // Mockup data only. Real counts come from the database at build time.
+  const FULL = {
+    mes: "noviembre",
+    weeks: [
+      { label: "2–8 nov", cooked: 9, discarded: 2, planned: 21 },
+      { label: "9–15 nov", cooked: 8, discarded: 3, planned: 21 },
+      { label: "16–22 nov", cooked: 6, discarded: 1, planned: 21 },
+      { label: "23–29 nov", cooked: 8, discarded: 3, planned: 21 },
+      { label: "30 nov–6 dic", cooked: 0, discarded: 0, planned: 0 },
+    ],
+    showMarks: true,
+    ledger: ["cooked", "discarded", "favs", "spend", "budget"],
+    favs: { n: 5, names: ["Lentejas estofadas", "Tortilla de calabacín", "Merluza al horno"], more: 2 },
+    spend: [{ l: "2–8 nov", v: 79 }, { l: "9–15 nov", v: 82 }, { l: "16–22 nov", v: 71 }, { l: "23–29 nov", v: 80 }],
+    budget: 80,
+  };
+  const SPARSE = {
+    mes: "noviembre",
+    weeks: [
+      { label: "9–15 nov", cooked: 0, discarded: 0, planned: 21 },
+      { label: "16–22 nov", cooked: 0, discarded: 0, planned: 21 },
+      { label: "23–29 nov", cooked: 0, discarded: 0, planned: 21 },
+    ],
+    showMarks: false,
+    ledger: ["favs"],
+    favs: { n: 2, names: ["Lentejas estofadas", "Tortilla de calabacín"], more: 0 },
+  };
+
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const sum = (a, k) => a.reduce((t, x) => t + x[k], 0);
+
+  function grid(w, showMarks) {
+    // 21 slots, 7 columns x 3 rows, filled by meal row so a week reads like the real calendar.
+    const out = [];
+    let c = showMarks ? w.cooked : 0, d = showMarks ? w.discarded : 0, p = w.planned;
+    const order = [];
+    for (let i = 0; i < 21; i++) order.push(i < p ? (c-- > 0 ? "c" : d-- > 0 ? "x" : "p") : "n");
+    return order.map(k => `<i class="${k}"></i>`).join("");
+  }
+
+  function weekHtml(w, showMarks) {
+    const empty = w.planned === 0;
+    const label = empty
+      ? `Semana del ${w.label}: sin menú`
+      : `Semana del ${w.label}: ${showMarks ? `${w.cooked} cocinados, ${w.discarded} descartados, ${w.planned - w.cooked - w.discarded} sin marcar` : `${w.planned} platos planificados`}`;
+    return `<div class="week${empty ? " empty" : ""}">
+      <div class="grid" role="img" aria-label="${label}">${grid(w, showMarks)}</div>
+      <div class="cap"><b>${w.label}</b><br>${empty ? "Sin menú" : showMarks ? `${w.cooked} cocinados` : `${w.planned} platos`}</div>
+    </div>`;
+  }
+
+  function legend(showMarks) {
+    const k = (cls, t) => `<span><span class="grid"><i class="${cls}"></i></span>${t}</span>`;
+    return `<div class="legend">${showMarks ? k("c", "Cocinado") : ""}${k("p", showMarks ? "Planificado sin marcar" : "Plato planificado")}${showMarks ? k("x", "Descartado") : ""}${k("n", "Sin plato")}</div>`;
+  }
+
+  function spendBars(d) {
+    const max = 100; // scale: 0–100 €, fixed so weeks compare honestly
+    const bud = (d.budget / max) * 100;
+    const rows = d.spend.map(s => {
+      const over = s.v > d.budget;
+      return `<div class="bar-row"><span>${s.l}</span>
+        <div class="track"><div class="fill${over ? " over" : ""}" style="width:${(s.v / max) * 100}%"></div></div>
+        <b class="num">${s.v} €</b></div>`;
+    }).join("");
+    return `<div class="bars" role="img" aria-label="Gasto estimado por semana frente al presupuesto de ${d.budget} euros: ${d.spend.map(s => `${s.l}, ${s.v} euros`).join("; ")}">
+      ${rows}
+      <div class="budget" style="left:calc(72px + var(--s3) + (100% - 72px - 64px - 2 * var(--s3)) * ${bud / 100})"></div>
+    </div>
+    <div class="bar-note"><i></i>Tu presupuesto semanal: ${d.budget} €. Una barra hueca supera el presupuesto.</div>`;
+  }
+
+  function ledger(d) {
+    const cooked = sum(d.weeks, "cooked"), disc = sum(d.weeks, "discarded"), planned = sum(d.weeks, "planned");
+    const rows = {
+      cooked: `<div class="what"><h6>Cocinado</h6></div><div><h3 class="num">Marcaste ${plural(cooked, "plato", "platos")} como cocinados.</h3><p class="small" style="margin-top:var(--s2)">De los ${planned} que tenías en el menú.</p></div>`,
+      discarded: `<div class="what"><h6>Descartado</h6></div><div><h3 class="num">Descartaste ${plural(disc, "plato", "platos")}.</h3><p class="small" style="margin-top:var(--s2)">Platos del menú que quitaste antes de cocinarlos.</p></div>`,
+      favs: `<div class="what"><h6>Favoritas</h6></div><div><h3 class="num">Guardaste ${plural(d.favs.n, "receta", "recetas")} en favoritas.</h3><div class="tags">${d.favs.names.map(n => `<span class="tag">${n}</span>`).join("")}${d.favs.more ? `<span class="tag">+${d.favs.more} más</span>` : ""}</div></div>`,
+      spend: `<div class="what"><h6>Compra estimada</h6></div><div><h3 class="num">La compra de noviembre costó unos ${sum(d.spend || [], "v")} €.</h3><p class="small" style="margin-top:var(--s2)">Entre ${d.spend ? Math.min(...d.spend.map(s => s.v)) : 0} € y ${d.spend ? Math.max(...d.spend.map(s => s.v)) : 0} € por semana, según los precios de referencia.</p>${d.spend ? spendBars(d) : ""}</div>`,
+      budget: (() => {
+        if (!d.spend) return "";
+        const within = d.spend.filter(s => s.v <= d.budget).length;
+        return `<div class="what"><h6>Presupuesto</h6></div><div><h3 class="num">Te quedaste dentro de tu presupuesto en ${within} de ${d.spend.length} semanas.</h3></div>`;
+      })(),
+    };
+    return `<div class="ledger">${d.ledger.map((k, i) => `<div class="item rise" style="--i:${i + 3}">${rows[k]}</div>`).join("")}</div>`;
+  }
+
+  function summary(d, id, mobile) {
+    const planned = sum(d.weeks, "planned"), weeksPlanned = d.weeks.filter(w => w.planned > 0).length;
+    return `<div class="frame ${mobile ? "mob" : "desk"}" id="${id}"><div class="page"><div class="col">
+      <header class="rise" style="--i:0">
+        <h6 class="kicker">Resumen de ${d.mes}</h6>
+        <h1>Tu ${d.mes} en Fresco</h1>
+        <p class="body lead">Esto es lo que planificaste y cocinaste este mes.</p>
+      </header>
+      <section class="month rise" style="--i:1" aria-labelledby="${id}-m">
+        <h2 id="${id}-m">Planificaste ${plural(weeksPlanned, "semana", "semanas")}.</h2>
+        <p class="small num">${planned} platos en tu menú, semana a semana.</p>
+        <div class="weeks">${d.weeks.map(w => weekHtml(w, d.showMarks)).join("")}</div>
+        ${legend(d.showMarks)}
+      </section>
+      ${ledger(d)}
+      <div class="foot rise" style="--i:${d.ledger.length + 4}">
+        <div class="actions"><a class="btn btn-primary" href="#">Ver el menú de esta semana</a><a class="btn btn-ghost" href="#">Volver a avisos</a></div>
+        ${d.spend ? `<p class="small">El gasto es una estimación con precios de referencia, no lo que pagaste en la tienda.</p>` : ""}
+      </div>
+    </div></div></div>`;
+  }
+
+  document.getElementById("full").innerHTML = summary(FULL, "f-desk", false) + summary(FULL, "f-mob", true);
+  document.getElementById("sparse").innerHTML = summary(SPARSE, "s-desk", false) + summary(SPARSE, "s-mob", true);
+
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => {
+    document.body.dataset.theme = b.dataset.themeBtn;
+    document.querySelectorAll("[data-theme-btn]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  }));
+</script>
+</body>
+</html>

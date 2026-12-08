@@ -72,6 +72,7 @@ or placeholder remains; `missing` = specified and ratified but not built yet; `n
 | Error & not-found screens | `error.tsx` / `global-error.tsx` / `not-found.tsx` | built | Safety net (TECHDEBT-FRESCO-46); `not-found.tsx` styled (DEFECT-FRESCO-182). |
 | First-visit tour + replay row | overlay on `/(app)/*`, `/profile` Configuración | built | FRESCO-1197. Mockup ratified 2026-11-12 (§4.21); built in #986 to #989 and merged to `staging` through #990. Components in `components/onboarding/first-visit-tour/`, the replay row in `components/profile/ayuda-section.tsx`. Reviewed by the owner on the preview of #990 (2026-11-12). Screen reader pass still manual. |
 | Landing hero, clay illustrations | `/` (hero, right column) | mockup ratified | FRESCO-1141. Mockup ratified 2026-11-12 (§4.23, option A), not built yet. Replaces the 8 Unsplash photos with 8 clay icons and a visible AI-illustration caption (divergence §5-AD). |
+| Monthly summary + day-1 notice | `/resumen?mes=YYYY-MM` (route proposed), card in `/notifications` | mockup ratified | FRESCO-1399. Mockup ratified 2026-12-08 (§4.24), not built yet. Six data blocks, a block with too little data is left out, the notice stays until the summary is opened. |
 | Auth confirm | `/auth/confirm` | n/a | Route handler, no UI. |
 | Dev skeleton-capture | `/dev/skeleton-capture` | n/a | Dev-only visual-regression tooling (`boneyard-js`). Not a fidelity surface. |
 
@@ -643,6 +644,49 @@ Jira / `.context/qa/regression.feature`, not re-listed here.
   `BRIEF.md`, `img/`, `preview-*.jpg`). Mode C. The mockup is inspiration; the fidelity reference is `DESIGN.md` and
   the live UI (Critical Rule 14).
 
+### 4.24 Monthly summary — new screen plus a day-1 card in `/notifications` (FRESCO-1399)
+
+- **Purpose.** On day 1 of each month, a person who planned at least one menu the month before gets a quiet recap of
+  it: what they planned, cooked, discarded, saved and spent. Orientation and a small reward, never a score.
+- **Decisions (owner, 2026-12-08, recorded in the FRESCO-1399 comment).** All six data blocks: menus and weeks
+  planned, dishes cooked, dishes discarded, favorites added, estimated grocery spend, budget against spend. A block
+  with too little data is left out entirely and never shown as "0"; the threshold per block is set at planning.
+  The notice appears on day 1 and stays until the person opens the summary, with the last day of the month as the
+  cap; opening it turns the bell dot off. No dismiss button. A month with no menus gives no notice. No email. The
+  first summary goes out on the first day 1 after publishing; there is no retroactive November.
+- **Notice card.** Built on the shipped notice card (FRESCO-1397 and FRESCO-1398): same icon slot (`CalendarCheck`),
+  heading «Resumen de noviembre», text «Tu resumen de noviembre ya está listo.» and the one action to the summary.
+  The mockup draws that action as a text link; the build keeps the shipped primary button of the other notices
+  (Critical Rule 14: the live UI is the fidelity reference). No close button.
+- **Screen layout.** One column, 720 px max, inside the app shell. A kicker «Resumen de noviembre», an h1 «Tu noviembre
+  en Fresco» and one sentence. Then the month, week by week (h2 «Planificaste 4 semanas.»): one 7 x 3 grid per week
+  (7 days by 3 meals, filled day by day), a caption with the week range and the cooked count, and a legend. Then a
+  ledger, one hairline-separated row per block: label (h6) on the left, one sentence (h3) with a secondary line on
+  the right. Favorites show up to three recipe names as hairline tags plus «+N más». Spend shows one bar per week
+  against a dashed budget line; a bar that goes over the budget is hollow and its figure is written next to it.
+  Footer: primary «Ver el menú de esta semana», ghost «Volver a avisos», and a note that spend is an estimate.
+- **Marks in the week grid.** Filled dot is cooked, ring is planned and not marked, short bar is discarded, faint
+  dot is no dish. Shape carries the meaning; color never does alone. A week without a menu shows only faint dots and
+  the caption «Sin menú».
+- **States.** Full month (all blocks). Sparse month (only the blocks with enough data; with no cooked count the grid
+  shows rings only). Month without menus: no notice and no screen. Mobile at 390 px: one column, the ledger rows
+  stack (label above sentence), the week grids wrap.
+- **Tokens.** `surface-raised` card with hairline border and `rounded.card` for the notice; the screen sits on
+  `background`. Young Serif on h1 and h2 only; everything else Figtree. Green for marks, bars and the primary button.
+  No orange: the one action is green. Motion: one 250 ms rise on the blocks (`--ease-smooth-out`), transform and
+  opacity only, off under `prefers-reduced-motion`.
+- **Open at planning.** The route (`/resumen?mes=YYYY-MM` is a proposal). The threshold that decides when each block
+  has enough data. How a past month is reached after the notice is gone (not decided). Estimated spend exists only
+  for weeks whose `/menu` was opened, so past weeks can have gaps.
+- **Checklist.** [ ] all six blocks render and each one disappears below its threshold · [ ] no «0» sentence anywhere ·
+  [ ] the grid is readable without color · [ ] the hollow bar and its figure both say "over budget" · [ ] bell dot
+  off after opening · [ ] light and dark · [ ] 1440 and 390 px · [ ] copy in Spain Spanish, informal "tú", no
+  exclamation marks.
+- **Provenance.** Mockup ratified by the owner 2026-12-08: `.context/designs/fresco/monthly-summary/`
+  (`monthly-summary.html`, `BRIEF.md`, `preview-*.png`). Mode C, design set loaded (`frontend-design`,
+  `ui-ux-pro-max`, `impeccable`, `emil-design-eng`). The mockup is inspiration; the fidelity reference is `DESIGN.md`
+  and the live UI (Critical Rule 14).
+
 ---
 
 ## §5 — Divergence register
@@ -792,7 +836,7 @@ stories) are listed at the end.
 | FRESCO-1397 | Aviso «Hacer la compra» al día siguiente de crear el menú si no hay nada tachado | EPIC-FRESCO-1389 Avisos por eventos: push, centro de avisos y correo | 4.14 Notifications centre (aviso "Hacer la compra", enlace a la lista) · built LIVE-UI-FIRST, sin mockup (§5-AK) | 4.7 Home dashboard (punto de la campana) · 4.22 Transactional emails (plantilla nueva "Hora de hacer la compra") |
 | FRESCO-1398 | Aviso «Platos sin marcar» el lunes si la semana anterior tiene platos sin marcar | EPIC-FRESCO-1389 Avisos por eventos: push, centro de avisos y correo | 4.14 Notifications centre (aviso «Platos sin marcar», enlace a la semana pasada del calendario) · built LIVE-UI-FIRST, sin mockup (§5-AL) | 4.7 Home dashboard (punto de la campana) |
 | FRESCO-1398 | Aviso del lunes para marcar los platos de la semana anterior | EPIC-FRESCO-1389 Avisos por eventos: push, centro de avisos y correo | 4.14 Notifications centre (aviso "Tienes N platos de la semana pasada sin marcar") · 🔒 mockup-gated | 4.7 Home dashboard (punto de la campana) · 4.8 Calendar (semana anterior) |
-| FRESCO-1399 | «Wrapped» mensual: resumen del mes en una pantalla nueva | EPIC-FRESCO-1389 Avisos por eventos: push, centro de avisos y correo | Pantalla nueva del resumen mensual (sin spec en §4) · 🔒 mockup-gated, datos por decidir | 4.14 Notifications centre (aviso del día 1) · 4.7 Home dashboard (punto de la campana) |
+| FRESCO-1399 | «Wrapped» mensual: resumen del mes en una pantalla nueva | EPIC-FRESCO-1389 Avisos por eventos: push, centro de avisos y correo | 4.24 Monthly summary (pantalla nueva del resumen mensual y aviso del día 1) · mockup ratified 2026-12-08 | 4.14 Notifications centre (aviso del día 1) · 4.7 Home dashboard (punto de la campana) |
 
 **Epics with no user stories (task-driven — no §8 rows):**
 
