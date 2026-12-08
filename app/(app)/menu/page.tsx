@@ -69,6 +69,7 @@ export default async function MenuPage() {
         recetasDisponibles={recetasDisponibles}
         ultimasRecetas={ultimasRecetas}
         favoriteIds={favoriteIds}
+        hasUnseenNotifications={hasUnseenNotifications}
       />
     );
   }

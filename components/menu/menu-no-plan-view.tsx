@@ -2,6 +2,7 @@ import type { Recipe } from '@schemas';
 import { GenerateWeekButton } from '@/components/calendar/generate-week-button';
 import { AvailableRecipesCard } from '@/components/menu/available-recipes-card';
 import { LatestRecipesSection } from '@/components/menu/latest-recipes-section';
+import { MenuHeaderActions } from '@/components/menu/menu-header';
 import { NoMenuEmptyState } from '@/components/menu/no-menu-empty-state';
 import { PushOpenedTracker } from '@/components/menu/push-opened-tracker';
 import { AllergenReminder } from '@/components/ui/allergen-reminder';
@@ -12,16 +13,22 @@ interface MenuNoPlanViewProps {
   recetasDisponibles: number | null
   ultimasRecetas: Recipe[]
   favoriteIds: Set<string>
+  hasUnseenNotifications: boolean
 }
 
 /** `/menu` when there is no plan for the current week yet. */
-export function MenuNoPlanView({ semanaIso, mondayIso, recetasDisponibles, ultimasRecetas, favoriteIds }: MenuNoPlanViewProps) {
+export function MenuNoPlanView({ semanaIso, mondayIso, recetasDisponibles, ultimasRecetas, favoriteIds, hasUnseenNotifications }: MenuNoPlanViewProps) {
   return (
     <div className="mx-auto max-w-3xl space-y-8">
       {/* FRESCO-372: a re-engagement notification click can land here
       (she hasn't generated this week's plan yet) just as easily as the
       has-plan branch — the tracker runs regardless of plan state. */}
       <PushOpenedTracker />
+      {/* FRESCO-1398: no greeting here (the empty state is the h1), but the bell must be: a notice such as last
+      week's unmarked dishes is waiting in the Centro de Avisos exactly when she has not made this week's menu. */}
+      <div className="flex justify-end">
+        <MenuHeaderActions hasUnseenNotifications={hasUnseenNotifications} />
+      </div>
       {/* FRESCO-297: with no plan for this week, the empty state and its
       "Generar mi menú" CTA are the primary action — they lead, above the
       profile-based value indicators. */}
