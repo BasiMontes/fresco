@@ -20,9 +20,10 @@
 -- WHY THREE RUNS: the recipients function selects menus made 23 to 48 hours ago, a 25 hour window, and the pass
 -- sends for at most 45 seconds. The two later runs pick up whoever the first did not reach. They cannot email
 -- anyone twice: a person who got the email (or whose send is uncertain) holds a notice_deliveries row, which
--- both the recipients function and claim_notice_email exclude. A day on which no run works is not caught up the
--- next day (the menu is then older than the window); that trade-off is documented in the migration of the
--- notice (20261208134500_shopping_list_notice.sql).
+-- both the recipients function and claim_notice_email exclude. A day on which no run works is mostly not caught up:
+-- the runs are 24 hours apart and the window is 25 hours wide, so only the menus made in the one hour the two
+-- windows share are still reached the next day. That trade-off is documented in the migration of the notice
+-- (20261208134500_shopping_list_notice.sql).
 --
 -- RETENTION: each run deletes notice_deliveries rows older than 49 days, the same statement the Monday and the
 -- five-days jobs run. It is repeated so the 8-week limit of the privacy policy holds even if one of them is ever
