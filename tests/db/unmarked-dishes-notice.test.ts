@@ -185,11 +185,26 @@ describe.skipIf(!(RUN && reachable))('unmarked dishes notice (real DB)', () => {
       expect(await noticeFor(laura)).toHaveLength(1);
     });
 
-    test('the closed week must look like a week', async () => {
+    test.each(['2020-W10', '2099-W52', '2026-W53', '2026-W01'])('the closed week %s is accepted', async (week) => {
       const laura = await ctx.createUser();
-      const res = await rest('user_profiles', { method: 'PATCH', token: laura.token, query: `id=eq.${laura.id}`, prefer: 'return=minimal', body: { aviso_platos_descartado_semana: 'later' } });
+
+      await close(laura, week);
+    });
+
+    test.each(['later', '2026-W00', '2026-W54', '2026-10', '26-W10'])('the closed week %s is refused', async (week) => {
+      const laura = await ctx.createUser();
+      const res = await rest('user_profiles', { method: 'PATCH', token: laura.token, query: `id=eq.${laura.id}`, prefer: 'return=minimal', body: { aviso_platos_descartado_semana: week } });
 
       expect(res.status).toBeGreaterThanOrEqual(400);
+    });
+
+    test('Marta cannot close Laura\'s notice: her write changes no row', async () => {
+      const [laura, marta] = await Promise.all([ctx.createUser(), ctx.createUser()]);
+      const menu = await menuWith(laura, -1, ['pendiente']);
+
+      await rest('user_profiles', { method: 'PATCH', token: marta.token, query: `id=eq.${laura.id}`, prefer: 'return=minimal', body: { aviso_platos_descartado_semana: menu.semanaIso } });
+
+      expect(await noticeFor(laura)).toHaveLength(1);
     });
   });
 
