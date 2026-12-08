@@ -339,14 +339,16 @@ const MARK_RESULT_TIMEOUT_MS = 20_000;
  * Laura whose menu of last week has `unmarked` dishes still `pendiente` (the rest cocinada). With `thisWeekMenu` she
  * also has this week's menu, just created (so the shopping notice is not due yet); without it `/menu` is the view of
  * a week with no menu, which keeps the bell too. Her welcome and routes notices are seen and no recipe is new, so the only possible reason for
- * the bell dot is the unmarked dishes notice.
+ * the bell dot is the unmarked dishes notice. FRESCO-1399: a week belongs to the month of its Monday, so in the first
+ * days of a month "last week" is in the previous month and the summary notice (floor lowered by `.env.ci`) would light
+ * the bell too; her summary of that month is marked as opened.
  */
 async function lauraWithUnmarkedDishes(request: APIRequestContext, testUserFactory: TestUserFactory, options: { unmarked: number, thisWeekMenu?: boolean }): Promise<void> {
   const testUser = await testUserFactory();
   ctx.testUser = testUser;
   await seedLastWeekMenu(request, testUser, { unmarked: options.unmarked });
   if (options.thisWeekMenu) { await seedFullWeekMenu(request, testUser); }
-  await patchOwnProfile(request, testUser, { aviso_bienvenida_visto: true, aviso_rutas_descartado: true, aviso_recetas_visto_at: new Date().toISOString() });
+  await patchOwnProfile(request, testUser, { aviso_bienvenida_visto: true, aviso_rutas_descartado: true, aviso_recetas_visto_at: new Date().toISOString(), resumen_mensual_abierto_mes: previousMadridMonth().mes });
 }
 
 Given(/^que Laura aún no ha hecho el menú de esta semana y la semana pasada dejó 5 platos sin marcar$/, async ({ request, testUserFactory }) => {

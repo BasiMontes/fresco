@@ -1,6 +1,6 @@
 import { describe, expect, spyOn, test } from 'bun:test';
 import { recordConsents, sendSeedRequest } from './test-helpers';
-import { buildProfileRow, deleteTrackedUsers, generateCurrentWeekPlan, seedFullWeekMenu, seedLastWeekCookedHistory, seedShoppingListForCurrentPlan } from './test-user-factory';
+import { buildProfileRow, deleteTrackedUsers, generateCurrentWeekPlan, previousMadridMonth, seedFullWeekMenu, seedLastWeekCookedHistory, seedShoppingListForCurrentPlan } from './test-user-factory';
 
 /**
  * FRESCO-1197: a profile created now starts as "not seen" and the first-visit tour would open over every
@@ -246,6 +246,37 @@ describe('seedLastWeekCookedHistory', () => {
  * "generate-shopping-list failed: 500 Error verificando el límite de peticiones" and "generate-meal-plan failed: 500
  * Error guardando el plan en la BD", both a 502 between the gateway and PostgREST). They now go through `sendSeedRequest`.
  */
+// FRESCO-1399 — "last month" of the monthly summary scenarios, computed from the day of the run on the Madrid calendar.
+describe('previousMadridMonth', () => {
+  test('is the month before the one the Madrid date is in, named in Spanish', () => {
+    const { mes, nombre } = previousMadridMonth(new Date('2026-12-08T10:00:00Z'));
+
+    expect(mes).toBe('2026-11');
+    expect(nombre).toBe('noviembre');
+  });
+
+  test('in January it is December of the year before', () => {
+    expect(previousMadridMonth(new Date('2027-01-15T10:00:00Z')).mes).toBe('2026-12');
+  });
+
+  test('uses the Madrid date, not the UTC one: 23:30 UTC on 30 Nov is already 1 Dec in Madrid', () => {
+    expect(previousMadridMonth(new Date('2026-11-30T23:30:00Z')).mes).toBe('2026-11');
+    expect(previousMadridMonth(new Date('2026-11-30T22:30:00Z')).mes).toBe('2026-10');
+  });
+
+  test('the week it seeds is the first Monday inside that month, so it belongs to that month', () => {
+    const { firstMonday } = previousMadridMonth(new Date('2026-12-08T10:00:00Z'));
+
+    expect(firstMonday.toISOString().slice(0, 10)).toBe('2026-11-02');
+    expect(firstMonday.getUTCDay()).toBe(1);
+  });
+
+  test('a month that starts on a Monday seeds that very day, and one that starts on a Sunday the day after', () => {
+    expect(previousMadridMonth(new Date('2026-07-20T10:00:00Z')).firstMonday.toISOString().slice(0, 10)).toBe('2026-06-01');
+    expect(previousMadridMonth(new Date('2026-03-20T10:00:00Z')).firstMonday.toISOString().slice(0, 10)).toBe('2026-02-02');
+  });
+});
+
 describe('Edge Function seeding', () => {
   const reply = (status: number, body: unknown = []) => ({
     ok: () => status >= 200 && status < 300,
