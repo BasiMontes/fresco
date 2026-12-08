@@ -15,7 +15,9 @@ import { isPaymentFailedAlertActive } from './plan';
  * opened the Centro de Avisos that fits their diet and allergies
  * (`has_unseen_new_recipes`, asked only when nothing else is unseen).
  * FRESCO-1397 adds "Hacer la compra" (`get_shopping_notice`, asked before the
- * recipes because it is the cheaper of the two). Both functions read
+ * recipes because it is the cheaper of the two). FRESCO-1398 adds "Platos sin
+ * marcar" (`get_unmarked_dishes_notice`), asked right after the shopping
+ * notice. All three functions read
  * `auth.uid()`, so they always answer for the session user, which is the only
  * user this is ever called for. Same conservative-default
  * pattern as `getShouldShowWelcomeNotice`: a missing profile row just means
@@ -58,6 +60,10 @@ export async function getHasUnseenNotifications(
   }
 
   if (await getShoppingNotice(client)) {
+    return true;
+  }
+
+  if (await getUnmarkedDishesNotice(client)) {
     return true;
   }
 
@@ -291,6 +297,62 @@ export async function dismissShoppingNotice(
   const { error } = await client
     .from('user_profiles')
     .update({ aviso_compra_descartado_semana: semanaIso })
+    .eq('id', resolvedUserId);
+
+  if (error) {
+    throw new UserProfileError(`No se pudo guardar el perfil: ${error.message}`);
+  }
+}
+
+/** Last week's menu behind the "Platos sin marcar" notice of the Centro de Avisos (FRESCO-1398). */
+export interface UnmarkedDishesNotice {
+  mealPlanId: string
+  semanaIso: string
+  platosSinMarcar: number
+}
+
+/**
+ * FRESCO-1398 — the "Platos sin marcar" notice of the CURRENTLY authenticated user, or `null` when there is none:
+ * the previous week has dishes the person never marked as cooked or discarded, and she has not closed the notice.
+ * The rule lives in the database (`get_unmarked_dishes_notice`, SECURITY INVOKER, no identity parameter), so the
+ * bell dot of `/menu` and the card of `/notifications` cannot disagree. Public method: fails fast (throws), a
+ * failed read is never "no notice".
+ */
+export async function getUnmarkedDishesNotice(client: SupabaseClient<Database>): Promise<UnmarkedDishesNotice | null> {
+  const { data, error } = await client.rpc('get_unmarked_dishes_notice');
+
+  if (error) {
+    throw new UserProfileError(`No se pudo comprobar el aviso de platos sin marcar: ${error.message}`);
+  }
+
+  const row = data?.[0];
+  return row ? { mealPlanId: row.meal_plan_id, semanaIso: row.semana_iso, platosSinMarcar: row.platos_sin_marcar } : null;
+}
+
+/**
+ * FRESCO-1398 — the person closes the "Platos sin marcar" notice of a week. Remembered by ISO week, like
+ * `dismissShoppingNotice`, and written under the person's own session: the most they can do is hide their own
+ * notice. Public method: fails fast (throws).
+ */
+export async function dismissUnmarkedDishesNotice(
+  client: SupabaseClient<Database>,
+  { semanaIso, userId }: { semanaIso: string, userId?: string },
+): Promise<void> {
+  let resolvedUserId = userId;
+
+  if (!resolvedUserId) {
+    const { data: { user }, error: userError } = await client.auth.getUser();
+
+    if (userError || !user) {
+      throw new UserProfileError('No hay una sesión autenticada para guardar el perfil.');
+    }
+
+    resolvedUserId = user.id;
+  }
+
+  const { error } = await client
+    .from('user_profiles')
+    .update({ aviso_platos_descartado_semana: semanaIso })
     .eq('id', resolvedUserId);
 
   if (error) {

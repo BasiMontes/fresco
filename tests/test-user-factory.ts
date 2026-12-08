@@ -264,6 +264,15 @@ export async function seedFullWeekMenu(request: APIRequestContext, testUser: Tes
  * shared `PRO_USER_EMAIL` account.
  */
 export async function seedLastWeekCookedHistory(request: APIRequestContext, testUser: TestUser): Promise<void> {
+  await seedLastWeekMenu(request, testUser, { unmarked: 0 });
+}
+
+/**
+ * FRESCO-1398 — last week's menu for `testUser`, 21 slots, of which the first `unmarked` are still `pendiente`
+ * (lunes desayuno, comida, cena, then martes desayuno, comida...) and the rest `cocinada`. With `unmarked: 0` it is
+ * the history `seedLastWeekCookedHistory` has always written.
+ */
+export async function seedLastWeekMenu(request: APIRequestContext, testUser: TestUser, options: { unmarked: number }): Promise<void> {
   const headers = restHeaders(testUser.accessToken);
 
   const recipesRes = await request.get(`${supabaseUrl()}/rest/v1/recipes?select=id&limit=5`, { headers });
@@ -302,12 +311,12 @@ export async function seedLastWeekCookedHistory(request: APIRequestContext, test
   const [lastWeekPlan] = planRows;
   if (!lastWeekPlan) { throw new Error('Failed to seed last week\'s meal_plans: the plan row is not there after a retried write.'); }
 
-  const lastWeekSlots = DIAS.flatMap((dia, dIdx) => TIPOS.map(tipo => ({
+  const lastWeekSlots = DIAS.flatMap((dia, dIdx) => TIPOS.map((tipo, tIdx) => ({
     meal_plan_id: lastWeekPlan.id,
     recipe_id: recipes[dIdx % recipes.length].id,
     dia,
     tipo_plato: tipo,
-    estado: 'cocinada' as const,
+    estado: (dIdx * TIPOS.length + tIdx < options.unmarked ? 'pendiente' : 'cocinada'),
   })));
   const { res: seedRes, retried: seedRetried } = await sendSeedRequest(async () => request.post(`${supabaseUrl()}/rest/v1/meal_plan_recipes`, { headers: serviceRoleHeaders(), data: lastWeekSlots }));
   if (!seedRes.ok() && !(seedRetried && seedRes.status() === 409)) { throw new Error(`Failed to seed last week's history: ${seedRes.status()} ${await seedRes.text()}`); }

@@ -21,6 +21,7 @@ let failedAtSpy: ReturnType<typeof spyOn<typeof userProfileApi, 'getPaymentFaile
 let welcomeSpy: ReturnType<typeof spyOn<typeof userProfileApi, 'getShouldShowWelcomeNotice'>>;
 let routesSpy: ReturnType<typeof spyOn<typeof userProfileApi, 'getShouldShowRoutesNotice'>>;
 let shoppingSpy: ReturnType<typeof spyOn<typeof userProfileApi, 'getShoppingNotice'>>;
+let unmarkedSpy: ReturnType<typeof spyOn<typeof userProfileApi, 'getUnmarkedDishesNotice'>>;
 let seenSpy: ReturnType<typeof spyOn<typeof userProfileApi, 'markWelcomeNoticeSeen'>>;
 let recipesSeenSpy: ReturnType<typeof spyOn<typeof userProfileApi, 'markNewRecipesSeen'>>;
 let latestSpy: ReturnType<typeof spyOn<typeof recipesApi, 'getLatestAvailableRecipes'>>;
@@ -33,6 +34,7 @@ beforeEach(() => {
   welcomeSpy = spyOn(userProfileApi, 'getShouldShowWelcomeNotice').mockResolvedValue(false);
   routesSpy = spyOn(userProfileApi, 'getShouldShowRoutesNotice').mockResolvedValue(false);
   shoppingSpy = spyOn(userProfileApi, 'getShoppingNotice').mockResolvedValue(null);
+  unmarkedSpy = spyOn(userProfileApi, 'getUnmarkedDishesNotice').mockResolvedValue(null);
   seenSpy = spyOn(userProfileApi, 'markWelcomeNoticeSeen').mockResolvedValue(undefined);
   recipesSeenSpy = spyOn(userProfileApi, 'markNewRecipesSeen').mockResolvedValue(undefined);
   latestSpy = spyOn(recipesApi, 'getLatestAvailableRecipes').mockResolvedValue([]);
@@ -41,7 +43,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  for (const spy of [planSpy, failedAtSpy, welcomeSpy, routesSpy, shoppingSpy, seenSpy, recipesSeenSpy, latestSpy, favoritesSpy, errorSpy]) { spy.mockRestore(); }
+  for (const spy of [planSpy, failedAtSpy, welcomeSpy, routesSpy, shoppingSpy, unmarkedSpy, seenSpy, recipesSeenSpy, latestSpy, favoritesSpy, errorSpy]) { spy.mockRestore(); }
 });
 
 async function renderPage() {
@@ -124,6 +126,29 @@ describe('NotificationsPage', () => {
     expect(screen.queryByTestId('notifications_shopping_notice')).toBeNull();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Centro de Avisos');
     expect(errorSpy).toHaveBeenCalledWith('[/notifications] getShoppingNotice failed, defaulting to hidden', expect.any(Error));
+  });
+
+  // FRESCO-1398: same shape as the shopping notice, from last week.
+  test('the unmarked dishes notice shows the count and a link to last week of the calendar, and replaces the empty state', async () => {
+    unmarkedSpy.mockResolvedValue({ mealPlanId: 'plan-1', semanaIso: '2026-W50', platosSinMarcar: 5 });
+    await renderPage();
+    expect(screen.getByTestId('notifications_unmarked_dishes_notice')).toBeInTheDocument();
+    expect(screen.getByTestId('notifications_unmarked_dishes_notice_text')).toHaveTextContent('Tienes 5 platos de la semana pasada sin marcar.');
+    expect(screen.getByRole('link', { name: 'Ver la semana pasada' })).toHaveAttribute('href', '/calendar?semana=2026-W50');
+    expect(screen.queryByTestId('notifications_empty_state')).toBeNull();
+  });
+
+  test('without an unmarked dishes notice the card is not there', async () => {
+    await renderPage();
+    expect(screen.queryByTestId('notifications_unmarked_dishes_notice')).toBeNull();
+  });
+
+  test('when the unmarked dishes notice cannot be read the card is hidden and the page still renders', async () => {
+    unmarkedSpy.mockRejectedValue(new Error('rpc down'));
+    await renderPage();
+    expect(screen.queryByTestId('notifications_unmarked_dishes_notice')).toBeNull();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Centro de Avisos');
+    expect(errorSpy).toHaveBeenCalledWith('[/notifications] getUnmarkedDishesNotice failed, defaulting to hidden', expect.any(Error));
   });
 
   test('recommended recipes show and replace the empty state, asking for at most 3', async () => {

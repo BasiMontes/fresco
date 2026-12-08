@@ -2375,6 +2375,43 @@ Característica: Flujo completo de usuario en Fresco
     Entonces al recargar el centro de avisos el aviso ya no está
     Y la campana de /menu no muestra el punto
 
+  @notificaciones @platos-sin-marcar @automatizado
+  # Automatizado: tests/steps/notificaciones.steps.ts (FRESCO-1398).
+  # El paso siembra el menú de la semana pasada con 5 platos pendientes y el resto cocinados, y un menú recién
+  # creado esta semana (sin él /menu no muestra la campana). Los avisos de bienvenida y rutas ya están vistos y
+  # no hay recetas nuevas, así que el único motivo posible del punto es el aviso de platos sin marcar.
+  Escenario: La semana anterior tiene platos sin marcar
+    Dado que la semana pasada Laura tenía menú y dejó 5 platos sin marcar
+    Cuando abre Fresco
+    Entonces la campana de /menu ya muestra el punto de avisos sin ver
+    Y el centro de avisos muestra "Tienes 5 platos de la semana pasada sin marcar" con un enlace a esa semana del calendario
+
+  @notificaciones @platos-sin-marcar @automatizado
+  # Automatizado: tests/steps/notificaciones.steps.ts (FRESCO-1398).
+  # Marca desde el calendario de la semana pasada, como lo haría Laura: confirma que marcar en una semana
+  # terminada ya se puede (solo se bloquea cambiar una marca ya hecha).
+  Escenario: Laura marca todos los platos
+    Dado que el centro de avisos muestra el aviso de platos sin marcar
+    Cuando Laura marca todos los platos de la semana pasada como cocinados o descartados
+    Entonces el aviso desaparece del centro de avisos
+
+  @notificaciones @platos-sin-marcar @automatizado
+  # Automatizado: tests/steps/notificaciones.steps.ts (FRESCO-1398).
+  # "Sin menú esa semana" lo prueba tests/db/unmarked-dishes-notice.test.ts (nadie que no tenga plan ve el aviso).
+  Escenario: La semana anterior está toda marcada
+    Dado que Laura marcó todos los platos de la semana pasada
+    Cuando abre el centro de avisos
+    Entonces no ve el aviso "Platos sin marcar"
+
+  @notificaciones @platos-sin-marcar @edge-case @automatizado
+  # Automatizado: tests/steps/notificaciones.steps.ts (FRESCO-1398).
+  # Cerrar el aviso se recuerda por semana: no vuelve al recargar ni enciende la campana.
+  Escenario: Laura cierra el aviso de platos sin marcar y no vuelve
+    Dado que la semana pasada Laura tenía menú y dejó 5 platos sin marcar
+    Cuando abre el centro de avisos y cierra el aviso "Platos sin marcar"
+    Entonces al recargar el centro de avisos el aviso de platos sin marcar ya no está
+    Y la campana de /menu no muestra el punto
+
   # FRESCO-1397 (sin escenario automatizado): los dos escenarios del correo ("Hora de hacer la compra") no se pueden
   # automatizar en e2e (el envío sale por Gmail SMTP). Quién lo recibe y el tope semanal
   # los prueban tests/db/shopping-list-notice.test.ts y, en el siguiente PR de la historia,

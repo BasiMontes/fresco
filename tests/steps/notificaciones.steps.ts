@@ -4,7 +4,8 @@ import { expect } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
 import { test } from '../fixtures';
 import { loginToApp, recordHealthDataConsent, restHeaders, serviceRoleHeaders } from '../test-helpers';
-import { seedFullWeekMenu } from '../test-user-factory';
+import { seedFullWeekMenu, seedLastWeekMenu } from '../test-user-factory';
+import { revealCalendarDay } from './support/calendar-day';
 
 /**
  * Step definitions for `.context/qa/regression.feature` — @notificaciones
@@ -327,4 +328,97 @@ Then(/^al recargar el centro de avisos el aviso ya no está$/, async ({ page }) 
   await page.reload();
   await expect(page.getByRole('heading', { level: 1, name: 'Centro de Avisos' })).toBeVisible();
   await expect(page.getByTestId('notifications_shopping_notice')).toHaveCount(0);
+});
+
+// ── FRESCO-1398: the "Platos sin marcar" notice ───────────────────────────
+
+/** The marking reaches `update-recipe-status` (Edge Function): kept generous for a cold first hit. */
+const MARK_RESULT_TIMEOUT_MS = 20_000;
+
+/**
+ * Laura whose menu of last week has `unmarked` dishes still `pendiente` (the rest cocinada). With `thisWeekMenu` she
+ * also has this week's menu, just created (so the shopping notice is not due yet): `/menu` only shows the bell when
+ * the week has a menu. Her welcome and routes notices are seen and no recipe is new, so the only possible reason for
+ * the bell dot is the unmarked dishes notice.
+ */
+async function lauraWithUnmarkedDishes(request: APIRequestContext, testUserFactory: TestUserFactory, options: { unmarked: number, thisWeekMenu?: boolean }): Promise<void> {
+  const testUser = await testUserFactory();
+  ctx.testUser = testUser;
+  await seedLastWeekMenu(request, testUser, { unmarked: options.unmarked });
+  if (options.thisWeekMenu) { await seedFullWeekMenu(request, testUser); }
+  await patchOwnProfile(request, testUser, { aviso_bienvenida_visto: true, aviso_rutas_descartado: true, aviso_recetas_visto_at: new Date().toISOString() });
+}
+
+Given(/^que la semana pasada Laura tenía menú y dejó 5 platos sin marcar$/, async ({ request, testUserFactory }) => {
+  await lauraWithUnmarkedDishes(request, testUserFactory, { unmarked: 5, thisWeekMenu: true });
+});
+
+Then(/^el centro de avisos muestra "Tienes 5 platos de la semana pasada sin marcar" con un enlace a esa semana del calendario$/, async ({ page }) => {
+  await page.getByTestId('notificaciones_button').click();
+  const notice = page.getByTestId('notifications_unmarked_dishes_notice');
+  await expect(notice).toBeVisible();
+  await expect(notice.getByRole('heading', { name: 'Platos sin marcar' })).toBeVisible();
+  await expect(notice.getByTestId('notifications_unmarked_dishes_notice_text')).toHaveText('Tienes 5 platos de la semana pasada sin marcar.');
+  const link = notice.getByRole('link', { name: 'Ver la semana pasada' });
+  await expect(link).toHaveAttribute('href', /^\/calendar\?semana=\d{4}-W\d{2}$/);
+  await link.click();
+  await expect(page).toHaveURL(/\/calendar\?semana=/);
+  await revealCalendarDay(page, 'lunes');
+  // Last week's grid, with the Monday dishes still waiting for a mark.
+  await expect(page.getByTestId('calendar_slot_lunes_comida_mark_cocinada')).toBeVisible();
+});
+
+Given(/^que el centro de avisos muestra el aviso de platos sin marcar$/, async ({ page, request, testUserFactory }) => {
+  await lauraWithUnmarkedDishes(request, testUserFactory, { unmarked: 3 });
+  await loginAndGoTo(page, ctx.testUser!, '/notifications');
+  await expect(page.getByTestId('notifications_unmarked_dishes_notice_text')).toHaveText('Tienes 3 platos de la semana pasada sin marcar.');
+});
+
+When(/^Laura marca todos los platos de la semana pasada como cocinados o descartados$/, async ({ page, request }) => {
+  await page.getByTestId('notifications_unmarked_dishes_notice_link').click();
+  await revealCalendarDay(page, 'lunes');
+  // Marking is allowed on a week that is over: only changing a mark already made is not.
+  for (const [tipo, mark] of [['desayuno', 'cocinada'], ['comida', 'descartada'], ['cena', 'cocinada']] as const) {
+    const slot = `calendar_slot_lunes_${tipo}`;
+    await page.getByTestId(`${slot}_mark_${mark}`).click();
+    await expect(page.getByTestId(`${slot}_estado_badge`)).toHaveText(mark === 'cocinada' ? 'Cocinado' : 'Descartado', { timeout: MARK_RESULT_TIMEOUT_MS });
+  }
+  // The marks commit to the backend after a 5 s undo window (FRESCO-373): wait for the rows themselves, or the
+  // next page races the writes still in flight.
+  await expect(page.getByTestId('mark_undo_snackbar')).toHaveCount(0, { timeout: 15_000 });
+  await expect.poll(async () => {
+    const res = await request.get(
+      `${SUPABASE_URL}/rest/v1/meal_plan_recipes?select=id,meal_plans!inner(user_id)&estado=in.(pendiente,sustituida)&meal_plans.user_id=eq.${ctx.testUser!.id}`,
+      { headers: restHeaders(ctx.testUser!.accessToken) },
+    );
+    return ((await res.json()) as unknown[]).length;
+  }, { timeout: 2 * MARK_RESULT_TIMEOUT_MS }).toBe(0);
+});
+
+Then(/^el aviso desaparece del centro de avisos$/, async ({ page }) => {
+  await page.goto('/notifications');
+  await expect(page.getByRole('heading', { level: 1, name: 'Centro de Avisos' })).toBeVisible();
+  await expect(page.getByTestId('notifications_unmarked_dishes_notice')).toHaveCount(0);
+});
+
+Given(/^que Laura marcó todos los platos de la semana pasada$/, async ({ request, testUserFactory }) => {
+  await lauraWithUnmarkedDishes(request, testUserFactory, { unmarked: 0 });
+});
+
+Then(/^no ve el aviso "Platos sin marcar"$/, async ({ page }) => {
+  await expect(page.getByTestId('notifications_unmarked_dishes_notice')).toHaveCount(0);
+});
+
+When(/^abre el centro de avisos y cierra el aviso "Platos sin marcar"$/, async ({ page }) => {
+  await loginAndGoTo(page, ctx.testUser!, '/notifications');
+  await expect(page.getByTestId('notifications_unmarked_dishes_notice')).toBeVisible();
+  const saved = page.waitForResponse(response => response.url().includes('/rest/v1/user_profiles') && response.request().method() === 'PATCH');
+  await page.getByTestId('notifications_unmarked_dishes_notice_dismiss').click();
+  expect((await saved).ok()).toBe(true);
+});
+
+Then(/^al recargar el centro de avisos el aviso de platos sin marcar ya no está$/, async ({ page }) => {
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: 'Centro de Avisos' })).toBeVisible();
+  await expect(page.getByTestId('notifications_unmarked_dishes_notice')).toHaveCount(0);
 });

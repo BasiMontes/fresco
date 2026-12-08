@@ -81,6 +81,7 @@ export const ICON_NAMES = [
   'CircleAlert',
   'CircleCheck',
   'CircleHelp',
+  'ClipboardCheck',
   'Cookie',
   'Copy',
   'CupSoda',
