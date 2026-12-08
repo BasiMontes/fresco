@@ -41,6 +41,13 @@ describe('the weeks of the month', () => {
     expect(view.plannedDishes).toBe(42);
   });
 
+  test('a menu row with no dish in it is not a planned week', () => {
+    const view = buildMonthlySummary(raw({ semanas: [week('2026-11-09'), week('2026-11-16', { planificados: 0 })] }), AFTER_NOVEMBER);
+
+    expect(view.weeksPlanned).toBe(1);
+    expect(view.plannedDishes).toBe(21);
+  });
+
   test('a week without a menu is 21 faint slots with nothing planned', () => {
     const [first] = buildMonthlySummary(raw(), AFTER_NOVEMBER).weeks;
 

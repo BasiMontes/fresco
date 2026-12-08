@@ -176,7 +176,7 @@ export function buildMonthlySummary(raw: MonthlySummaryRaw, hoy: string): Monthl
   return {
     mes: raw.mes,
     monthName: monthName(raw.mes),
-    weeksPlanned: raw.semanas.length,
+    weeksPlanned: plannedWeeks.length,
     plannedDishes: raw.semanas.reduce((sum, week) => sum + week.planificados, 0),
     weeks,
     cooked: showCooked ? { total: totalCooked } : null,

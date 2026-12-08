@@ -90,6 +90,13 @@ describe('ResumenPage', () => {
     expect(markSpy).not.toHaveBeenCalled();
   });
 
+  test('a month whose menus have no dish in them is a 404 too', async () => {
+    readSpy.mockResolvedValue({ ...RAW, semanas: [{ ...RAW.semanas[0], planificados: 0, cocinados: 0 }] });
+
+    await expect(page('2026-11')).rejects.toThrow('NEXT_NOT_FOUND');
+    expect(markSpy).not.toHaveBeenCalled();
+  });
+
   test('a failed read is an error, not a 404', async () => {
     readSpy.mockRejectedValue(new Error('database down'));
 

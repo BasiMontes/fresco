@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: 'Resumen mensual · Fresco' };
  * next month.
  *
  * A malformed month, a month that has not finished (the current one and the future) and a month in which the person
- * planned no menu have no summary: `notFound()`, never a half-empty page. A database failure is NOT «no summary»: it
+ * planned no dish have no summary: `notFound()`, never a half-empty page. A database failure is NOT «no summary»: it
  * throws to the error boundary so the person can retry.
  *
  * The page only READS. Remembering that it was opened (which turns the notice off) is done by `SummaryOpenedMarker`
@@ -33,7 +33,8 @@ export default async function ResumenPage({ searchParams }: { searchParams: Prom
 
   const raw = await getMonthlySummary(await createClient(), mes);
 
-  if (raw.semanas.length === 0) {
+  // A menu row with no dish in it (all excluded, or never filled) is not a planned week: with none, there is nothing to sum up.
+  if (!raw.semanas.some(week => week.planificados > 0)) {
     notFound();
   }
 
