@@ -24,6 +24,13 @@
 --     switched on (FRESCO-1392), and no notice email in the last 7 notice days (checked again, under a lock,
 --     by claim_notice_email).
 --
+-- The `semana_iso` it returns is the UTC ISO week of today. It is only the label that keeps a repeated pass from
+-- sending the same notice twice in one week (the unique key of `notice_deliveries`); it is not the week the app
+-- shows. One consequence, accepted: an email sent early on a Monday (UTC) belongs to the notice day that began
+-- the Sunday before, so the cap frees on Sunday 18:00 UTC, still the same ISO week, and a claim that evening is
+-- refused until the next notice day. That is a delay of at most one day, inside the window, and it cannot happen
+-- while the daily job runs at 19:00 UTC (PR 4), because every send then falls on the same hour.
+--
 -- Authorization (rpc-authorization.md section 4): SECURITY DEFINER because it reads auth.users (address,
 -- guest flag), which service_role cannot read over SQL. No identity parameter: it is cross-user by design,
 -- like get_monday_plan_email_recipients, and EXECUTE is granted to service_role only. Every returned row is

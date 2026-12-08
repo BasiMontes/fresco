@@ -20,7 +20,7 @@
  */
 
 import type { DbTestUser } from './harness';
-import { afterAll, describe, expect, test } from 'bun:test';
+import { afterAll, afterEach, describe, expect, test } from 'bun:test';
 import { anonKey, createDbTestContext, farWeek, nativeFetch, resolveUrl, rest, rpc, serviceRoleKey, stackReachable } from './harness';
 
 const RUN = process.env.RUN_DB_INTEGRATION === '1';
@@ -37,8 +37,15 @@ function noticeDayStart(at: Date): number {
   return at.getTime() >= sixPm ? sixPm : sixPm - DAY;
 }
 
+/**
+ * Today's notice day, fixed when the file loads: the function under test reads `now()` in the database, so a run that
+ * crosses 18:00 UTC would shift it by a day. `afterEach` below fails such a test with a clear message instead of a
+ * confusing assertion.
+ */
+const TODAY_START = noticeDayStart(new Date());
+
 /** The start of the notice day `days` days before today's: the last visit of someone absent for that long. */
-const visitDaysAgo = (days: number): string => new Date(noticeDayStart(new Date()) - days * DAY).toISOString();
+const visitDaysAgo = (days: number): string => new Date(TODAY_START - days * DAY).toISOString();
 
 async function setNoticeEmails(user: { id: string }, enabled: boolean): Promise<void> {
   const res = await rpc('set_notice_emails', { p_user_id: user.id, p_enabled: enabled, p_version: 'db-test' }, { serviceRole: true });
@@ -67,7 +74,7 @@ async function recipients(): Promise<Recipient[]> {
 
 const recipientFor = async (user: { id: string }): Promise<Recipient | undefined> => (await recipients()).find(row => row.user_id === user.id);
 
-async function createGuest(): Promise<{ id: string }> {
+async function createGuest(): Promise<{ id: string, token: string }> {
   const res = await nativeFetch(`${resolveUrl()}/auth/v1/signup`, {
     method: 'POST',
     headers: { 'apikey': await anonKey(), 'Content-Type': 'application/json' },
@@ -76,8 +83,8 @@ async function createGuest(): Promise<{ id: string }> {
   if (!res.ok) {
     throw new Error(`[inactive-user-email.test] anonymous sign-in failed: ${res.status} ${await res.text()}`);
   }
-  const json = await res.json() as { user: { id: string } };
-  return { id: json.user.id };
+  const json = await res.json() as { access_token: string, user: { id: string } };
+  return { id: json.user.id, token: json.access_token };
 }
 
 describe.skipIf(!(RUN && reachable))('inactive user email (real DB)', () => {
@@ -85,6 +92,12 @@ describe.skipIf(!(RUN && reachable))('inactive user email (real DB)', () => {
 
   afterAll(async () => {
     await ctx.cleanupAll();
+  });
+
+  afterEach(() => {
+    if (noticeDayStart(new Date()) !== TODAY_START) {
+      throw new Error('[inactive-user-email.test] the run crossed 18:00 UTC, when the notice day changes: rerun the file');
+    }
   });
 
   /** Laura with notice emails on whose last visit was `days` notice days ago. */
@@ -145,7 +158,10 @@ describe.skipIf(!(RUN && reachable))('inactive user email (real DB)', () => {
     test('a guest cannot switch notice emails on, so whatever her last visit says she is never a recipient', async () => {
       const guest = await createGuest();
       try {
-        await rest('user_profiles', { method: 'POST', serviceRole: true, prefer: 'return=minimal', body: { id: guest.id, ultima_visita_at: visitDaysAgo(5) } });
+        // The profile is written with the guest's own session, as the app does: the service role has no INSERT on it.
+        const profile = await rest('user_profiles', { method: 'POST', token: guest.token, prefer: 'return=minimal', body: { id: guest.id } });
+        expect(profile.status).toBeLessThan(300);
+        await setLastVisit(guest, visitDaysAgo(5));
         const switchOn = await rpc('set_notice_emails', { p_user_id: guest.id, p_enabled: true, p_version: 'db-test' }, { serviceRole: true });
         expect(switchOn.status).toBeGreaterThanOrEqual(400);
 
@@ -164,7 +180,7 @@ describe.skipIf(!(RUN && reachable))('inactive user email (real DB)', () => {
       // the last day it still counts against the cap.
       for (const [sentOnDay, absentDays] of [[5, 5], [5, 11], [6, 11], [11, 11]] as const) {
         const laura = await lauraAbsentFor(absentDays);
-        const sent = await recordEmail(laura, { notice: 'inactive_5d', week: 20, sentAt: new Date(noticeDayStart(new Date()) - (absentDays - sentOnDay) * DAY) });
+        const sent = await recordEmail(laura, { notice: 'inactive_5d', week: 20, sentAt: new Date(TODAY_START - (absentDays - sentOnDay) * DAY) });
         expect(sent.status).toBeLessThan(300);
 
         expect(await recipientFor(laura)).toBeUndefined();
@@ -175,21 +191,21 @@ describe.skipIf(!(RUN && reachable))('inactive user email (real DB)', () => {
       // Emailed on the notice day of her last visit (she opened Fresco that day too), then absent 7 days: the
       // email is 7 notice days old, so the weekly cap is free, and it does not belong to this absence.
       const laura = await lauraAbsentFor(7);
-      await recordEmail(laura, { notice: 'inactive_5d', week: 21, sentAt: new Date(noticeDayStart(new Date()) - 7 * DAY + 60 * MINUTE) });
+      await recordEmail(laura, { notice: 'inactive_5d', week: 21, sentAt: new Date(TODAY_START - 7 * DAY + 60 * MINUTE) });
 
       expect(await recipientFor(laura)).toBeDefined();
     });
 
     test('a new visit and a new absence can email her again', async () => {
       const laura = await lauraAbsentFor(5);
-      await recordEmail(laura, { notice: 'inactive_5d', week: 22, sentAt: new Date(noticeDayStart(new Date()) - 9 * DAY) });
+      await recordEmail(laura, { notice: 'inactive_5d', week: 22, sentAt: new Date(TODAY_START - 9 * DAY) });
 
       expect(await recipientFor(laura)).toBeDefined();
     });
 
     test('a Monday plan email is not an email of this notice, so it does not count as the absence email', async () => {
       const laura = await lauraAbsentFor(8);
-      await recordEmail(laura, { notice: 'weekly_plan', week: 23, sentAt: new Date(noticeDayStart(new Date()) - 7 * DAY) });
+      await recordEmail(laura, { notice: 'weekly_plan', week: 23, sentAt: new Date(TODAY_START - 7 * DAY) });
 
       expect(await recipientFor(laura)).toBeDefined();
     });
@@ -205,22 +221,22 @@ describe.skipIf(!(RUN && reachable))('inactive user email (real DB)', () => {
 
     test('held back on day 5 by an email 3 notice days old, it goes out on day 9, when that email is 7 notice days old', async () => {
       const heldOnDay5 = await lauraAbsentFor(5);
-      await recordEmail(heldOnDay5, { notice: 'weekly_plan', week: 31, sentAt: new Date(noticeDayStart(new Date()) - 3 * DAY) });
+      await recordEmail(heldOnDay5, { notice: 'weekly_plan', week: 31, sentAt: new Date(TODAY_START - 3 * DAY) });
       expect(await recipientFor(heldOnDay5)).toBeUndefined();
 
       // The same person four days later: the same email is now 7 notice days old and the cap lets it through.
       const sameOnDay9 = await lauraAbsentFor(9);
-      await recordEmail(sameOnDay9, { notice: 'weekly_plan', week: 31, sentAt: new Date(noticeDayStart(new Date()) - 7 * DAY) });
+      await recordEmail(sameOnDay9, { notice: 'weekly_plan', week: 31, sentAt: new Date(TODAY_START - 7 * DAY) });
       expect(await recipientFor(sameOnDay9)).toBeDefined();
     });
 
     test('an email 6 notice days back still holds it back, and 7 notice days back does not', async () => {
       const held = await lauraAbsentFor(6);
-      await recordEmail(held, { notice: 'weekly_plan', week: 32, sentAt: new Date(noticeDayStart(new Date()) - 6 * DAY + MINUTE) });
+      await recordEmail(held, { notice: 'weekly_plan', week: 32, sentAt: new Date(TODAY_START - 6 * DAY + MINUTE) });
       expect(await recipientFor(held)).toBeUndefined();
 
       const free = await lauraAbsentFor(6);
-      await recordEmail(free, { notice: 'weekly_plan', week: 33, sentAt: new Date(noticeDayStart(new Date()) - 7 * DAY + MINUTE) });
+      await recordEmail(free, { notice: 'weekly_plan', week: 33, sentAt: new Date(TODAY_START - 7 * DAY + MINUTE) });
       expect(await recipientFor(free)).toBeDefined();
     });
   });
