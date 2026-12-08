@@ -7,6 +7,8 @@ type Client = SupabaseClient<Database>;
 export const STRIPE_RECONCILE_JOB = 'stripe-reconcile';
 /** FRESCO-1393: the Monday notice email: `app/api/cron/monday-plan-email/route.ts`. */
 export const MONDAY_PLAN_EMAIL_JOB = 'monday-plan-email';
+/** FRESCO-1394: the "days without visiting" notice email: `app/api/cron/inactive-user-email/route.ts`. */
+export const INACTIVE_USER_EMAIL_JOB = 'inactive-user-email';
 
 /**
  * FRESCO-915 (definitive audit C-11): a job writes its own heartbeat once a whole pass has

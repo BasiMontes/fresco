@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'bun:test';
+import { renderInactiveUserEmailHtml } from './inactive-user';
 import { renderMondayPlanReminderEmailHtml } from './monday-plan-reminder';
 import { renderSubscriptionConfirmationEmailHtml } from './subscription-confirmation';
 import { renderWaitlistConfirmationEmailHtml } from './waitlist-confirmation';
@@ -37,6 +38,7 @@ const emails: Record<string, string> = {
     manageSubscriptionUrl: 'https://fresco-pro.vercel.app/profile',
   }),
   'Lista de espera': renderWaitlistConfirmationEmailHtml({ confirmUrl: 'https://fresco-pro.vercel.app/c', removeUrl: 'https://fresco-pro.vercel.app/r' }),
+  'Aviso de cinco días sin entrar': renderInactiveUserEmailHtml({ menuUrl: 'https://fresco-pro.vercel.app/menu', unsubscribeUrl: 'https://fresco-pro.vercel.app/baja-avisos?token=t' }),
   'Aviso del lunes': renderMondayPlanReminderEmailHtml({ menuUrl: 'https://fresco-pro.vercel.app/menu', unsubscribeUrl: 'https://fresco-pro.vercel.app/baja-avisos?token=t' }),
 };
 
