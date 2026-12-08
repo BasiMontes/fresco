@@ -8,6 +8,31 @@ interface MenuHeaderProps {
   hasUnseenNotifications: boolean
 }
 
+/**
+ * The favorites and notifications icons of `/menu`. Shared with the view of a week that has no menu yet
+ * (FRESCO-1398), which has no greeting but still needs the bell: the notice of last week's unmarked dishes
+ * usually falls on the Monday she has not made this week's menu.
+ */
+export function MenuHeaderActions({ hasUnseenNotifications }: { hasUnseenNotifications: boolean }) {
+  return (
+    <div className="flex gap-2">
+      <Link href="/favorites" className={cn(buttonVariants({ variant: 'icon', size: 'sm' }))} aria-label="Favoritos" data-testid="favoritos_button">
+        <Heart className="size-6" />
+      </Link>
+      <Link href="/notifications" className={cn(buttonVariants({ variant: 'icon', size: 'sm' }), 'relative')} aria-label="Notificaciones" data-testid="notificaciones_button">
+        <Bell className="size-6" />
+        {hasUnseenNotifications && (
+          <span
+            aria-hidden="true"
+            data-testid="notificaciones_badge"
+            className="absolute right-1.5 top-1.5 size-2 rounded-full bg-error"
+          />
+        )}
+      </Link>
+    </div>
+  );
+}
+
 export function MenuHeader({ nombre, hasUnseenNotifications }: MenuHeaderProps) {
   return (
     <div className="flex items-start justify-between">
@@ -26,21 +51,7 @@ export function MenuHeader({ nombre, hasUnseenNotifications }: MenuHeaderProps) 
           )}
         </p>
       </div>
-      <div className="flex gap-2">
-        <Link href="/favorites" className={cn(buttonVariants({ variant: 'icon', size: 'sm' }))} aria-label="Favoritos" data-testid="favoritos_button">
-          <Heart className="size-6" />
-        </Link>
-        <Link href="/notifications" className={cn(buttonVariants({ variant: 'icon', size: 'sm' }), 'relative')} aria-label="Notificaciones" data-testid="notificaciones_button">
-          <Bell className="size-6" />
-          {hasUnseenNotifications && (
-            <span
-              aria-hidden="true"
-              data-testid="notificaciones_badge"
-              className="absolute right-1.5 top-1.5 size-2 rounded-full bg-error"
-            />
-          )}
-        </Link>
-      </div>
+      <MenuHeaderActions hasUnseenNotifications={hasUnseenNotifications} />
     </div>
   );
 }

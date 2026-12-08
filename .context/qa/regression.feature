@@ -2386,6 +2386,16 @@ Característica: Flujo completo de usuario en Fresco
     Entonces la campana de /menu ya muestra el punto de avisos sin ver
     Y el centro de avisos muestra "Tienes 5 platos de la semana pasada sin marcar" con un enlace a esa semana del calendario
 
+  @notificaciones @platos-sin-marcar @edge-case @automatizado
+  # Automatizado: tests/steps/notificaciones.steps.ts (FRESCO-1398).
+  # El lunes lo normal es no haber hecho aún el menú de la semana: /menu muestra entonces el estado vacío, y la
+  # campana (con su punto) tiene que estar igualmente.
+  Escenario: Laura abre Fresco el lunes sin haber hecho el menú de esta semana
+    Dado que Laura aún no ha hecho el menú de esta semana y la semana pasada dejó 5 platos sin marcar
+    Cuando abre Fresco
+    Entonces la campana de /menu ya muestra el punto de avisos sin ver
+    Y el centro de avisos muestra "Tienes 5 platos de la semana pasada sin marcar" con un enlace a esa semana del calendario
+
   @notificaciones @platos-sin-marcar @automatizado
   # Automatizado: tests/steps/notificaciones.steps.ts (FRESCO-1398).
   # Marca desde el calendario de la semana pasada, como lo haría Laura: confirma que marcar en una semana
