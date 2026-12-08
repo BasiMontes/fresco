@@ -51,6 +51,30 @@ describe('sendNoticeEmails', () => {
     expect(result?.counts.sent).toBe(1);
   });
 
+  it('the button opens /menu unless the notice says where, and then it opens that path for that recipient', async () => {
+    const htmlOf = async (buttonPath?: (recipient: typeof LAURA) => string): Promise<string> => {
+      const sent: Sent[] = [];
+      await sendNoticeEmails({
+        supabase: fakeClient([]) as never,
+        notice: 'shopping_list',
+        subject: 'Subject',
+        readRecipients: async () => ({ data: [LAURA], error: null }),
+        render: ({ menuUrl, buttonUrl }) => `${menuUrl} ${buttonUrl}`,
+        buttonPath,
+        send: async (message: Sent) => {
+          sent.push(message);
+        },
+        appUrl: 'https://fresco-pro.vercel.app',
+        deadline: Number.MAX_SAFE_INTEGER,
+        report: () => {},
+      });
+      return sent[0].html;
+    };
+
+    expect(await htmlOf()).toBe('https://fresco-pro.vercel.app/menu https://fresco-pro.vercel.app/menu');
+    expect(await htmlOf(recipient => `/shopping-list?semana=${recipient.semana_iso}`)).toBe('https://fresco-pro.vercel.app/menu https://fresco-pro.vercel.app/shopping-list?semana=2026-W51');
+  });
+
   it('recipients that cannot be read return null and say which notice could not be read', async () => {
     const reports: string[] = [];
 
