@@ -6,7 +6,7 @@ import * as userProfileApi from '@/lib/api/user-profile';
 import * as authApi from '@/lib/client-api/auth';
 import { getIsoWeek } from '@/lib/date/iso-week';
 import { makeFixtureShoppingList, makeFixtureWeekGrid } from '@/lib/fixtures/recipe';
-import { renderWithProviders, screen } from '@/tests/component-render';
+import { cleanup, renderWithProviders, screen } from '@/tests/component-render';
 import '@/tests/mocks/next-navigation';
 
 // FRESCO-1079 — /shopping-list has four states: no menu yet, a menu with no list (generated
@@ -46,7 +46,7 @@ afterEach(() => {
   for (const spy of [planSpy, listSpy, nuevosSpy, prefsSpy, generateSpy, suggestionsSpy, tokenSpy, errorSpy]) { spy.mockRestore(); }
 });
 
-const renderPage = async () => { renderWithProviders(await ShoppingListPage()); };
+const renderPage = async (semana?: string) => { renderWithProviders(await ShoppingListPage({ searchParams: Promise.resolve({ semana }) })); };
 
 describe('ShoppingListPage', () => {
   test('without a menu it explains the list comes from the menu', async () => {
@@ -54,6 +54,26 @@ describe('ShoppingListPage', () => {
     await renderPage();
     expect(screen.getByTestId('shopping_list_no_menu_empty_state')).toHaveTextContent('Todavía no hay lista de la compra');
     expect(listSpy).not.toHaveBeenCalled();
+  });
+
+  // FRESCO-1397: the "Hacer la compra" notice links here with the week of the menu it is about.
+  test('?semana= opens the list of that week, and without it the current week is read', async () => {
+    await renderPage('2026-W51');
+    expect(planSpy.mock.calls[0]?.[1]).toMatchObject({ semanaIso: '2026-W51' });
+    planSpy.mockClear();
+    cleanup();
+
+    await renderPage();
+    expect(planSpy.mock.calls[0]?.[1]?.semanaIso).toBeUndefined();
+  });
+
+  test('a ?semana= that is not a real week is ignored', async () => {
+    for (const value of ['2026-W99', 'ayer', '2026-W00', '../../x']) {
+      planSpy.mockClear();
+      cleanup();
+      await renderPage(value);
+      expect(planSpy.mock.calls[0]?.[1]?.semanaIso, value).toBeUndefined();
+    }
   });
 
   test('a failing menu read behaves like no menu and logs it', async () => {
