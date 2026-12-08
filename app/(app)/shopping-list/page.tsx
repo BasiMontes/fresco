@@ -8,6 +8,7 @@ import { getMealPlanForWeek } from '@/lib/api/meal-plan';
 import { getNombresNuevos, getShoppingListForPlan } from '@/lib/api/shopping-list';
 import { getUserDietaryPreferences } from '@/lib/api/user-profile';
 import { getAuthUser } from '@/lib/auth/current-user';
+import { isValidIsoWeek } from '@/lib/date/iso-week';
 import { perfilCompraDesde } from '@/lib/grocery/product-compatibility';
 import { resolverCompra } from '@/lib/grocery/shopping-list-compra';
 import { createClient } from '@/lib/supabase/server';
@@ -26,18 +27,25 @@ export const metadata: Metadata = { title: 'Lista de la compra · Fresco' };
  * survives inside that component as the manual retry when the automatic
  * attempt fails.
  *
+ * FRESCO-1397: `?semana=2026-W51` opens that week's list instead of the current week's; it is how the "Hacer la
+ * compra" notice reaches the list of a menu made for next week. A value that is not a real ISO week is ignored.
+ * Only the signed-in person's own plans are ever read, whatever the week says.
+ *
  * Three states: no menu yet (`NoMenuEmptyState`), menu exists (list shown, or
  * auto-generated then shown), read error (manual `ShoppingListGenerator`).
  */
-export default async function ShoppingListPage() {
+export default async function ShoppingListPage({ searchParams }: { searchParams?: Promise<{ semana?: string }> } = {}) {
   const supabase = await createClient();
   // FRESCO-483: resolve the session once and thread it through the reads
   // below so none of them repeat the `auth.getUser()` round trip.
   const { data: { user } } = await getAuthUser();
 
+  const requestedSemana = (await searchParams)?.semana;
+  const semanaIso = requestedSemana && isValidIsoWeek(requestedSemana) ? requestedSemana : undefined;
+
   let plan: MenuSemanalPersistido | null;
   try {
-    plan = await getMealPlanForWeek(supabase, { userId: user?.id });
+    plan = await getMealPlanForWeek(supabase, { userId: user?.id, semanaIso });
   }
   catch (error) {
     // Same judgment call as /menu and /calendar (STORY-FRESCO-7 batch 2):

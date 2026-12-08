@@ -1,4 +1,4 @@
-import { getPlanTierForAnalytics as getPlanTierForAnalyticsFor, markRoutesNoticeDismissed as markRoutesNoticeDismissedFor, markTourSeen as markTourSeenFor, updateHousehold as updateHouseholdFor, updateNombre as updateNombreFor, upsertUserProfile as upsertUserProfileFor } from '@/lib/api/user-profile';
+import { dismissShoppingNotice as dismissShoppingNoticeFor, getPlanTierForAnalytics as getPlanTierForAnalyticsFor, markRoutesNoticeDismissed as markRoutesNoticeDismissedFor, markTourSeen as markTourSeenFor, updateHousehold as updateHouseholdFor, updateNombre as updateNombreFor, upsertUserProfile as upsertUserProfileFor } from '@/lib/api/user-profile';
 import { readCookieConsentRecordClient } from '@/lib/consent/cookie-consent';
 import { createClient } from '@/lib/supabase/client';
 
@@ -15,6 +15,11 @@ export async function updateHousehold(household: Parameters<typeof updateHouseho
 
 export async function markRoutesNoticeDismissed(userId?: Parameters<typeof markRoutesNoticeDismissedFor>[1]) {
   return markRoutesNoticeDismissedFor(createClient(), userId);
+}
+
+/** FRESCO-1397: the signed-in person closes the "Hacer la compra" notice of a week. */
+export async function dismissShoppingNotice(target: Parameters<typeof dismissShoppingNoticeFor>[1]) {
+  return dismissShoppingNoticeFor(createClient(), target);
 }
 
 /** FRESCO-1197: records that the signed-in person has seen, skipped or closed the first-visit tour. */
