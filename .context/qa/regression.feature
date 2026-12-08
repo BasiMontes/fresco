@@ -2348,6 +2348,38 @@ Característica: Flujo completo de usuario en Fresco
     Cuando se publica un lote sin ninguna receta compatible con su dieta o sus alergias
     Entonces la campana de /menu no muestra el punto
 
+  @notificaciones @aviso-compra @automatizado
+  # Automatizado: tests/steps/notificaciones.steps.ts (FRESCO-1397).
+  # El paso siembra el menú de la semana con created_at de hace 25 horas y una lista con
+  # nada tachado. Los avisos de bienvenida y rutas ya están vistos y no hay recetas nuevas,
+  # así que el único motivo posible del punto es el aviso de la compra.
+  Escenario: Laura no ha tachado nada al día siguiente de crear el menú
+    Dado que Laura creó ayer su menú de la semana y su lista de la compra no tiene ningún elemento tachado
+    Cuando abre Fresco
+    Entonces la campana de /menu ya muestra el punto de avisos sin ver
+    Y el centro de avisos muestra "Hacer la compra" con un enlace a su lista de la compra
+
+  @notificaciones @aviso-compra @automatizado
+  # Automatizado: tests/steps/notificaciones.steps.ts (FRESCO-1397).
+  Escenario: Laura ya tachó algo
+    Dado que Laura creó ayer su menú y ya tachó un elemento de la lista
+    Cuando abre el centro de avisos
+    Entonces no ve el aviso "Hacer la compra"
+
+  @notificaciones @aviso-compra @edge-case @automatizado
+  # Automatizado: tests/steps/notificaciones.steps.ts (FRESCO-1397).
+  # Cerrar el aviso se recuerda por semana: no vuelve al recargar ni enciende la campana.
+  Escenario: Laura cierra el aviso y no vuelve
+    Dado que Laura creó ayer su menú de la semana y su lista de la compra no tiene ningún elemento tachado
+    Cuando abre el centro de avisos y cierra el aviso "Hacer la compra"
+    Entonces al recargar el centro de avisos el aviso ya no está
+    Y la campana de /menu no muestra el punto
+
+  # FRESCO-1397 (sin escenario automatizado): los dos escenarios del correo ("Hora de hacer la compra") no se pueden
+  # automatizar en e2e (el envío sale por Gmail SMTP). Quién lo recibe y el tope semanal
+  # los prueban tests/db/shopping-list-notice.test.ts y, en el siguiente PR de la historia,
+  # los tests de la plantilla y la ruta. Ver docs/workflows/observability.md.
+
   @notificaciones @verificado-manual-2026-08-19 @automatizado
   # Automatizado: tests/steps/notificaciones.steps.ts (FRESCO-355 mini-batch)
   Escenario: Se puede marcar como favorita una receta recomendada directamente desde Notificaciones

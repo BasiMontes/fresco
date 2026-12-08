@@ -256,3 +256,75 @@ Then(/^al volver a \/menu la campana ya no muestra el punto$/, async ({ page }) 
   await expect(page.getByTestId('notificaciones_button')).toBeVisible();
   await expect(page.getByTestId('notificaciones_badge')).toHaveCount(0);
 });
+
+// ── FRESCO-1397: the "Hacer la compra" notice ─────────────────────────────
+
+const SHOPPING_ITEMS = (comprado: boolean) => [{ nombre: 'Verduras', orden: 1, items: [{ nombre: 'Tomate', cantidad: 1, unidad: 'ud', comprado }, { nombre: 'Cebolla', cantidad: 2, unidad: 'ud', comprado: false }] }];
+
+/**
+ * Laura whose menu of the week was created 25 hours ago, with a shopping list that has (or has not) a ticked item.
+ * Her welcome and routes notices are seen and no recipe is new, so the only possible reason for the bell dot is the
+ * shopping notice.
+ */
+async function lauraWithYesterdaysMenu(request: APIRequestContext, testUserFactory: TestUserFactory, tickedItem: boolean): Promise<void> {
+  const testUser = await testUserFactory();
+  ctx.testUser = testUser;
+  const { planId } = await seedFullWeekMenu(request, testUser, { createdHoursAgo: 25 });
+  await patchOwnProfile(request, testUser, { aviso_bienvenida_visto: true, aviso_rutas_descartado: true, aviso_recetas_visto_at: new Date().toISOString() });
+  const res = await request.post(`${SUPABASE_URL}/rest/v1/shopping_lists`, {
+    headers: { ...restHeaders(testUser.accessToken), Prefer: 'return=minimal' },
+    data: { user_id: testUser.id, meal_plan_id: planId, items: SHOPPING_ITEMS(tickedItem) },
+  });
+  if (!res.ok()) { throw new Error(`[notificaciones] seed shopping list: ${res.status()} ${await res.text()}`); }
+}
+
+Given(/^que Laura creó ayer su menú de la semana y su lista de la compra no tiene ningún elemento tachado$/, async ({ request, testUserFactory }) => {
+  await lauraWithYesterdaysMenu(request, testUserFactory, false);
+});
+
+Given(/^que Laura creó ayer su menú y ya tachó un elemento de la lista$/, async ({ request, testUserFactory }) => {
+  await lauraWithYesterdaysMenu(request, testUserFactory, true);
+});
+
+When(/^abre Fresco$/, async ({ page }) => {
+  await loginAndGoTo(page, ctx.testUser!, '/menu');
+});
+
+Then(/^la campana de \/menu ya muestra el punto de avisos sin ver$/, async ({ page }) => {
+  await expect(page.getByTestId('notificaciones_badge')).toBeVisible();
+});
+
+Then(/^el centro de avisos muestra "Hacer la compra" con un enlace a su lista de la compra$/, async ({ page }) => {
+  await page.getByTestId('notificaciones_button').click();
+  const notice = page.getByTestId('notifications_shopping_notice');
+  await expect(notice).toBeVisible();
+  await expect(notice.getByRole('heading', { name: 'Hacer la compra' })).toBeVisible();
+  const link = notice.getByRole('link', { name: 'Ver mi lista' });
+  await expect(link).toHaveAttribute('href', /^\/shopping-list\?semana=\d{4}-W\d{2}$/);
+  await link.click();
+  await expect(page).toHaveURL(/\/shopping-list/);
+  await expect(page.getByText('Tomate')).toBeVisible();
+});
+
+When(/^abre el centro de avisos$/, async ({ page }) => {
+  await loginAndGoTo(page, ctx.testUser!, '/notifications');
+  await expect(page.getByRole('heading', { level: 1, name: 'Centro de Avisos' })).toBeVisible();
+});
+
+Then(/^no ve el aviso "Hacer la compra"$/, async ({ page }) => {
+  await expect(page.getByTestId('notifications_shopping_notice')).toHaveCount(0);
+});
+
+When(/^abre el centro de avisos y cierra el aviso "Hacer la compra"$/, async ({ page }) => {
+  await loginAndGoTo(page, ctx.testUser!, '/notifications');
+  await expect(page.getByTestId('notifications_shopping_notice')).toBeVisible();
+  const saved = page.waitForResponse(response => response.url().includes('/rest/v1/user_profiles') && response.request().method() === 'PATCH');
+  await page.getByTestId('notifications_shopping_notice_dismiss').click();
+  expect((await saved).ok()).toBe(true);
+});
+
+Then(/^al recargar el centro de avisos el aviso ya no está$/, async ({ page }) => {
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: 'Centro de Avisos' })).toBeVisible();
+  await expect(page.getByTestId('notifications_shopping_notice')).toHaveCount(0);
+});

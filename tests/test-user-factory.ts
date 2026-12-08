@@ -203,7 +203,7 @@ const TIPOS = ['desayuno', 'comida', 'cena'] as const;
  * way `calendario.steps.ts` originally did against the shared `PRO_USER_EMAIL`
  * account's plan) for `testUser`'s own current week.
  */
-export async function seedFullWeekMenu(request: APIRequestContext, testUser: TestUser): Promise<{ comidaNombre: string, cenaNombre: string }> {
+export async function seedFullWeekMenu(request: APIRequestContext, testUser: TestUser, options: { createdHoursAgo?: number } = {}): Promise<{ planId: string, comidaNombre: string, cenaNombre: string }> {
   const headers = restHeaders(testUser.accessToken);
   const { semanaIso, fechaInicio } = currentWeekMonday();
 
@@ -225,7 +225,8 @@ export async function seedFullWeekMenu(request: APIRequestContext, testUser: Tes
   // already there: the plan id is read back and the slots are taken as written.
   const { res: planRes, retried: planRetried } = await sendSeedRequest(async () => request.post(`${supabaseUrl()}/rest/v1/meal_plans`, {
     headers: { ...serviceRoleHeaders(), Prefer: 'return=representation' },
-    data: { user_id: testUser.id, semana_iso: semanaIso, fecha_inicio: fechaInicio, advertencias: [] },
+    // FRESCO-1397: `createdHoursAgo` makes the menu older, for the notices that start the day after it is created.
+    data: { user_id: testUser.id, semana_iso: semanaIso, fecha_inicio: fechaInicio, advertencias: [], ...(options.createdHoursAgo ? { created_at: new Date(Date.now() - options.createdHoursAgo * 3_600_000).toISOString() } : {}) },
   }));
   let planRows: { id: string }[];
   if (planRes.ok()) {
@@ -253,7 +254,7 @@ export async function seedFullWeekMenu(request: APIRequestContext, testUser: Tes
   const { res: slotsRes, retried: slotsRetried } = await sendSeedRequest(async () => request.post(`${supabaseUrl()}/rest/v1/meal_plan_recipes`, { headers: serviceRoleHeaders(), data: slots }));
   if (!slotsRes.ok() && !(slotsRetried && slotsRes.status() === 409)) { throw new Error(`Failed to seed meal_plan_recipes: ${slotsRes.status()} ${await slotsRes.text()}`); }
 
-  return { comidaNombre: recipesByTipo.comida.nombre, cenaNombre: recipesByTipo.cena.nombre };
+  return { planId: plan.id, comidaNombre: recipesByTipo.comida.nombre, cenaNombre: recipesByTipo.cena.nombre };
 }
 
 /**
