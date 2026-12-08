@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'bun:test';
-import { INACTIVE_USER_EMAIL_JOB, JOB_MONITORED_SINCE, JOB_STALE_AFTER_HOURS, jobStatus, MONDAY_PLAN_EMAIL_JOB, MONITORED_JOBS, readJobStatuses, recordJobHeartbeat, STALE_AFTER_HOURS, STRIPE_RECONCILE_JOB } from '@/lib/jobs/heartbeat';
+import { INACTIVE_USER_EMAIL_JOB, JOB_MONITORED_SINCE, JOB_STALE_AFTER_HOURS, jobStatus, MONDAY_PLAN_EMAIL_JOB, MONITORED_JOBS, readJobStatuses, recordJobHeartbeat, SHOPPING_LIST_EMAIL_JOB, STALE_AFTER_HOURS, STRIPE_RECONCILE_JOB } from '@/lib/jobs/heartbeat';
 import { fakeSupabase } from '@/tests/mocks/supabase-query-builder';
 
 /** FRESCO-915 — a job writes its own heartbeat; the table is closed to clients, so it takes the service-role client. */
@@ -199,6 +199,39 @@ describe('the inactive-user email is monitored (FRESCO-1394)', () => {
     expect(staleAfterHours).toBe(STALE_AFTER_HOURS);
     expect(jobStatus({ lastSuccessAt: null, monitoredSince: since, now: new Date('2026-12-14T19:30:00Z'), staleAfterHours })).toBe('pending');
     expect(jobStatus({ lastSuccessAt: null, monitoredSince: since, now: new Date('2026-12-14T20:01:00Z'), staleAfterHours })).toBe('stale');
+  });
+});
+
+describe('the shopping-list email is monitored (FRESCO-1397)', () => {
+  const schedule = readFileSync('supabase/migrations/20261208150000_schedule_shopping_list_email.sql', 'utf8');
+  const mondaySchedule = readFileSync('supabase/migrations/20261207161126_schedule_monday_plan_email.sql', 'utf8');
+  const inactiveSchedule = readFileSync('supabase/migrations/20261208112808_schedule_inactive_user_email.sql', 'utf8');
+
+  test('its route writes the heartbeat and the schedule calls that route', () => {
+    expect(MONITORED_JOBS).toContain(SHOPPING_LIST_EMAIL_JOB);
+    expect(readFileSync('app/api/cron/shopping-list-email/route.ts', 'utf8')).toContain('recordJobHeartbeat(supabase, SHOPPING_LIST_EMAIL_JOB)');
+    expect(schedule).toContain('https://fresco-pro.vercel.app/api/cron/shopping-list-email');
+  });
+
+  // cron.schedule never checks its command, so a typo here would only show up as a silent evening.
+  test('the schedule runs every evening after the other two notice emails, sends the shared CRON_SECRET, waits for the pass and purges old rows', () => {
+    expect(schedule).toContain('\'0,20,40 20 * * *\'');
+    // The hour is what keeps this job behind the other two on the days they run: compare the hour fields, not the strings.
+    const hourOf = (sql: string) => Number(/'0,20,40 (\d+) \* \* [^']+'/.exec(sql)?.[1]);
+    expect(hourOf(schedule)).toBeGreaterThan(hourOf(inactiveSchedule));
+    expect(hourOf(schedule)).toBeGreaterThan(hourOf(mondaySchedule));
+    expect(schedule).toContain('where name = \'stripe_reconcile_cron_secret\'');
+    expect(schedule).toContain('timeout_milliseconds := 65000');
+    expect(schedule).toContain('delete from public.notice_deliveries where sent_at < now() - interval \'49 days\';');
+  });
+
+  test('is daily, and pending until one hour after its first evening run', () => {
+    const since = JOB_MONITORED_SINCE[SHOPPING_LIST_EMAIL_JOB];
+    const staleAfterHours = JOB_STALE_AFTER_HOURS[SHOPPING_LIST_EMAIL_JOB];
+
+    expect(staleAfterHours).toBe(STALE_AFTER_HOURS);
+    expect(jobStatus({ lastSuccessAt: null, monitoredSince: since, now: new Date('2026-12-14T20:30:00Z'), staleAfterHours })).toBe('pending');
+    expect(jobStatus({ lastSuccessAt: null, monitoredSince: since, now: new Date('2026-12-14T21:01:00Z'), staleAfterHours })).toBe('stale');
   });
 });
 
