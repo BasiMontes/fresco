@@ -105,7 +105,7 @@ describe('getHasUnseenNotifications', () => {
    */
   function withRecipesAnswer(
     created: ReturnType<typeof createMockClient>,
-    answer: { data?: boolean, errorMessage?: string, shopping?: { meal_plan_id: string, semana_iso: string } | 'error', unmarked?: { meal_plan_id: string, semana_iso: string, platos_sin_marcar: number } | 'error' },
+    answer: { data?: boolean, errorMessage?: string, shopping?: { meal_plan_id: string, semana_iso: string } | 'error', unmarked?: { meal_plan_id: string, semana_iso: string, platos_sin_marcar: number } | 'error', monthly?: { mes: string } | 'error' },
   ) {
     const rpcCalls: unknown[][] = [];
     const client = {
@@ -124,6 +124,12 @@ describe('getHasUnseenNotifications', () => {
           }
           return { data: answer.unmarked ? [answer.unmarked] : [], error: null };
         }
+        if (args[0] === 'get_monthly_summary_notice') {
+          if (answer.monthly === 'error') {
+            return { data: null, error: { message: 'monthly boom' } };
+          }
+          return { data: answer.monthly ? [answer.monthly] : [], error: null };
+        }
         return answer.errorMessage
           ? { data: null, error: { message: answer.errorMessage } }
           : { data: answer.data ?? false, error: null };
@@ -136,7 +142,7 @@ describe('getHasUnseenNotifications', () => {
     const { client, rpcCalls } = withRecipesAnswer(createMockClient({ data: seen }), { data: true });
 
     expect(await getHasUnseenNotifications(client, 'user-1')).toBe(true);
-    expect(rpcCalls).toEqual([['get_shopping_notice'], ['get_unmarked_dishes_notice'], ['has_unseen_new_recipes']]);
+    expect(rpcCalls).toEqual([['get_shopping_notice'], ['get_unmarked_dishes_notice'], ['get_monthly_summary_notice', { p_desde: expect.any(String) }], ['has_unseen_new_recipes']]);
   });
 
   test('is false when everything was seen and no recipe that fits was published since', async () => {
@@ -166,6 +172,20 @@ describe('getHasUnseenNotifications', () => {
 
     expect(await getHasUnseenNotifications(client, 'user-1')).toBe(true);
     expect(rpcCalls).toEqual([['get_shopping_notice'], ['get_unmarked_dishes_notice']]);
+  });
+
+  // FRESCO-1399: asked after the unmarked dishes and before the recipes, with the floor of MONTHLY_SUMMARY_FROM.
+  test('is true when the summary of last month was not opened yet, and the recipes are not even asked', async () => {
+    const { client, rpcCalls } = withRecipesAnswer(createMockClient({ data: seen }), { data: false, monthly: { mes: '2026-11' } });
+
+    expect(await getHasUnseenNotifications(client, 'user-1')).toBe(true);
+    expect(rpcCalls).toEqual([['get_shopping_notice'], ['get_unmarked_dishes_notice'], ['get_monthly_summary_notice', { p_desde: expect.any(String) }]]);
+  });
+
+  test('a failed monthly summary check is an error, never "nothing unseen"', async () => {
+    const { client } = withRecipesAnswer(createMockClient({ data: seen }), { data: false, monthly: 'error' });
+
+    expect(await rejectionOf(getHasUnseenNotifications(client, 'user-1'))).toBeInstanceOf(UserProfileError);
   });
 
   test('a failed unmarked dishes check is an error, never "nothing unseen"', async () => {

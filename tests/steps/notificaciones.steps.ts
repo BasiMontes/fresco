@@ -4,7 +4,7 @@ import { expect } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
 import { test } from '../fixtures';
 import { loginToApp, recordHealthDataConsent, restHeaders, serviceRoleHeaders } from '../test-helpers';
-import { seedFullWeekMenu, seedLastWeekMenu } from '../test-user-factory';
+import { previousMadridMonth, seedFullWeekMenu, seedLastWeekMenu, seedPreviousMonthMenu } from '../test-user-factory';
 import { revealCalendarDay } from './support/calendar-day';
 
 /**
@@ -339,14 +339,16 @@ const MARK_RESULT_TIMEOUT_MS = 20_000;
  * Laura whose menu of last week has `unmarked` dishes still `pendiente` (the rest cocinada). With `thisWeekMenu` she
  * also has this week's menu, just created (so the shopping notice is not due yet); without it `/menu` is the view of
  * a week with no menu, which keeps the bell too. Her welcome and routes notices are seen and no recipe is new, so the only possible reason for
- * the bell dot is the unmarked dishes notice.
+ * the bell dot is the unmarked dishes notice. FRESCO-1399: a week belongs to the month of its Monday, so in the first
+ * days of a month "last week" is in the previous month and the summary notice (floor lowered by `.env.ci`) would light
+ * the bell too; her summary of that month is marked as opened.
  */
 async function lauraWithUnmarkedDishes(request: APIRequestContext, testUserFactory: TestUserFactory, options: { unmarked: number, thisWeekMenu?: boolean }): Promise<void> {
   const testUser = await testUserFactory();
   ctx.testUser = testUser;
   await seedLastWeekMenu(request, testUser, { unmarked: options.unmarked });
   if (options.thisWeekMenu) { await seedFullWeekMenu(request, testUser); }
-  await patchOwnProfile(request, testUser, { aviso_bienvenida_visto: true, aviso_rutas_descartado: true, aviso_recetas_visto_at: new Date().toISOString() });
+  await patchOwnProfile(request, testUser, { aviso_bienvenida_visto: true, aviso_rutas_descartado: true, aviso_recetas_visto_at: new Date().toISOString(), resumen_mensual_abierto_mes: previousMadridMonth().mes });
 }
 
 Given(/^que Laura aún no ha hecho el menú de esta semana y la semana pasada dejó 5 platos sin marcar$/, async ({ request, testUserFactory }) => {
@@ -425,4 +427,65 @@ Then(/^al recargar el centro de avisos el aviso de platos sin marcar ya no está
   await page.reload();
   await expect(page.getByRole('heading', { level: 1, name: 'Centro de Avisos' })).toBeVisible();
   await expect(page.getByTestId('notifications_unmarked_dishes_notice')).toHaveCount(0);
+});
+
+// ── FRESCO-1399: the monthly summary notice ───────────────────────────────
+
+/**
+ * Laura with (or without) a full menu in the previous Madrid month, every dish marked. Her welcome and routes notices
+ * are seen and no recipe is new, so the only possible reason for the bell dot is the summary notice. Date-dependent on
+ * purpose: "last month" is computed from the day of the run, and the floor of the notice (`MONTHLY_SUMMARY_FROM`) is
+ * lowered by `.env.ci`, so these scenarios do not run against a deployment that keeps the app default (2026-12).
+ */
+async function lauraWhoPlannedLastMonth(request: APIRequestContext, testUserFactory: TestUserFactory, options: { menu: boolean }): Promise<void> {
+  const testUser = await testUserFactory();
+  ctx.testUser = testUser;
+  if (options.menu) { await seedPreviousMonthMenu(request, testUser); }
+  await patchOwnProfile(request, testUser, { aviso_bienvenida_visto: true, aviso_rutas_descartado: true, aviso_recetas_visto_at: new Date().toISOString() });
+}
+
+Given(/^que Laura planificó el mes pasado y aún no ha abierto su resumen$/, async ({ request, testUserFactory }) => {
+  await lauraWhoPlannedLastMonth(request, testUserFactory, { menu: true });
+});
+
+Given(/^que Laura no planificó ningún menú el mes pasado$/, async ({ request, testUserFactory }) => {
+  await lauraWhoPlannedLastMonth(request, testUserFactory, { menu: false });
+});
+
+Then(/^el centro de avisos muestra el aviso del resumen del mes pasado con un enlace a su resumen$/, async ({ page }) => {
+  const { mes, nombre } = previousMadridMonth();
+  await page.getByTestId('notificaciones_button').click();
+  const notice = page.getByTestId('notifications_monthly_summary_notice');
+  await expect(notice).toBeVisible();
+  await expect(notice.getByRole('heading', { name: `Resumen de ${nombre}` })).toBeVisible();
+  await expect(notice.getByTestId('notifications_monthly_summary_notice_text')).toHaveText(`Tu resumen de ${nombre} ya está listo.`);
+  await expect(notice.getByRole('link', { name: `Ver mi resumen de ${nombre}` })).toHaveAttribute('href', `/resumen?mes=${mes}`);
+  // No close button: the notice stays until the summary is opened.
+  await expect(notice.getByRole('button')).toHaveCount(0);
+});
+
+When(/^abre el centro de avisos y entra en su resumen del mes pasado$/, async ({ page }) => {
+  const { mes, nombre } = previousMadridMonth();
+  await loginAndGoTo(page, ctx.testUser!, '/notifications');
+  // Opening the summary records the month from the browser: wait for that write, or the next page races it.
+  const saved = page.waitForResponse(response => response.url().includes('/rest/v1/user_profiles') && response.request().method() === 'PATCH');
+  await page.getByTestId('notifications_monthly_summary_notice_link').click();
+  await expect(page).toHaveURL(new RegExp(`/resumen\\?mes=${mes}$`));
+  await expect(page.getByRole('heading', { level: 1, name: `Tu ${nombre} en Fresco` })).toBeVisible();
+  expect((await saved).ok()).toBe(true);
+});
+
+Then(/^el resumen cuenta 12 platos cocinados y 9 descartados$/, async ({ page }) => {
+  await expect(page.getByTestId('monthly_summary_cooked')).toContainText('Marcaste 12 platos como cocinados.');
+  await expect(page.getByTestId('monthly_summary_discarded')).toContainText('Descartaste 9 platos.');
+});
+
+Then(/^el aviso del resumen mensual ya no está en el centro de avisos$/, async ({ page }) => {
+  await page.goto('/notifications');
+  await expect(page.getByRole('heading', { level: 1, name: 'Centro de Avisos' })).toBeVisible();
+  await expect(page.getByTestId('notifications_monthly_summary_notice')).toHaveCount(0);
+});
+
+Then(/^no ve el aviso del resumen mensual$/, async ({ page }) => {
+  await expect(page.getByTestId('notifications_monthly_summary_notice')).toHaveCount(0);
 });

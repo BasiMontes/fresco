@@ -69,6 +69,7 @@ export const ICON_NAMES = [
   'Bell',
   'BookOpen',
   'Calendar',
+  'CalendarCheck',
   'CalendarPlus',
   'Carrot',
   'Check',

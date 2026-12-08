@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/lib/supabase/types';
+import { getMonthlySummaryNotice } from '../monthly-summary';
 import { UserProfileError } from './errors';
 import { isPaymentFailedAlertActive } from './plan';
 
@@ -17,7 +18,8 @@ import { isPaymentFailedAlertActive } from './plan';
  * FRESCO-1397 adds "Hacer la compra" (`get_shopping_notice`, asked before the
  * recipes because it is the cheaper of the two). FRESCO-1398 adds "Platos sin
  * marcar" (`get_unmarked_dishes_notice`), asked right after the shopping
- * notice. All three functions read
+ * notice. FRESCO-1399 adds "Resumen del mes" (`get_monthly_summary_notice`), asked right after the unmarked dishes
+ * notice and before the recipes. All four functions read
  * `auth.uid()`, so they always answer for the session user, which is the only
  * user this is ever called for. Same conservative-default
  * pattern as `getShouldShowWelcomeNotice`: a missing profile row just means
@@ -64,6 +66,10 @@ export async function getHasUnseenNotifications(
   }
 
   if (await getUnmarkedDishesNotice(client)) {
+    return true;
+  }
+
+  if (await getMonthlySummaryNotice(client)) {
     return true;
   }
 

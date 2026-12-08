@@ -2427,6 +2427,36 @@ Característica: Flujo completo de usuario en Fresco
   # los prueban tests/db/shopping-list-notice.test.ts y, en el siguiente PR de la historia,
   # los tests de la plantilla y la ruta. Ver docs/workflows/observability.md.
 
+  @notificaciones @resumen-mensual @automatizado
+  # Automatizado: tests/steps/notificaciones.steps.ts (FRESCO-1399).
+  # Depende de la fecha: "el mes pasado" se calcula con el día de la ejecución, y el suelo del aviso
+  # (MONTHLY_SUMMARY_FROM) lo baja .env.ci; contra un despliegue con el valor por defecto (2026-12) no aplica.
+  # El paso siembra un menú completo del mes pasado con todos los platos marcados y deja vistos los demás avisos.
+  Escenario: El resumen del mes que acaba de terminar aparece en el centro de avisos
+    Dado que Laura planificó el mes pasado y aún no ha abierto su resumen
+    Cuando abre Fresco
+    Entonces la campana de /menu ya muestra el punto de avisos sin ver
+    Y el centro de avisos muestra el aviso del resumen del mes pasado con un enlace a su resumen
+
+  @notificaciones @resumen-mensual @automatizado
+  # Automatizado: tests/steps/notificaciones.steps.ts (FRESCO-1399).
+  # Abrir el resumen es lo que apaga el aviso (no tiene botón de cerrar) y el punto de la campana.
+  Escenario: Laura abre su resumen y el aviso se apaga
+    Dado que Laura planificó el mes pasado y aún no ha abierto su resumen
+    Cuando abre el centro de avisos y entra en su resumen del mes pasado
+    Entonces el resumen cuenta 12 platos cocinados y 9 descartados
+    Y el aviso del resumen mensual ya no está en el centro de avisos
+    Y la campana de /menu no muestra el punto
+
+  @notificaciones @resumen-mensual @edge-case @automatizado
+  # Automatizado: tests/steps/notificaciones.steps.ts (FRESCO-1399).
+  # Quien no planificó ningún menú el mes pasado no recibe aviso (la regla la prueba también
+  # tests/db/monthly-summary.test.ts).
+  Escenario: Laura no planificó nada el mes pasado
+    Dado que Laura no planificó ningún menú el mes pasado
+    Cuando abre el centro de avisos
+    Entonces no ve el aviso del resumen mensual
+
   @notificaciones @verificado-manual-2026-08-19 @automatizado
   # Automatizado: tests/steps/notificaciones.steps.ts (FRESCO-355 mini-batch)
   Escenario: Se puede marcar como favorita una receta recomendada directamente desde Notificaciones

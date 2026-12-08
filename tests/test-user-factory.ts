@@ -273,15 +273,44 @@ export async function seedLastWeekCookedHistory(request: APIRequestContext, test
  * the history `seedLastWeekCookedHistory` has always written.
  */
 export async function seedLastWeekMenu(request: APIRequestContext, testUser: TestUser, options: { unmarked: number }): Promise<void> {
+  const lastMonday = mondayOfWeekContaining(new Date());
+  lastMonday.setUTCDate(lastMonday.getUTCDate() - 7);
+  await seedPastMenu(request, testUser, lastMonday, slot => (slot < options.unmarked ? 'pendiente' : 'cocinada'));
+}
+
+/**
+ * FRESCO-1399 — the previous Madrid month, named the way the monthly summary does: `mes` (`YYYY-MM`), `nombre`
+ * («noviembre») and the first Monday inside it, the week that belongs to that month. Computed from the date of the run,
+ * so a scenario about "last month" holds on any day (it needs `MONTHLY_SUMMARY_FROM` below that month, see `.env.ci`).
+ */
+export function previousMadridMonth(now: Date = new Date()): { mes: string, nombre: string, firstMonday: Date } {
+  const [year, month] = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(now).split('-').map(Number);
+  const first = new Date(Date.UTC(year, month - 2, 1));
+  const firstMonday = new Date(first);
+  while (firstMonday.getUTCDay() !== 1) { firstMonday.setUTCDate(firstMonday.getUTCDate() + 1); }
+  return {
+    mes: first.toISOString().slice(0, 7),
+    nombre: new Intl.DateTimeFormat('es-ES', { month: 'long', timeZone: 'UTC' }).format(first),
+    firstMonday,
+  };
+}
+
+/**
+ * FRESCO-1399 — one full menu in the previous Madrid month, every dish marked: the first 12 `cocinada`, the other 9
+ * `descartada`. All marked, so no "Platos sin marcar" notice can light the bell when that week is also last week.
+ */
+export async function seedPreviousMonthMenu(request: APIRequestContext, testUser: TestUser): Promise<void> {
+  await seedPastMenu(request, testUser, previousMadridMonth().firstMonday, slot => (slot < 12 ? 'cocinada' : 'descartada'));
+}
+
+async function seedPastMenu(request: APIRequestContext, testUser: TestUser, monday: Date, estadoOf: (slot: number) => 'pendiente' | 'cocinada' | 'descartada'): Promise<void> {
   const headers = restHeaders(testUser.accessToken);
 
   const recipesRes = await request.get(`${supabaseUrl()}/rest/v1/recipes?select=id&limit=5`, { headers });
   const recipes = await recipesRes.json() as { id: string }[];
   if (recipes.length === 0) { throw new Error('No recipes available in the catalog to seed the fixture.'); }
 
-  const lastMonday = mondayOfWeekContaining(new Date());
-  lastMonday.setUTCDate(lastMonday.getUTCDate() - 7);
-  const semanaIso = isoWeekOf(lastMonday);
+  const semanaIso = isoWeekOf(monday);
   // FRESCO-1219: a 502 from the gateway while writing the history failed a scenario (run 45891399506). Same retry
   // as `seedFullWeekMenu`: a 409 after a retried 5xx means the first attempt was committed (`unique_user_semana`,
   // `unique_slot`), so the plan id is read back and the slots are taken as written.
@@ -290,7 +319,7 @@ export async function seedLastWeekMenu(request: APIRequestContext, testUser: Tes
     data: {
       user_id: testUser.id,
       semana_iso: semanaIso,
-      fecha_inicio: lastMonday.toISOString().slice(0, 10),
+      fecha_inicio: monday.toISOString().slice(0, 10),
       advertencias: [],
     },
   }));
@@ -316,7 +345,7 @@ export async function seedLastWeekMenu(request: APIRequestContext, testUser: Tes
     recipe_id: recipes[dIdx % recipes.length].id,
     dia,
     tipo_plato: tipo,
-    estado: (dIdx * TIPOS.length + tIdx < options.unmarked ? 'pendiente' : 'cocinada'),
+    estado: estadoOf(dIdx * TIPOS.length + tIdx),
   })));
   const { res: seedRes, retried: seedRetried } = await sendSeedRequest(async () => request.post(`${supabaseUrl()}/rest/v1/meal_plan_recipes`, { headers: serviceRoleHeaders(), data: lastWeekSlots }));
   if (!seedRes.ok() && !(seedRetried && seedRes.status() === 409)) { throw new Error(`Failed to seed last week's history: ${seedRes.status()} ${await seedRes.text()}`); }

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { ArrowLeft, Bell, PartyPopper } from 'lucide-react';
 import Link from 'next/link';
+import { MonthlySummaryNotice } from '@/components/notifications/monthly-summary-notice';
 import { PaymentFailedNotice } from '@/components/notifications/payment-failed-notice';
 import { RecommendedRecipesNotice } from '@/components/notifications/recommended-recipes-notice';
 import { RoutesNotice } from '@/components/notifications/routes-notice';
@@ -10,6 +11,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { getFavoriteRecipeIds } from '@/lib/api/favorites';
+import { getMonthlySummaryNotice } from '@/lib/api/monthly-summary';
 import { getLatestAvailableRecipes } from '@/lib/api/recipes';
 import { getPaymentFailedAt, getShoppingNotice, getShouldShowRoutesNotice, getShouldShowWelcomeNotice, getUnmarkedDishesNotice, getUserPlan, isPaymentFailedAlertActive, markNewRecipesSeen, markWelcomeNoticeSeen } from '@/lib/api/user-profile';
 import { getAuthUser } from '@/lib/auth/current-user';
@@ -44,7 +46,7 @@ export default async function NotificationsPage() {
   // read failure hides the notice rather than crashing the page — worst case
   // it shows once more on a later visit, never breaks navigation.
   let recommendationsFailed = false;
-  const [plan, paymentFailedAt, showWelcome, showRoutes, shoppingNotice, unmarkedDishesNotice, recommendedRecipes, favoriteRecipeIds] = await Promise.all([
+  const [plan, paymentFailedAt, showWelcome, showRoutes, shoppingNotice, unmarkedDishesNotice, monthlySummaryNotice, recommendedRecipes, favoriteRecipeIds] = await Promise.all([
     getUserPlan(supabase, user?.id).catch((error) => {
       // Same conservative-default judgment call as `/profile`'s read: a real
       // read failure defaults to 'free' (hides the payment-failed notice)
@@ -74,6 +76,11 @@ export default async function NotificationsPage() {
     getUnmarkedDishesNotice(supabase).catch((error) => {
       // FRESCO-1398: same conservative default: a failed read hides the card.
       console.error('[/notifications] getUnmarkedDishesNotice failed, defaulting to hidden', error);
+      return null;
+    }),
+    getMonthlySummaryNotice(supabase).catch((error) => {
+      // FRESCO-1399: same conservative default: a failed read hides the card.
+      console.error('[/notifications] getMonthlySummaryNotice failed, defaulting to hidden', error);
       return null;
     }),
     getLatestAvailableRecipes(supabase, { userId: user?.id, limit: RECOMMENDED_RECIPES_LIMIT }).catch((error) => {
@@ -141,6 +148,9 @@ export default async function NotificationsPage() {
 
       {showRoutes && <RoutesNotice />}
 
+      {/* FRESCO-1399: from day 1 of a month until the summary of the month that ended is opened (no close button). */}
+      {monthlySummaryNotice && <MonthlySummaryNotice mes={monthlySummaryNotice.mes} />}
+
       {/* FRESCO-1397: the day after the menu is created, until something is ticked, the week ends or it is closed. */}
       {shoppingNotice && <ShoppingNotice semanaIso={shoppingNotice.semanaIso} />}
 
@@ -149,7 +159,7 @@ export default async function NotificationsPage() {
 
       <RecommendedRecipesNotice recipes={recommendedRecipes} favoriteRecipeIds={favoriteRecipeIds} />
 
-      {!showPaymentFailed && !showWelcome && !showRoutes && !shoppingNotice && !unmarkedDishesNotice && recommendedRecipes.length === 0 && (
+      {!showPaymentFailed && !showWelcome && !showRoutes && !shoppingNotice && !unmarkedDishesNotice && !monthlySummaryNotice && recommendedRecipes.length === 0 && (
         <EmptyState
           className="mt-6"
           data-testid="notifications_empty_state"
