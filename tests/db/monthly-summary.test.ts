@@ -231,7 +231,8 @@ describe.skipIf(!(RUN && reachable))('monthly summary (real DB)', () => {
   });
 
   describe('the month it is asked for', () => {
-    test.each(['2099-13', '2099-00', '2099-3', 'marzo', '2099-03-01', ''])('the month "%s" is refused', async (month) => {
+    // '0000-01' passes the format check but is not a date (there is no year 0): refused as a 4xx. ('9999-12' is a valid date and answers an empty month.)
+    test.each(['2099-13', '2099-00', '2099-3', 'marzo', '2099-03-01', '', '0000-01'])('the month "%s" is refused', async (month) => {
       const laura = await ctx.createUser();
 
       const res = await rpc('get_monthly_summary', { p_month: month }, { token: laura.token });
@@ -319,13 +320,12 @@ describe.skipIf(!(RUN && reachable))('monthly summary notice (real DB)', () => {
       expect(await noticeFor(laura, '2000-01')).toHaveLength(1);
     });
 
-    test('with no argument the floor is a default, and the call is accepted', async () => {
+    test('with no argument the floor is the shipped default 2026-12, whatever today is', async () => {
       const laura = await ctx.createUser();
       await planIn(laura, PREVIOUS_MONTH);
 
-      const res = await rpc('get_monthly_summary_notice', {}, { token: laura.token });
-
-      expect(res.status).toBe(200);
+      // Pinned against the explicit floor, so the test holds before and after 1 January 2027.
+      expect(await noticeFor(laura)).toEqual(await noticeFor(laura, '2026-12'));
     });
   });
 
