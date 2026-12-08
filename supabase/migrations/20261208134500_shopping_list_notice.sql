@@ -20,7 +20,18 @@
 -- person opens it). A list with a ticked item does not. "Compra realizada" deletes the ticked items, which
 -- would make a half-bought list look untouched again, so the first tick is remembered in
 -- `shopping_lists.primer_tachado_at`, set by a trigger on every write path of `items`, and never cleared.
--- A list that was ticked before this migration has no mark, so the check reads the items too.
+-- A list that was ticked before this migration has no mark, so the check reads the items too, and the trigger
+-- also looks at the items being replaced: pressing "Compra realizada" on such a list still leaves the mark.
+-- A list already ticked and cleared before this migration cannot be recovered (nothing says it was ticked).
+--
+-- Accepted trade-offs (clean-context review, 2026-12-08):
+--   - The email window is 25 hours wide (23 to 48 hours old). A day on which the weekly cap holds or the job
+--     fails loses that menu's email for good; the notice in the centre is not lost. Unlike `inactive_5d` there
+--     is no catch-up: the story says "the day after".
+--   - Deleting a menu and making it again creates a new plan and a new list, so ticks of the old list do not
+--     carry over and the notice can show again 23 hours after the remake (closing and the email stay tied to
+--     the week, so they do not repeat).
+--   - With two menus that qualify the later week is shown; closing it shows the earlier one next.
 --
 -- Authorization (rpc-authorization.md section 4):
 --   - get_shopping_notice() is SECURITY INVOKER with no identity parameter. It reads auth.uid() and the
@@ -43,7 +54,7 @@ comment on table public.notice_deliveries is
 -- The week whose "Hacer la compra" notice the person closed. One value: closing a newer week replaces it.
 alter table public.user_profiles
   add column aviso_compra_descartado_semana text
-    constraint user_profiles_aviso_compra_semana_format check (aviso_compra_descartado_semana ~ '^[0-9]{4}-W[0-9]{2}$');
+    constraint user_profiles_aviso_compra_semana_format check (aviso_compra_descartado_semana ~ '^[0-9]{4}-W(0[1-9]|[1-4][0-9]|5[0-3])$');
 
 comment on column public.user_profiles.aviso_compra_descartado_semana is
   'FRESCO-1397: the ISO week whose "Hacer la compra" notice the person closed; null = none closed. Written by the person under their own session, like aviso_rutas_descartado: the most they can do is hide their own notice.';
@@ -63,7 +74,11 @@ set search_path = public, pg_temp
 as $$
 begin
   if new.primer_tachado_at is null
-     and jsonb_path_exists(new.items, '$[*].items[*] ? (@.comprado == true)') then
+     and (
+       jsonb_path_exists(new.items, '$[*].items[*] ? (@.comprado == true)')
+       -- The items being replaced: "Compra realizada" writes a list with no ticks over one that had them.
+       or (tg_op = 'UPDATE' and jsonb_path_exists(old.items, '$[*].items[*] ? (@.comprado == true)'))
+     ) then
     new.primer_tachado_at := now();
   end if;
   return new;

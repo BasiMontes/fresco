@@ -167,6 +167,73 @@ describe.skipIf(!(RUN && reachable))('shopping list notice (real DB)', () => {
       expect(await noticeFor(laura)).toEqual([]);
     });
 
+    test('the last day of the week still has the notice and the Monday after does not (Madrid calendar)', async () => {
+      const madridToday = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Madrid' });
+      const daysAgo = (n: number): string => new Date(Date.parse(`${madridToday}T12:00:00Z`) - n * DAY).toISOString().slice(0, 10);
+
+      // fecha_inicio is the Monday: 6 days ago means today is that week's Sunday, 7 days ago means it ended.
+      const lastDay = await lauraWithEmails();
+      await seedMenu(lastDay, { week: { semanaIso: '2025-W20', fechaInicio: daysAgo(6) }, hoursOld: 25 });
+      expect(await noticeFor(lastDay)).toHaveLength(1);
+      expect(await recipientFor(lastDay)).toHaveLength(1);
+
+      const ended = await lauraWithEmails();
+      await seedMenu(ended, { week: { semanaIso: '2025-W21', fechaInicio: daysAgo(7) }, hoursOld: 25 });
+      expect(await noticeFor(ended)).toEqual([]);
+      expect(await recipientFor(ended)).toEqual([]);
+    });
+
+    test('the first tick is remembered by the list itself, however the items are written', async () => {
+      const markOf = async (user: DbTestUser, listId: string): Promise<string | null> =>
+        ((await rest('shopping_lists', { token: user.token, query: `id=eq.${listId}&select=primer_tachado_at` })).body as { primer_tachado_at: string | null }[])[0].primer_tachado_at;
+
+      const laura = await ctx.createUser();
+      const unticked = await seedMenu(laura, { week: farWeek(10), hoursOld: 25 });
+      const listId = await seedShoppingList(laura, unticked.id, UNTICKED);
+      expect(await markOf(laura, listId)).toBeNull();
+
+      await tick(laura, listId);
+      expect(await markOf(laura, listId)).not.toBeNull();
+
+      const insertedTicked = await seedMenu(laura, { week: farWeek(11), hoursOld: 25 });
+      expect(await markOf(laura, await seedShoppingList(laura, insertedTicked.id, TICKED))).not.toBeNull();
+
+      const patched = await seedMenu(laura, { week: farWeek(12), hoursOld: 25 });
+      const patchedList = await seedShoppingList(laura, patched.id, UNTICKED);
+      const write = await rest('shopping_lists', { method: 'PATCH', token: laura.token, query: `id=eq.${patchedList}`, prefer: 'return=minimal', body: { items: TICKED } });
+      expect(write.status).toBeLessThan(300);
+      expect(await markOf(laura, patchedList)).not.toBeNull();
+    });
+
+    test('"Compra realizada" on a list ticked before the mark existed still leaves the mark', async () => {
+      const laura = await ctx.createUser();
+      const menu = await seedMenu(laura, { hoursOld: 25 });
+      const listId = await seedShoppingList(laura, menu.id, TICKED);
+      const unmark = await rest('shopping_lists', { method: 'PATCH', token: laura.token, query: `id=eq.${listId}`, prefer: 'return=minimal', body: { primer_tachado_at: null } });
+      expect(unmark.status).toBeLessThan(300);
+
+      const cleared = await rpc('jsonb_clear_comprados', { p_list_id: listId }, { token: laura.token });
+      expect(cleared.status).toBe(204);
+
+      expect(await noticeFor(laura)).toEqual([]);
+    });
+
+    test('lists with odd items never count as ticked and never raise an error', async () => {
+      const shapes: unknown[][] = [
+        [],
+        [{ nombre: 'Sin items', orden: 1 }],
+        [{ nombre: 'Nulo', orden: 1, items: [{ nombre: 'Tomate', comprado: null }] }],
+        [{ nombre: 'Texto', orden: 1, items: [{ nombre: 'Tomate', comprado: 'true' }] }],
+      ];
+      for (const [index, items] of shapes.entries()) {
+        const laura = await ctx.createUser();
+        const menu = await seedMenu(laura, { hoursOld: 25 });
+        await seedShoppingList(laura, menu.id, items);
+
+        expect(await noticeFor(laura), `shape ${index}`).toHaveLength(1);
+      }
+    });
+
     test('it lasts until the week is over, and not after', async () => {
       const laura = await ctx.createUser();
       await seedMenu(laura, { week: OVER_WEEK, hoursOld: 25 });
