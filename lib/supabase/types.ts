@@ -1299,6 +1299,15 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      get_inactive_user_email_recipients: {
+        Args: never
+        Returns: {
+          email: string
+          semana_iso: string
+          token: string
+          user_id: string
+        }[]
+      }
       get_monday_plan_email_recipients: {
         Args: never
         Returns: {
