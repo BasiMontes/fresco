@@ -724,6 +724,7 @@ export type Database = {
           id: string
           items: Json
           meal_plan_id: string
+          primer_tachado_at: string | null
           updated_at: string
           user_id: string
         }
@@ -735,6 +736,7 @@ export type Database = {
           id?: string
           items?: Json
           meal_plan_id: string
+          primer_tachado_at?: string | null
           updated_at?: string
           user_id: string
         }
@@ -746,6 +748,7 @@ export type Database = {
           id?: string
           items?: Json
           meal_plan_id?: string
+          primer_tachado_at?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -1007,6 +1010,7 @@ export type Database = {
           analytics_consent_at: string | null
           analytics_consent_version: string | null
           aviso_bienvenida_visto: boolean
+          aviso_compra_descartado_semana: string | null
           aviso_recetas_visto_at: string
           aviso_rutas_descartado: boolean
           cocinas_favoritas: Database["public"]["Enums"]["tipo_cocina"][]
@@ -1055,6 +1059,7 @@ export type Database = {
           analytics_consent_at?: string | null
           analytics_consent_version?: string | null
           aviso_bienvenida_visto?: boolean
+          aviso_compra_descartado_semana?: string | null
           aviso_recetas_visto_at?: string
           aviso_rutas_descartado?: boolean
           cocinas_favoritas?: Database["public"]["Enums"]["tipo_cocina"][]
@@ -1103,6 +1108,7 @@ export type Database = {
           analytics_consent_at?: string | null
           analytics_consent_version?: string | null
           aviso_bienvenida_visto?: boolean
+          aviso_compra_descartado_semana?: string | null
           aviso_recetas_visto_at?: string
           aviso_rutas_descartado?: boolean
           cocinas_favoritas?: Database["public"]["Enums"]["tipo_cocina"][]
@@ -1389,6 +1395,22 @@ export type Database = {
       grant_guest_email_change: {
         Args: { p_user_id: string }
         Returns: undefined
+      }
+      get_shopping_notice: {
+        Args: never
+        Returns: {
+          meal_plan_id: string
+          semana_iso: string
+        }[]
+      }
+      get_shopping_reminder_email_recipients: {
+        Args: never
+        Returns: {
+          email: string
+          semana_iso: string
+          token: string
+          user_id: string
+        }[]
       }
       has_unseen_new_recipes: { Args: never; Returns: boolean }
       jsonb_add_item: {
