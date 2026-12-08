@@ -48,6 +48,8 @@ export interface Recipient {
 export interface NoticeEmailLinks {
   /** Absolute URL of `/menu`. */
   menuUrl: string
+  /** Absolute URL the notice's own button opens: `/menu` unless the notice passes `buttonPath` (FRESCO-1397). */
+  buttonUrl: string
   /** Absolute URL of `/baja-avisos` carrying the person's unsubscribe token (FRESCO-1392). */
   unsubscribeUrl: string
 }
@@ -59,8 +61,13 @@ export interface NoticeEmailPassOptions {
   subject: string
   /** Reads the people to email: the database function of this notice. */
   readRecipients: () => PromiseLike<{ data: Recipient[] | null, error: unknown }>
-  /** The HTML of the email, from the two links every notice email carries. */
+  /** The HTML of the email, from the links every notice email carries. */
   render: (links: NoticeEmailLinks) => string
+  /**
+   * The path (and query) the notice's button opens for one recipient, joined to `appUrl`. Left out, the button
+   * opens `/menu`, as the Monday and the five-days emails do. The shopping notice opens the list of the menu's week.
+   */
+  buttonPath?: (recipient: Recipient) => string
   send: (message: { to: string, subject: string, html: string }) => Promise<void>
   /** Base URL of the app for the links (`resolveAppUrl()`). */
   appUrl: string
@@ -95,7 +102,7 @@ function countFailure(state: PassState, kind: string): void {
   state.failures[kind] = (state.failures[kind] ?? 0) + 1;
 }
 
-async function emailOne(recipient: Recipient, { supabase, send, appUrl, notice, subject, render, state }: NoticeEmailPassOptions & { state: PassState }): Promise<NoticeEmailOutcome> {
+async function emailOne(recipient: Recipient, { supabase, send, appUrl, notice, subject, render, buttonPath, state }: NoticeEmailPassOptions & { state: PassState }): Promise<NoticeEmailOutcome> {
   const { data: claimId, error: claimError } = await supabase.rpc('claim_notice_email', {
     p_user_id: recipient.user_id,
     p_notice: notice,
@@ -116,6 +123,7 @@ async function emailOne(recipient: Recipient, { supabase, send, appUrl, notice, 
       subject,
       html: render({
         menuUrl: `${appUrl}/menu`,
+        buttonUrl: `${appUrl}${buttonPath?.(recipient) ?? '/menu'}`,
         unsubscribeUrl: `${appUrl}/baja-avisos?token=${encodeURIComponent(recipient.token)}`,
       }),
     });
