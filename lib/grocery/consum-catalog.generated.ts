@@ -13,7 +13,7 @@ export interface ConsumMatch {
 }
 
 /** When these prices were observed (FRESCO-1177): the age rules read it. */
-export const CONSUM_CATALOG_FECHA = '2026-12-03T06:55:57.964Z';
+export const CONSUM_CATALOG_FECHA = '2026-12-09T20:33:53.587Z';
 
 /** Real Consum pack size + price, keyed by the same normalized canonical key as RETAIL_PACK_OVERRIDE. */
 export const CONSUM_CATALOG_MATCH: Record<string, ConsumMatch> = {
@@ -73,7 +73,7 @@ export const CONSUM_CATALOG_MATCH: Record<string, ConsumMatch> = {
   "langostinos": {"envaseVenta":{"cantidad":500,"unidad":"g"},"precioConsum":{"precio":6.49},"url":"https://tienda.consum.es/es/p/langostinos-coc-rodolfo/7458180"},
   "leche": {"envaseVenta":{"cantidad":1000,"unidad":"ml"},"precioConsum":{"precio":0.96},"url":"https://tienda.consum.es/es/p/leche-entera-brik/7080596"},
   "lentejas": {"envaseVenta":{"cantidad":1000,"unidad":"g"},"precioConsum":{"precio":2.05},"url":"https://tienda.consum.es/es/p/lentejas-paquete/7316784"},
-  "magro de cerdo": {"envaseVenta":{"cantidad":220,"unidad":"g"},"precioConsum":{"precio":2.47},"url":"https://tienda.consum.es/es/p/magro-de-cerdo-lata/7044949"},
+  "magro de cerdo": {"envaseVenta":{"cantidad":220,"unidad":"g"},"precioConsum":{"precio":2.75},"url":"https://tienda.consum.es/es/p/magro-de-cerdo-lata/7220700"},
   "mantequilla": {"envaseVenta":{"cantidad":250,"unidad":"g"},"precioConsum":{"precio":2.05},"url":"https://tienda.consum.es/es/p/mantequilla-pastilla/7104599"},
   "merluza": {"envaseVenta":{"cantidad":360,"unidad":"g"},"precioConsum":{"precio":4.12},"url":"https://tienda.consum.es/es/p/rodaja-de-merluza-cabo/7439441"},
   "miel": {"envaseVenta":{"cantidad":250,"unidad":"g"},"precioConsum":{"precio":4.89},"url":"https://tienda.consum.es/es/p/miel-con-jalea-real/7479546"},
