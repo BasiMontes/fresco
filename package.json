@@ -161,7 +161,7 @@
     "dompurify": "^3.5.1",
     "katex": "^0.18.2",
     "nanoid": "^3.3.19",
-    "postcss": "^8.5.34",
+    "postcss": "$postcss",
     "source-map-js": "^1.2.2",
     "ws": "^8.23.1",
     "yaml": "^2.9.1"
