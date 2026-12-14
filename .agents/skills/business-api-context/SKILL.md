@@ -49,7 +49,8 @@ One aspect of the product: **its API as a business surface**. How a caller authe
 
 ## Rules (judgment, dated)
 
-_(none yet: each rule carries `YYYY-MM-DD · rule · measured: how`)_
+- 2026-12-14 · A change to a notice email touches `auth-model` (cron row), `route-groups`, `integrations` and `journey-notice-emails` together: load all four before briefing it · measured: FRESCO-1393, 1394 and 1397 each touched a cron route, a schedule migration, the email libraries and the heartbeat job list (`git log --name-only` over their commits).
+- 2026-12-14 · Counts in this map (nine Edge Functions, eight heartbeat jobs, seven journeys) go stale first: recount from `supabase/functions` and `JOB_STALE_AFTER_HOURS` before quoting them · measured: "five jobs" was off by three after three PRs.
 
 ## Not here
 

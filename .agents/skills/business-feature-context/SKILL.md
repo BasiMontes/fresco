@@ -50,7 +50,8 @@ One aspect of the product: **its features as a user meets them**. Which features
 
 ## Rules (judgment, dated)
 
-- 2026-10-30 · The old markdown feature map's behavioural claims are not trusted: code wins · measured: the 2026-10-14 file said CSP Report-Only, accent-sensitive search and one monitored job; the code showed an enforcing nonce CSP (`proxy.ts`), `unaccent` search (`20261017220000`) and five monitored jobs (`lib/jobs/heartbeat.ts`).
+- 2026-10-30 · The old markdown feature map's behavioural claims are not trusted: code wins · measured: the 2026-10-14 file said CSP Report-Only, accent-sensitive search and one monitored job; the code showed an enforcing nonce CSP (`proxy.ts`), `unaccent` search (`20261017220000`) and five monitored jobs (`lib/jobs/heartbeat.ts`; eight by 2026-12-14, see the next rule).
+- 2026-12-14 · Counts in `overview` (pages, route handlers, migrations, workflows, ADR range, monitored jobs) are derived at refresh time with a command, never carried over from the old text · measured: the workflow count was 21 in the text and 24 in the repository, and the monitored jobs were five in the text and eight in the code (`lib/jobs/heartbeat.ts`).
 
 ## Not here
 
