@@ -14,8 +14,12 @@ Full product context: [`.context/PRD/`](.context/PRD/) ·
 business model: [`.context/business/`](.context/business/) ·
 target user: Laura, the exhausted planner ([`.context/PRD/user-personas.md`](.context/PRD/user-personas.md)).
 
-Brand guide: [view it rendered](https://htmlpreview.github.io/?https://github.com/BasiMontes/fresco/blob/main/docs/brand/index.html) ·
-brand video: [fresco-pro.vercel.app](https://fresco-pro.vercel.app/).
+Brand guide: [source](docs/brand/index.html) ·
+[view it rendered](https://htmlpreview.github.io/?https://github.com/BasiMontes/fresco/blob/main/docs/brand/index.html).
+
+Brand video (click to play, [`public/video/fresco-brand.mp4`](public/video/fresco-brand.mp4)):
+
+[![Fresco brand video](public/video/fresco-brand-poster.webp)](public/video/fresco-brand.mp4)
 
 ---
 
