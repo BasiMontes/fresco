@@ -48,3 +48,16 @@ We will keep ADR-0060 as written except decision 4, which changes in two ways, s
 - Cards FRESCO-1381 (measurements), FRESCO-1382 (carry), FRESCO-1383 (repeat); PRs #1176 and #1177.
 - `.agents/hooks/personality-reinject.mjs` (`routeLines`, `pendingRouteReminder`, `normalizeRouteRecord`, `MAX_ROUTE_REMINDERS`, `ROUTE_REMIND_AGAIN_AFTER`), `cli/lib/instruction-router.test.ts`.
 - ADR-0060 (decision 4, amended here), ADR-0056 (`instructions:audit`), `scripts/lib/instructions-audit.ts`.
+
+---
+
+## Update (2026-12-14): early review, both changes stay
+
+The founder closed the review early, on 2026-12-14, nine days before the review date, and kept both changes.
+
+- **Window.** Transcripts of the primary checkout from 2026-12-03 13:29 (+01:00), when the hook with both changes reached this checkout (reflog and file date). One machine, one checkout, no control group.
+- **Result.** `bun run instructions:audit --days 11`: 150 binding routes, global recall **88.7%** (129 read in turn, 4 already read, 17 missed), above the 80.1% baseline and below the 90% target. A turn-level count over the same transcripts with the same turn model gives 158 routes, 89.2%.
+- **Exit rule.** Not triggered: recall is above the baseline, so X2 stays at `MAX_ROUTE_REMINDERS` 2 and the carry stays.
+- **Cost and benefit of X2.** 32 `ROUTE-PENDING:` lines for 158 routes (0.20 per route), of which 5 are second reminders in 5 turns (0.03 per route). 4 routes were pending when a second reminder fired, 2 were read after it and 2 were missed. That sample is too small to separate X2 from chance, and there is no window with only the carry.
+- **Not verified.** The 30-routes-in-queued-turns condition for an early review could not be checked: the definition of a turn with a queued message behind the 28.6% figure is not written down, and three definitions tried here give 5, 89 and 88 routes. The 28.6% itself could not be reproduced. The founder closed the review anyway.
+- **What stays open.** The 1.3 points to the 90% target. All 17 misses are in turns without a queued human message, so the hook change cannot reach them; the weakest sections are `agent-harnesses.md` (66.7%), `agent-context-map.md` and `agent-skills-and-mcps.md` (75.0%) and `agent-project.md` (77.8%). That work stays in FRESCO-1381.
