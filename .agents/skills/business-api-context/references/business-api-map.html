@@ -54,11 +54,23 @@ svg .div{stroke:var(--ink);stroke-opacity:.2;stroke-width:1}
 svg .frame{fill:var(--wash);stroke:var(--wash-line);stroke-width:1}
 svg .frame-tab{stroke:var(--wash-line);stroke-width:1}
 svg .mk-muted{fill:var(--muted)}svg .mk-accent{fill:var(--accent)}svg .mk-link{fill:var(--link)}svg .mk-open{stroke:var(--muted);stroke-width:1.2}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.lang-toggle{display:inline-flex;border:1px solid var(--rule-solid);border-radius:4px;overflow:hidden}
+.lang-toggle[hidden]{display:none}
+.lang-toggle button{font:500 .7rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--muted);background:transparent;border:0;padding:.6rem .85rem;min-height:28px;cursor:pointer}
+.lang-toggle button+button{border-left:1px solid var(--rule-solid)}
+.lang-toggle button:hover{color:var(--ink)}
+.lang-toggle button[aria-pressed="true"]{background:var(--accent);color:var(--paper)}
+.lang-toggle button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+@media print{.lang-toggle{display:none}}
 </style>
 </head>
 <body>
 <main>
+<div class="topbar">
 <p class="eyebrow">business-api-context · generated 2026-12-14 · code at 6294cbf6</p>
+<div class="lang-toggle" role="group" aria-label="Language" hidden><button type="button" data-lang="en" lang="en" title="English" aria-pressed="true">EN</button><button type="button" data-lang="es" lang="es" title="Espa&ntilde;ol" aria-pressed="false">ES</button></div>
+</div>
 <h1>Business API map: Fresco</h1>
 <p class="lede">What the API lets the business do, who may call it, the journeys that matter and what sits behind them. Business-first, not an endpoint catalog.</p>
 <section id="overview" data-sources="app/api/,supabase/functions/,supabase/config.toml,proxy.ts,lib/api/,lib/client-api/,.context/PRD/user-journeys.md,.context/ADR/ADR-0001-behavioral-learning-moat.md,.context/ADR/ADR-0005-deterministic-menu-slot-selection.md,.context/ADR/ADR-0071-pro-soft-preferences-amend-the-moat.md,app/api/profile/notice-emails/route.ts,app/api/notice-emails/unsubscribe/route.ts,app/api/cron/" data-updated="2026-12-14" data-migrated-from=".context/business/business-api-map.md">
@@ -70,8 +82,8 @@ svg .mk-muted{fill:var(--muted)}svg .mk-accent{fill:var(--accent)}svg .mk-link{f
 <figure data-diagram="architecture" data-for="overview">
 <div class="diagram-container">
 <svg viewBox="0 0 960 448" width="960" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="api-overview-title api-overview-desc">
-<title id="api-overview-title">API surfaces of Fresco</title>
-<desc id="api-overview-desc">Overview of the three API surfaces (route handlers, Edge Functions, direct Supabase calls) between the browser and one Supabase project, with Stripe, email and telemetry at the edge.</desc>
+<title id="api-overview-title" data-es="Superficies de API de Fresco">API surfaces of Fresco</title>
+<desc id="api-overview-desc" data-es="Resumen de las tres superficies de API (route handlers, Edge Functions y llamadas directas a Supabase) entre el navegador y un único proyecto de Supabase, con Stripe, correo y telemetría en el borde.">Overview of the three API surfaces (route handlers, Edge Functions, direct Supabase calls) between the browser and one Supabase project, with Stripe, email and telemetry at the edge.</desc>
 <defs>
 <marker id="api-overview-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk-muted" points="0 0, 8 3, 0 6"/></marker>
 <marker id="api-overview-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk-accent" points="0 0, 8 3, 0 6"/></marker>
@@ -81,66 +93,66 @@ svg .mk-muted{fill:var(--muted)}svg .mk-accent{fill:var(--accent)}svg .mk-link{f
 <rect width="100%" height="100%" class="bg"/>
 
 <line x1="296" y1="92" x2="296" y2="156" class="ln-muted" marker-end="url(#api-overview-arrow)"/>
-<rect x="304" y="118" width="72" height="12" rx="2" class="mask"/><text x="340" y="127" class="lbl" text-anchor="middle">BEARER JWT</text>
+<rect x="304" y="118" width="72" height="12" rx="2" class="mask"/><text x="340" y="127" class="lbl" text-anchor="middle" data-es="BEARER JWT">BEARER JWT</text>
 <line x1="480" y1="92" x2="480" y2="156" class="ln-muted" marker-end="url(#api-overview-arrow)"/>
-<rect x="488" y="118" width="96" height="12" rx="2" class="mask"/><text x="536" y="127" class="lbl" text-anchor="middle">ANON KEY + JWT</text>
+<rect x="488" y="118" width="96" height="12" rx="2" class="mask"/><text x="536" y="127" class="lbl" text-anchor="middle" data-es="CLAVE ANON + JWT">ANON KEY + JWT</text>
 <line x1="664" y1="92" x2="664" y2="156" class="ln-muted" marker-end="url(#api-overview-arrow)"/>
-<rect x="672" y="118" width="96" height="12" rx="2" class="mask"/><text x="720" y="127" class="lbl" text-anchor="middle">SESSION COOKIE</text>
+<rect x="672" y="118" width="96" height="12" rx="2" class="mask"/><text x="720" y="127" class="lbl" text-anchor="middle" data-es="COOKIE DE SESIÓN">SESSION COOKIE</text>
 <line x1="270" y1="232" x2="270" y2="296" class="ln-muted" marker-end="url(#api-overview-arrow)"/>
 <line x1="480" y1="232" x2="480" y2="296" class="ln-muted" marker-end="url(#api-overview-arrow)"/>
-<rect x="488" y="258" width="32" height="12" rx="2" class="mask"/><text x="504" y="267" class="lbl" text-anchor="middle">RLS</text>
+<rect x="488" y="258" width="32" height="12" rx="2" class="mask"/><text x="504" y="267" class="lbl" text-anchor="middle" data-es="RLS">RLS</text>
 <line x1="640" y1="232" x2="640" y2="296" class="ln-muted" marker-end="url(#api-overview-arrow)"/>
 <line x1="330" y1="296" x2="330" y2="232" class="ln-muted" stroke-dasharray="5,4" marker-end="url(#api-overview-arrow-open)"/>
-<rect x="338" y="258" width="36" height="12" rx="2" class="mask"/><text x="356" y="267" class="lbl" text-anchor="middle">CRON</text>
+<rect x="338" y="258" width="36" height="12" rx="2" class="mask"/><text x="356" y="267" class="lbl" text-anchor="middle" data-es="CRON">CRON</text>
 <line x1="700" y1="296" x2="700" y2="232" class="ln-muted" stroke-dasharray="5,4" marker-end="url(#api-overview-arrow-open)"/>
-<rect x="708" y="258" width="36" height="12" rx="2" class="mask"/><text x="726" y="267" class="lbl" text-anchor="middle">CRON</text>
+<rect x="708" y="258" width="36" height="12" rx="2" class="mask"/><text x="726" y="267" class="lbl" text-anchor="middle" data-es="CRON">CRON</text>
 <line x1="224" y1="194" x2="184" y2="194" class="ln-link" marker-end="url(#api-overview-arrow-link)"/>
 <line x1="736" y1="194" x2="776" y2="194" class="ln-link" marker-end="url(#api-overview-arrow-link)"/>
 <rect x="40" y="32" width="880" height="60" rx="6" class="mask"/>
 <rect x="40" y="32" width="880" height="60" rx="6" class="n-input"/>
-<text x="480" y="58" class="nn" text-anchor="middle">Browser: Next.js app on Vercel</text>
-<text x="480" y="74" class="sl" text-anchor="middle">server components, client components, service worker for web push</text>
+<text x="480" y="58" class="nn" text-anchor="middle" data-es="Navegador: app Next.js en Vercel">Browser: Next.js app on Vercel</text>
+<text x="480" y="74" class="sl" text-anchor="middle" data-es="server components, client components, service worker para web push">server components, client components, service worker for web push</text>
 <rect x="40" y="156" width="144" height="76" rx="6" class="mask"/>
 <rect x="40" y="156" width="144" height="76" rx="6" class="n-external"/>
-<text x="112" y="182" class="nn" text-anchor="middle">PostHog · Sentry</text>
-<text x="112" y="198" class="sl" text-anchor="middle">Web Push services</text>
-<text x="112" y="212" class="sl" text-anchor="middle">Stripe (delete-account)</text>
+<text x="112" y="182" class="nn" text-anchor="middle" data-es="PostHog · Sentry">PostHog · Sentry</text>
+<text x="112" y="198" class="sl" text-anchor="middle" data-es="Servicios Web Push">Web Push services</text>
+<text x="112" y="212" class="sl" text-anchor="middle" data-es="Stripe (delete-account)">Stripe (delete-account)</text>
 <rect x="224" y="156" width="144" height="76" rx="6" class="mask"/>
 <rect x="224" y="156" width="144" height="76" rx="6" class="n-backend"/>
-<text x="296" y="182" class="nn" text-anchor="middle">Edge Functions</text>
-<text x="296" y="198" class="sl" text-anchor="middle">supabase/functions/</text>
-<text x="296" y="212" class="sl" text-anchor="middle">Deno · 9 functions</text>
+<text x="296" y="182" class="nn" text-anchor="middle" data-es="Edge Functions">Edge Functions</text>
+<text x="296" y="198" class="sl" text-anchor="middle" data-es="supabase/functions/">supabase/functions/</text>
+<text x="296" y="212" class="sl" text-anchor="middle" data-es="Deno · 9 funciones">Deno · 9 functions</text>
 <rect x="408" y="156" width="144" height="76" rx="6" class="mask"/>
 <rect x="408" y="156" width="144" height="76" rx="6" class="n-backend"/>
-<text x="480" y="182" class="nn" text-anchor="middle">Supabase direct</text>
-<text x="480" y="198" class="sl" text-anchor="middle">PostgREST · RPC</text>
-<text x="480" y="212" class="sl" text-anchor="middle">Auth API · RLS</text>
+<text x="480" y="182" class="nn" text-anchor="middle" data-es="Supabase directo">Supabase direct</text>
+<text x="480" y="198" class="sl" text-anchor="middle" data-es="PostgREST · RPC">PostgREST · RPC</text>
+<text x="480" y="212" class="sl" text-anchor="middle" data-es="Auth API · RLS">Auth API · RLS</text>
 <rect x="592" y="156" width="144" height="76" rx="6" class="mask"/>
 <rect x="592" y="156" width="144" height="76" rx="6" class="n-backend"/>
-<text x="664" y="182" class="nn" text-anchor="middle">Route handlers</text>
-<text x="664" y="198" class="sl" text-anchor="middle">app/api/** · /auth</text>
-<text x="664" y="212" class="sl" text-anchor="middle">Node on Vercel</text>
+<text x="664" y="182" class="nn" text-anchor="middle" data-es="Route handlers">Route handlers</text>
+<text x="664" y="198" class="sl" text-anchor="middle" data-es="app/api/** · /auth">app/api/** · /auth</text>
+<text x="664" y="212" class="sl" text-anchor="middle" data-es="Node en Vercel">Node on Vercel</text>
 <rect x="776" y="156" width="144" height="76" rx="6" class="mask"/>
 <rect x="776" y="156" width="144" height="76" rx="6" class="n-external"/>
-<text x="848" y="182" class="nn" text-anchor="middle">Stripe · Email</text>
-<text x="848" y="198" class="sl" text-anchor="middle">Billing API</text>
-<text x="848" y="212" class="sl" text-anchor="middle">Resend / Gmail SMTP</text>
+<text x="848" y="182" class="nn" text-anchor="middle" data-es="Stripe · Correo">Stripe · Email</text>
+<text x="848" y="198" class="sl" text-anchor="middle" data-es="API de facturación">Billing API</text>
+<text x="848" y="212" class="sl" text-anchor="middle" data-es="Resend / Gmail SMTP">Resend / Gmail SMTP</text>
 <rect x="224" y="296" width="512" height="76" rx="6" class="mask"/>
 <rect x="224" y="296" width="512" height="76" rx="6" class="n-focal"/>
-<text x="480" y="322" class="nn" text-anchor="middle">Supabase: Postgres + Auth</text>
-<text x="480" y="338" class="sl" text-anchor="middle">RLS on every table · SECURITY DEFINER RPCs · triggers</text>
-<text x="480" y="352" class="sl" text-anchor="middle">pg_cron + pg_net · Vault · one project for three environments</text>
+<text x="480" y="322" class="nn" text-anchor="middle" data-es="Supabase: Postgres + Auth">Supabase: Postgres + Auth</text>
+<text x="480" y="338" class="sl" text-anchor="middle" data-es="RLS en cada tabla · RPCs SECURITY DEFINER · triggers">RLS on every table · SECURITY DEFINER RPCs · triggers</text>
+<text x="480" y="352" class="sl" text-anchor="middle" data-es="pg_cron + pg_net · Vault · un proyecto para tres entornos">pg_cron + pg_net · Vault · one project for three environments</text>
 <line x1="32" y1="388" x2="928" y2="388" class="rule"/>
-<text x="32" y="408" class="eb">LEGEND</text>
+<text x="32" y="408" class="eb" data-es="LEYENDA">LEGEND</text>
 <line x1="120" y1="404" x2="156" y2="404" class="ln-muted" marker-end="url(#api-overview-arrow)"/>
-<text x="166" y="407" class="eb">CALL</text>
+<text x="166" y="407" class="eb" data-es="LLAMADA">CALL</text>
 <line x1="220" y1="404" x2="256" y2="404" class="ln-muted" stroke-dasharray="5,4" marker-end="url(#api-overview-arrow-open)"/>
-<text x="266" y="407" class="eb">ASYNC</text>
+<text x="266" y="407" class="eb" data-es="ASÍNCRONA">ASYNC</text>
 <line x1="327" y1="404" x2="363" y2="404" class="ln-link" marker-end="url(#api-overview-arrow-link)"/>
-<text x="373" y="407" class="eb">EXTERNAL CALL</text>
+<text x="373" y="407" class="eb" data-es="LLAMADA EXTERNA">EXTERNAL CALL</text>
 </svg>
 </div>
-<figcaption>The three API surfaces between the browser and one Supabase project. Dashed arrows are pg_cron calls into an Edge Function and a route handler; amber arrows are calls to external services.</figcaption>
+<figcaption data-es="Las tres superficies de API entre el navegador y un único proyecto de Supabase. Las flechas discontinuas son llamadas de pg_cron a una Edge Function y a un route handler; las flechas ámbar son llamadas a servicios externos.">The three API surfaces between the browser and one Supabase project. Dashed arrows are pg_cron calls into an Edge Function and a route handler; amber arrows are calls to external services.</figcaption>
 </figure>
 </section>
 <section id="auth-model" data-sources="proxy.ts,supabase/functions/_shared/auth.ts,supabase/functions/_shared/admin.ts,supabase/functions/_shared/token-recency.ts,supabase/functions/generate-meal-plan/entitlement.ts,supabase/config.toml,lib/client-api/auth.ts,lib/auth/is-admin.ts,lib/auth/captcha.ts,app/(app)/layout.tsx,app/api/cron/stripe-reconcile/route.ts,app/api/stripe/webhook/route.ts,migration:20261103180000_guest_email_change_grant_guard.sql,migration:20261005073630_client_write_quotas_and_rate_limit_allowlist.sql,auth:supabase-jwt,auth:stripe-signature,auth:cron-secret,auth:service-secret-key,auth:turnstile,app/api/profile/notice-emails/route.ts,app/api/notice-emails/unsubscribe/route.ts,app/api/cron/monday-plan-email/route.ts,app/api/cron/inactive-user-email/route.ts,app/api/cron/shopping-list-email/route.ts,lib/api/user-profile/daily-visit.ts,lib/legal/notice-emails.ts,migration:20261206140000_notice_emails_consent.sql,migration:20261206213132_monday_plan_email.sql" data-updated="2026-12-14" data-migrated-from=".context/business/business-api-map.md">
@@ -171,8 +183,8 @@ svg .mk-muted{fill:var(--muted)}svg .mk-accent{fill:var(--accent)}svg .mk-link{f
 <figure data-diagram="sequence" data-for="auth-model">
 <div class="diagram-container">
 <svg viewBox="0 0 960 580" width="960" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="api-seq-token-title api-seq-token-desc">
-<title id="api-seq-token-title">Token flow of the Supabase session</title>
-<desc id="api-seq-token-desc">Sequence of a sign-in, the proxy refreshing the session cookie and recording the day's visit in Postgres, and an Edge Function validating the bearer token before it queries Postgres.</desc>
+<title id="api-seq-token-title" data-es="Flujo de tokens de la sesión de Supabase">Token flow of the Supabase session</title>
+<desc id="api-seq-token-desc" data-es="Secuencia de un inicio de sesión, el proxy renovando la cookie de sesión y registrando la visita del día en Postgres, y una Edge Function validando el token bearer antes de consultar Postgres.">Sequence of a sign-in, the proxy refreshing the session cookie and recording the day's visit in Postgres, and an Edge Function validating the bearer token before it queries Postgres.</desc>
 <defs>
 <marker id="api-seq-token-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk-muted" points="0 0, 8 3, 0 6"/></marker>
 <marker id="api-seq-token-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk-accent" points="0 0, 8 3, 0 6"/></marker>
@@ -187,58 +199,58 @@ svg .mk-muted{fill:var(--muted)}svg .mk-accent{fill:var(--accent)}svg .mk-link{f
 <line x1="664" y1="76" x2="664" y2="504" class="life" stroke-dasharray="3,3"/>
 <line x1="848" y1="76" x2="848" y2="504" class="life" stroke-dasharray="3,3"/>
 <line x1="112" y1="108" x2="480" y2="108" class="ln-muted" marker-end="url(#api-seq-token-arrow)"/>
-<rect x="168" y="88" width="72" height="12" rx="2" class="mask"/><text x="204" y="97" class="lbl" text-anchor="middle">1 SIGN IN</text>
+<rect x="168" y="88" width="72" height="12" rx="2" class="mask"/><text x="204" y="97" class="lbl" text-anchor="middle" data-es="1 ACCESO">1 SIGN IN</text>
 <line x1="480" y1="144" x2="112" y2="144" class="ln-accent" marker-end="url(#api-seq-token-arrow-accent)"/>
-<rect x="334" y="124" width="108" height="12" rx="2" class="mask"/><text x="388" y="133" class="lbl" text-anchor="middle">2 JWT + REFRESH</text>
+<rect x="334" y="124" width="108" height="12" rx="2" class="mask"/><text x="388" y="133" class="lbl" text-anchor="middle" data-es="2 JWT + REFRESCO">2 JWT + REFRESH</text>
 <line x1="112" y1="180" x2="296" y2="180" class="ln-muted" marker-end="url(#api-seq-token-arrow)"/>
-<rect x="150" y="160" width="108" height="12" rx="2" class="mask"/><text x="204" y="169" class="lbl" text-anchor="middle">3 PAGE + COOKIE</text>
+<rect x="150" y="160" width="108" height="12" rx="2" class="mask"/><text x="204" y="169" class="lbl" text-anchor="middle" data-es="3 PÁGINA + COOKIE">3 PAGE + COOKIE</text>
 <line x1="296" y1="216" x2="480" y2="216" class="ln-muted" marker-end="url(#api-seq-token-arrow)"/>
-<rect x="330" y="196" width="116" height="12" rx="2" class="mask"/><text x="388" y="205" class="lbl" text-anchor="middle">4 REFRESH IF DUE</text>
+<rect x="330" y="196" width="116" height="12" rx="2" class="mask"/><text x="388" y="205" class="lbl" text-anchor="middle" data-es="4 RENOVAR SI TOCA">4 REFRESH IF DUE</text>
 <line x1="480" y1="252" x2="296" y2="252" class="ln-muted" stroke-dasharray="5,4" marker-end="url(#api-seq-token-arrow)"/>
-<rect x="342" y="232" width="92" height="12" rx="2" class="mask"/><text x="388" y="241" class="lbl" text-anchor="middle">5 NEW TOKENS</text>
+<rect x="342" y="232" width="92" height="12" rx="2" class="mask"/><text x="388" y="241" class="lbl" text-anchor="middle" data-es="5 TOKENS NUEVOS">5 NEW TOKENS</text>
 <line x1="296" y1="288" x2="848" y2="288" class="ln-muted" marker-end="url(#api-seq-token-arrow)"/>
-<rect x="336" y="268" width="104" height="12" rx="2" class="mask"/><text x="388" y="277" class="lbl" text-anchor="middle">6 RECORD VISIT</text>
+<rect x="336" y="268" width="104" height="12" rx="2" class="mask"/><text x="388" y="277" class="lbl" text-anchor="middle" data-es="6 GRABAR VISITA">6 RECORD VISIT</text>
 <line x1="112" y1="324" x2="664" y2="324" class="ln-muted" marker-end="url(#api-seq-token-arrow)"/>
-<rect x="158" y="304" width="92" height="12" rx="2" class="mask"/><text x="204" y="313" class="lbl" text-anchor="middle">7 BEARER JWT</text>
+<rect x="158" y="304" width="92" height="12" rx="2" class="mask"/><text x="204" y="313" class="lbl" text-anchor="middle" data-es="7 BEARER JWT">7 BEARER JWT</text>
 <line x1="664" y1="360" x2="480" y2="360" class="ln-muted" marker-end="url(#api-seq-token-arrow)"/>
-<rect x="534" y="340" width="76" height="12" rx="2" class="mask"/><text x="572" y="349" class="lbl" text-anchor="middle">8 GET USER</text>
+<rect x="534" y="340" width="76" height="12" rx="2" class="mask"/><text x="572" y="349" class="lbl" text-anchor="middle" data-es="8 LEER USUARIO">8 GET USER</text>
 <line x1="480" y1="396" x2="664" y2="396" class="ln-muted" stroke-dasharray="5,4" marker-end="url(#api-seq-token-arrow)"/>
-<rect x="524" y="376" width="96" height="12" rx="2" class="mask"/><text x="572" y="385" class="lbl" text-anchor="middle">9 USER OR 401</text>
+<rect x="524" y="376" width="96" height="12" rx="2" class="mask"/><text x="572" y="385" class="lbl" text-anchor="middle" data-es="9 USUARIO O 401">9 USER OR 401</text>
 <line x1="664" y1="432" x2="848" y2="432" class="ln-muted" marker-end="url(#api-seq-token-arrow)"/>
-<rect x="710" y="412" width="92" height="12" rx="2" class="mask"/><text x="756" y="421" class="lbl" text-anchor="middle">10 RLS QUERY</text>
+<rect x="710" y="412" width="92" height="12" rx="2" class="mask"/><text x="756" y="421" class="lbl" text-anchor="middle" data-es="10 CONSULTA RLS">10 RLS QUERY</text>
 <line x1="664" y1="468" x2="112" y2="468" class="ln-muted" stroke-dasharray="5,4" marker-end="url(#api-seq-token-arrow)"/>
-<rect x="514" y="448" width="116" height="12" rx="2" class="mask"/><text x="572" y="457" class="lbl" text-anchor="middle">11 RESULT OR 401</text>
+<rect x="514" y="448" width="116" height="12" rx="2" class="mask"/><text x="572" y="457" class="lbl" text-anchor="middle" data-es="11 RESULTADO O 401">11 RESULT OR 401</text>
 <rect x="40" y="24" width="144" height="52" rx="6" class="mask"/>
 <rect x="40" y="24" width="144" height="52" rx="6" class="n-input"/>
-<text x="112" y="50" class="nn" text-anchor="middle">Browser</text>
-<text x="112" y="66" class="sl" text-anchor="middle">supabase-js + ssr</text>
+<text x="112" y="50" class="nn" text-anchor="middle" data-es="Navegador">Browser</text>
+<text x="112" y="66" class="sl" text-anchor="middle" data-es="supabase-js + ssr">supabase-js + ssr</text>
 <rect x="224" y="24" width="144" height="52" rx="6" class="mask"/>
 <rect x="224" y="24" width="144" height="52" rx="6" class="n-backend"/>
-<text x="296" y="50" class="nn" text-anchor="middle">proxy.ts</text>
-<text x="296" y="66" class="sl" text-anchor="middle">Next.js proxy</text>
+<text x="296" y="50" class="nn" text-anchor="middle" data-es="proxy.ts">proxy.ts</text>
+<text x="296" y="66" class="sl" text-anchor="middle" data-es="Proxy de Next.js">Next.js proxy</text>
 <rect x="408" y="24" width="144" height="52" rx="6" class="mask"/>
 <rect x="408" y="24" width="144" height="52" rx="6" class="n-external"/>
-<text x="480" y="50" class="nn" text-anchor="middle">Supabase Auth</text>
-<text x="480" y="66" class="sl" text-anchor="middle">issues and checks JWTs</text>
+<text x="480" y="50" class="nn" text-anchor="middle" data-es="Supabase Auth">Supabase Auth</text>
+<text x="480" y="66" class="sl" text-anchor="middle" data-es="emite y valida JWT">issues and checks JWTs</text>
 <rect x="592" y="24" width="144" height="52" rx="6" class="mask"/>
 <rect x="592" y="24" width="144" height="52" rx="6" class="n-backend"/>
-<text x="664" y="50" class="nn" text-anchor="middle">Edge Function</text>
-<text x="664" y="66" class="sl" text-anchor="middle">verify_jwt per function</text>
+<text x="664" y="50" class="nn" text-anchor="middle" data-es="Edge Function">Edge Function</text>
+<text x="664" y="66" class="sl" text-anchor="middle" data-es="verify_jwt por función">verify_jwt per function</text>
 <rect x="776" y="24" width="144" height="52" rx="6" class="mask"/>
 <rect x="776" y="24" width="144" height="52" rx="6" class="n-store"/>
-<text x="848" y="50" class="nn" text-anchor="middle">Postgres</text>
-<text x="848" y="66" class="sl" text-anchor="middle">RLS on auth.uid()</text>
+<text x="848" y="50" class="nn" text-anchor="middle" data-es="Postgres">Postgres</text>
+<text x="848" y="66" class="sl" text-anchor="middle" data-es="RLS sobre auth.uid()">RLS on auth.uid()</text>
 <line x1="32" y1="520" x2="928" y2="520" class="rule"/>
-<text x="32" y="540" class="eb">LEGEND</text>
+<text x="32" y="540" class="eb" data-es="LEYENDA">LEGEND</text>
 <line x1="120" y1="536" x2="156" y2="536" class="ln-muted" marker-end="url(#api-seq-token-arrow)"/>
-<text x="166" y="539" class="eb">CALL</text>
+<text x="166" y="539" class="eb" data-es="LLAMADA">CALL</text>
 <line x1="220" y1="536" x2="256" y2="536" class="ln-accent" marker-end="url(#api-seq-token-arrow-accent)"/>
-<text x="266" y="539" class="eb">HEADLINE</text>
+<text x="266" y="539" class="eb" data-es="PRINCIPAL">HEADLINE</text>
 <line x1="346" y1="536" x2="382" y2="536" class="ln-muted" stroke-dasharray="5,4" marker-end="url(#api-seq-token-arrow)"/>
-<text x="392" y="539" class="eb">RETURN</text>
+<text x="392" y="539" class="eb" data-es="RESPUESTA">RETURN</text>
 </svg>
 </div>
-<figcaption>Token flow for the primary scheme: sign-in, cookie refresh in the proxy, the proxy recording the day's visit with the person's own JWT (once per device and day, cut at one second), and bearer validation inside an Edge Function. Amber is not used; the green arrow is the headline success.</figcaption>
+<figcaption data-es="Flujo de tokens del esquema principal: inicio de sesión, renovación de la cookie en el proxy, el proxy registrando la visita del día con el JWT de la propia persona (una vez por dispositivo y día, con corte a un segundo) y validación del bearer dentro de una Edge Function. No se usa ámbar; la flecha verde es el éxito principal.">Token flow for the primary scheme: sign-in, cookie refresh in the proxy, the proxy recording the day's visit with the person's own JWT (once per device and day, cut at one second), and bearer validation inside an Edge Function. Amber is not used; the green arrow is the headline success.</figcaption>
 </figure>
 </section>
 <section id="route-groups" data-sources="app/api/,app/auth/confirm/route.ts,supabase/functions/,supabase/config.toml,lib/api/,lib/client-api/,rpc:get_catalog,rpc:swap_meal_plan_slots,rpc:assign_recipe_to_slot,rpc:copy_meal_plan_to_week,rpc:jsonb_set_comprado,db:favorites,db:recetas_propias,db:push_subscriptions,app/api/profile/notice-emails/route.ts,app/api/notice-emails/unsubscribe/route.ts,rpc:get_shopping_notice,rpc:get_unmarked_dishes_notice,rpc:has_unseen_new_recipes,rpc:get_monthly_summary,rpc:get_monthly_summary_notice,rpc:record_visit,db:notice_deliveries" data-updated="2026-12-14">
@@ -267,8 +279,8 @@ svg .mk-muted{fill:var(--muted)}svg .mk-accent{fill:var(--accent)}svg .mk-link{f
 <figure data-diagram="sequence" data-for="journey-pro-checkout">
 <div class="diagram-container">
 <svg viewBox="0 0 960 580" width="960" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="api-seq-checkout-title api-seq-checkout-desc">
-<title id="api-seq-checkout-title">Pro checkout and the webhook that grants Pro</title>
-<desc id="api-seq-checkout-desc">Sequence of the withdrawal waiver, the guarded Checkout Session creation, payment on the hosted Stripe page and the signed webhook that is the only writer of the plan.</desc>
+<title id="api-seq-checkout-title" data-es="Pago de Pro y el webhook que concede Pro">Pro checkout and the webhook that grants Pro</title>
+<desc id="api-seq-checkout-desc" data-es="Secuencia de la renuncia al desistimiento, la creación protegida de la sesión de Checkout, el pago en la página alojada de Stripe y el webhook firmado, que es el único que escribe el plan.">Sequence of the withdrawal waiver, the guarded Checkout Session creation, payment on the hosted Stripe page and the signed webhook that is the only writer of the plan.</desc>
 <defs>
 <marker id="api-seq-checkout-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk-muted" points="0 0, 8 3, 0 6"/></marker>
 <marker id="api-seq-checkout-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk-accent" points="0 0, 8 3, 0 6"/></marker>
@@ -282,56 +294,56 @@ svg .mk-muted{fill:var(--muted)}svg .mk-accent{fill:var(--accent)}svg .mk-link{f
 <line x1="608" y1="76" x2="608" y2="504" class="life" stroke-dasharray="3,3"/>
 <line x1="848" y1="76" x2="848" y2="504" class="life" stroke-dasharray="3,3"/>
 <line x1="112" y1="108" x2="360" y2="108" class="ln-muted" marker-end="url(#api-seq-checkout-arrow)"/>
-<rect x="186" y="88" width="100" height="12" rx="2" class="mask"/><text x="236" y="97" class="lbl" text-anchor="middle">1 RECORD WAIVER</text>
+<rect x="186" y="88" width="100" height="12" rx="2" class="mask"/><text x="236" y="97" class="lbl" text-anchor="middle" data-es="1 GUARDAR RENUNCIA">1 RECORD WAIVER</text>
 <line x1="112" y1="144" x2="360" y2="144" class="ln-muted" marker-end="url(#api-seq-checkout-arrow)"/>
-<rect x="200" y="124" width="72" height="12" rx="2" class="mask"/><text x="236" y="133" class="lbl" text-anchor="middle">2 CHECKOUT</text>
+<rect x="200" y="124" width="72" height="12" rx="2" class="mask"/><text x="236" y="133" class="lbl" text-anchor="middle" data-es="2 CHECKOUT">2 CHECKOUT</text>
 <line x1="360" y1="180" x2="848" y2="180" class="ln-muted" marker-end="url(#api-seq-checkout-arrow)"/>
-<rect x="440" y="160" width="88" height="12" rx="2" class="mask"/><text x="484" y="169" class="lbl" text-anchor="middle">3 READ GUARDS</text>
+<rect x="440" y="160" width="88" height="12" rx="2" class="mask"/><text x="484" y="169" class="lbl" text-anchor="middle" data-es="3 LEER CONTROLES">3 READ GUARDS</text>
 <line x1="360" y1="216" x2="608" y2="216" class="ln-link" marker-end="url(#api-seq-checkout-arrow-link)"/>
-<rect x="430" y="196" width="108" height="12" rx="2" class="mask"/><text x="484" y="205" class="lbl" text-anchor="middle">4 CREATE SESSION</text>
+<rect x="430" y="196" width="108" height="12" rx="2" class="mask"/><text x="484" y="205" class="lbl" text-anchor="middle" data-es="4 CREAR SESIÓN">4 CREATE SESSION</text>
 <line x1="360" y1="252" x2="112" y2="252" class="ln-muted" stroke-dasharray="5,4" marker-end="url(#api-seq-checkout-arrow)"/>
-<rect x="192" y="232" width="88" height="12" rx="2" class="mask"/><text x="236" y="241" class="lbl" text-anchor="middle">5 SESSION URL</text>
+<rect x="192" y="232" width="88" height="12" rx="2" class="mask"/><text x="236" y="241" class="lbl" text-anchor="middle" data-es="5 URL DE SESIÓN">5 SESSION URL</text>
 <line x1="112" y1="288" x2="608" y2="288" class="ln-link" marker-end="url(#api-seq-checkout-arrow-link)"/>
-<rect x="186" y="268" width="100" height="12" rx="2" class="mask"/><text x="236" y="277" class="lbl" text-anchor="middle">6 PAY ON STRIPE</text>
+<rect x="186" y="268" width="100" height="12" rx="2" class="mask"/><text x="236" y="277" class="lbl" text-anchor="middle" data-es="6 PAGAR EN STRIPE">6 PAY ON STRIPE</text>
 <line x1="608" y1="324" x2="360" y2="324" class="ln-link" marker-end="url(#api-seq-checkout-arrow-link)"/>
-<rect x="434" y="304" width="100" height="12" rx="2" class="mask"/><text x="484" y="313" class="lbl" text-anchor="middle">7 WEBHOOK EVENT</text>
+<rect x="434" y="304" width="100" height="12" rx="2" class="mask"/><text x="484" y="313" class="lbl" text-anchor="middle" data-es="7 EVENTO WEBHOOK">7 WEBHOOK EVENT</text>
 <line x1="360" y1="360" x2="848" y2="360" class="ln-muted" marker-end="url(#api-seq-checkout-arrow)"/>
-<rect x="440" y="340" width="88" height="12" rx="2" class="mask"/><text x="484" y="349" class="lbl" text-anchor="middle">8 CLAIM EVENT</text>
+<rect x="440" y="340" width="88" height="12" rx="2" class="mask"/><text x="484" y="349" class="lbl" text-anchor="middle" data-es="8 RESERVA EVENTO">8 CLAIM EVENT</text>
 <line x1="360" y1="396" x2="608" y2="396" class="ln-link" marker-end="url(#api-seq-checkout-arrow-link)"/>
-<rect x="436" y="376" width="96" height="12" rx="2" class="mask"/><text x="484" y="385" class="lbl" text-anchor="middle">9 RETRIEVE SUB</text>
+<rect x="436" y="376" width="96" height="12" rx="2" class="mask"/><text x="484" y="385" class="lbl" text-anchor="middle" data-es="9 LEER SUSCRIPCIÓN">9 RETRIEVE SUB</text>
 <line x1="360" y1="432" x2="848" y2="432" class="ln-accent" marker-end="url(#api-seq-checkout-arrow-accent)"/>
-<rect x="442" y="412" width="84" height="12" rx="2" class="mask"/><text x="484" y="421" class="lbl" text-anchor="middle">10 GRANT PRO</text>
+<rect x="442" y="412" width="84" height="12" rx="2" class="mask"/><text x="484" y="421" class="lbl" text-anchor="middle" data-es="10 CONCEDER PRO">10 GRANT PRO</text>
 <line x1="112" y1="468" x2="848" y2="468" class="ln-muted" marker-end="url(#api-seq-checkout-arrow)"/>
-<rect x="194" y="448" width="84" height="12" rx="2" class="mask"/><text x="236" y="457" class="lbl" text-anchor="middle">11 READ PLAN</text>
+<rect x="194" y="448" width="84" height="12" rx="2" class="mask"/><text x="236" y="457" class="lbl" text-anchor="middle" data-es="11 LEER PLAN">11 READ PLAN</text>
 <rect x="16" y="24" width="192" height="52" rx="6" class="mask"/>
 <rect x="16" y="24" width="192" height="52" rx="6" class="n-input"/>
-<text x="112" y="50" class="nn" text-anchor="middle">Browser</text>
-<text x="112" y="66" class="sl" text-anchor="middle">profile summary dialog</text>
+<text x="112" y="50" class="nn" text-anchor="middle" data-es="Navegador">Browser</text>
+<text x="112" y="66" class="sl" text-anchor="middle" data-es="diálogo de resumen del perfil">profile summary dialog</text>
 <rect x="264" y="24" width="192" height="52" rx="6" class="mask"/>
 <rect x="264" y="24" width="192" height="52" rx="6" class="n-backend"/>
-<text x="360" y="50" class="nn" text-anchor="middle">Route handlers</text>
-<text x="360" y="66" class="sl" text-anchor="middle">app/api/stripe/*</text>
+<text x="360" y="50" class="nn" text-anchor="middle" data-es="Route handlers">Route handlers</text>
+<text x="360" y="66" class="sl" text-anchor="middle" data-es="app/api/stripe/*">app/api/stripe/*</text>
 <rect x="512" y="24" width="192" height="52" rx="6" class="mask"/>
 <rect x="512" y="24" width="192" height="52" rx="6" class="n-external"/>
-<text x="608" y="50" class="nn" text-anchor="middle">Stripe</text>
-<text x="608" y="66" class="sl" text-anchor="middle">Checkout + webhooks</text>
+<text x="608" y="50" class="nn" text-anchor="middle" data-es="Stripe">Stripe</text>
+<text x="608" y="66" class="sl" text-anchor="middle" data-es="Checkout + webhooks">Checkout + webhooks</text>
 <rect x="752" y="24" width="192" height="52" rx="6" class="mask"/>
 <rect x="752" y="24" width="192" height="52" rx="6" class="n-store"/>
-<text x="848" y="50" class="nn" text-anchor="middle">Postgres</text>
-<text x="848" y="66" class="sl" text-anchor="middle">user_profiles, billing_mode</text>
+<text x="848" y="50" class="nn" text-anchor="middle" data-es="Postgres">Postgres</text>
+<text x="848" y="66" class="sl" text-anchor="middle" data-es="user_profiles, billing_mode">user_profiles, billing_mode</text>
 <line x1="32" y1="520" x2="928" y2="520" class="rule"/>
-<text x="32" y="540" class="eb">LEGEND</text>
+<text x="32" y="540" class="eb" data-es="LEYENDA">LEGEND</text>
 <line x1="120" y1="536" x2="156" y2="536" class="ln-muted" marker-end="url(#api-seq-checkout-arrow)"/>
-<text x="166" y="539" class="eb">CALL</text>
+<text x="166" y="539" class="eb" data-es="LLAMADA">CALL</text>
 <line x1="220" y1="536" x2="256" y2="536" class="ln-link" marker-end="url(#api-seq-checkout-arrow-link)"/>
-<text x="266" y="539" class="eb">EXTERNAL CALL</text>
+<text x="266" y="539" class="eb" data-es="LLAMADA EXTERNA">EXTERNAL CALL</text>
 <line x1="379" y1="536" x2="415" y2="536" class="ln-muted" stroke-dasharray="5,4" marker-end="url(#api-seq-checkout-arrow)"/>
-<text x="425" y="539" class="eb">RETURN</text>
+<text x="425" y="539" class="eb" data-es="RESPUESTA">RETURN</text>
 <line x1="492" y1="536" x2="528" y2="536" class="ln-accent" marker-end="url(#api-seq-checkout-arrow-accent)"/>
-<text x="538" y="539" class="eb">HEADLINE</text>
+<text x="538" y="539" class="eb" data-es="PRINCIPAL">HEADLINE</text>
 </svg>
 </div>
-<figcaption>Pro checkout: guarded session creation, hosted payment, and the signed webhook that is the only writer of the plan.</figcaption>
+<figcaption data-es="Pago de Pro: creación protegida de la sesión, pago alojado y el webhook firmado, que es el único que escribe el plan.">Pro checkout: guarded session creation, hosted payment, and the signed webhook that is the only writer of the plan.</figcaption>
 </figure>
 <ol>
 <li>The upgrade dialog first records the withdrawal waiver with <code>POST /api/consents</code>. The route stamps the server's legal-text version and writes through the service-role RPC <code>record_consents</code>; with no record the client never calls checkout.</li>
@@ -362,8 +374,8 @@ svg .mk-muted{fill:var(--muted)}svg .mk-accent{fill:var(--accent)}svg .mk-link{f
 <figure data-diagram="sequence" data-for="journey-guest-conversion">
 <div class="diagram-container">
 <svg viewBox="0 0 960 688" width="960" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="api-seq-conversion-title api-seq-conversion-desc">
-<title id="api-seq-conversion-title">Guest to account, with the email-taken branch</title>
-<desc id="api-seq-conversion-desc">Sequence of linking an email to a guest session behind captcha and a one-shot database grant, then either verifying the code and setting a password or, when the email is taken, moving the guest data to the existing account.</desc>
+<title id="api-seq-conversion-title" data-es="De invitado a cuenta, con la rama de correo ya existente">Guest to account, with the email-taken branch</title>
+<desc id="api-seq-conversion-desc" data-es="Secuencia de vincular un correo a una sesión de invitado tras un captcha y una concesión de un solo uso en la base de datos, y después verificar el código y fijar una contraseña o, si el correo ya existe, mover los datos del invitado a la cuenta existente.">Sequence of linking an email to a guest session behind captcha and a one-shot database grant, then either verifying the code and setting a password or, when the email is taken, moving the guest data to the existing account.</desc>
 <defs>
 <marker id="api-seq-conversion-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk-muted" points="0 0, 8 3, 0 6"/></marker>
 <marker id="api-seq-conversion-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk-accent" points="0 0, 8 3, 0 6"/></marker>
@@ -374,70 +386,70 @@ svg .mk-muted{fill:var(--muted)}svg .mk-accent{fill:var(--accent)}svg .mk-link{f
 
 <rect x="88" y="192" width="784" height="396" rx="4" class="frame"/>
 <rect x="88" y="192" width="40" height="16" rx="2" class="mask frame-tab"/>
-<text x="108" y="204" class="eb" text-anchor="middle">ALT</text>
-<text x="100" y="222" class="lbl-l">[email is free]</text>
+<text x="108" y="204" class="eb" text-anchor="middle" data-es="ALT">ALT</text>
+<text x="100" y="222" class="lbl-l" data-es="[el correo está libre]">[email is free]</text>
 <line x1="96" y1="344" x2="864" y2="344" class="div" stroke-dasharray="4,3"/>
-<text x="100" y="358" class="lbl-l">[Auth answers email_exists]</text>
+<text x="100" y="358" class="lbl-l" data-es="[Auth responde email_exists]">[Auth answers email_exists]</text>
 <line x1="112" y1="76" x2="112" y2="612" class="life" stroke-dasharray="3,3"/>
 <line x1="296" y1="76" x2="296" y2="612" class="life" stroke-dasharray="3,3"/>
 <line x1="480" y1="76" x2="480" y2="612" class="life" stroke-dasharray="3,3"/>
 <line x1="664" y1="76" x2="664" y2="612" class="life" stroke-dasharray="3,3"/>
 <line x1="848" y1="76" x2="848" y2="612" class="life" stroke-dasharray="3,3"/>
 <line x1="112" y1="108" x2="296" y2="108" class="ln-muted" marker-end="url(#api-seq-conversion-arrow)"/>
-<rect x="154" y="88" width="100" height="12" rx="2" class="mask"/><text x="204" y="97" class="lbl" text-anchor="middle">1 EMAIL+CAPTCHA</text>
+<rect x="154" y="88" width="100" height="12" rx="2" class="mask"/><text x="204" y="97" class="lbl" text-anchor="middle" data-es="1 CORREO+CAPTCHA">1 EMAIL+CAPTCHA</text>
 <line x1="296" y1="144" x2="848" y2="144" class="ln-muted" marker-end="url(#api-seq-conversion-arrow)"/>
-<rect x="334" y="124" width="108" height="12" rx="2" class="mask"/><text x="388" y="133" class="lbl" text-anchor="middle">2 ONE-SHOT GRANT</text>
+<rect x="334" y="124" width="108" height="12" rx="2" class="mask"/><text x="388" y="133" class="lbl" text-anchor="middle" data-es="2 CONCESIÓN ÚNICA">2 ONE-SHOT GRANT</text>
 <line x1="296" y1="180" x2="480" y2="180" class="ln-muted" marker-end="url(#api-seq-conversion-arrow)"/>
-<rect x="350" y="160" width="76" height="12" rx="2" class="mask"/><text x="388" y="169" class="lbl" text-anchor="middle">3 SET EMAIL</text>
+<rect x="350" y="160" width="76" height="12" rx="2" class="mask"/><text x="388" y="169" class="lbl" text-anchor="middle" data-es="3 FIJAR CORREO">3 SET EMAIL</text>
 <line x1="296" y1="248" x2="112" y2="248" class="ln-muted" stroke-dasharray="5,4" marker-end="url(#api-seq-conversion-arrow)"/>
-<rect x="166" y="228" width="76" height="12" rx="2" class="mask"/><text x="204" y="237" class="lbl" text-anchor="middle">4 CODE SENT</text>
+<rect x="166" y="228" width="76" height="12" rx="2" class="mask"/><text x="204" y="237" class="lbl" text-anchor="middle" data-es="4 ENVÍO CÓDIGO">4 CODE SENT</text>
 <line x1="112" y1="284" x2="480" y2="284" class="ln-muted" marker-end="url(#api-seq-conversion-arrow)"/>
-<rect x="160" y="264" width="88" height="12" rx="2" class="mask"/><text x="204" y="273" class="lbl" text-anchor="middle">5 VERIFY CODE</text>
+<rect x="160" y="264" width="88" height="12" rx="2" class="mask"/><text x="204" y="273" class="lbl" text-anchor="middle" data-es="5 VALIDAR CÓDIGO">5 VERIFY CODE</text>
 <line x1="112" y1="320" x2="480" y2="320" class="ln-muted" marker-end="url(#api-seq-conversion-arrow)"/>
-<rect x="156" y="300" width="96" height="12" rx="2" class="mask"/><text x="204" y="309" class="lbl" text-anchor="middle">6 SET PASSWORD</text>
+<rect x="156" y="300" width="96" height="12" rx="2" class="mask"/><text x="204" y="309" class="lbl" text-anchor="middle" data-es="6 FIJAR CONTRASEÑA">6 SET PASSWORD</text>
 <line x1="112" y1="388" x2="480" y2="388" class="ln-muted" marker-end="url(#api-seq-conversion-arrow)"/>
-<rect x="160" y="368" width="88" height="12" rx="2" class="mask"/><text x="204" y="377" class="lbl" text-anchor="middle">7 PROVE OWNER</text>
+<rect x="160" y="368" width="88" height="12" rx="2" class="mask"/><text x="204" y="377" class="lbl" text-anchor="middle" data-es="7 PROBAR TITULAR">7 PROVE OWNER</text>
 <line x1="112" y1="424" x2="664" y2="424" class="ln-muted" marker-end="url(#api-seq-conversion-arrow)"/>
-<rect x="168" y="404" width="72" height="12" rx="2" class="mask"/><text x="204" y="413" class="lbl" text-anchor="middle">8 REASSIGN</text>
+<rect x="168" y="404" width="72" height="12" rx="2" class="mask"/><text x="204" y="413" class="lbl" text-anchor="middle" data-es="8 REASIGNAR">8 REASSIGN</text>
 <line x1="664" y1="460" x2="480" y2="460" class="ln-muted" marker-end="url(#api-seq-conversion-arrow)"/>
-<rect x="524" y="440" width="96" height="12" rx="2" class="mask"/><text x="572" y="449" class="lbl" text-anchor="middle">9 VERIFY TOKEN</text>
+<rect x="524" y="440" width="96" height="12" rx="2" class="mask"/><text x="572" y="449" class="lbl" text-anchor="middle" data-es="9 VALIDAR TOKEN">9 VERIFY TOKEN</text>
 <line x1="664" y1="496" x2="848" y2="496" class="ln-muted" marker-end="url(#api-seq-conversion-arrow)"/>
-<rect x="714" y="476" width="84" height="12" rx="2" class="mask"/><text x="756" y="485" class="lbl" text-anchor="middle">10 MOVE DATA</text>
+<rect x="714" y="476" width="84" height="12" rx="2" class="mask"/><text x="756" y="485" class="lbl" text-anchor="middle" data-es="10 MOVER DATOS">10 MOVE DATA</text>
 <line x1="664" y1="532" x2="480" y2="532" class="ln-muted" marker-end="url(#api-seq-conversion-arrow)"/>
-<rect x="522" y="512" width="100" height="12" rx="2" class="mask"/><text x="572" y="521" class="lbl" text-anchor="middle">11 DELETE GUEST</text>
+<rect x="522" y="512" width="100" height="12" rx="2" class="mask"/><text x="572" y="521" class="lbl" text-anchor="middle" data-es="11 BORRAR INVITADO">11 DELETE GUEST</text>
 <line x1="664" y1="568" x2="112" y2="568" class="ln-accent" marker-end="url(#api-seq-conversion-arrow-accent)"/>
-<rect x="544" y="548" width="56" height="12" rx="2" class="mask"/><text x="572" y="557" class="lbl" text-anchor="middle">12 DONE</text>
+<rect x="544" y="548" width="56" height="12" rx="2" class="mask"/><text x="572" y="557" class="lbl" text-anchor="middle" data-es="12 HECHO">12 DONE</text>
 <rect x="40" y="24" width="144" height="52" rx="6" class="mask"/>
 <rect x="40" y="24" width="144" height="52" rx="6" class="n-input"/>
-<text x="112" y="50" class="nn" text-anchor="middle">Browser</text>
-<text x="112" y="66" class="sl" text-anchor="middle">guest session</text>
+<text x="112" y="50" class="nn" text-anchor="middle" data-es="Navegador">Browser</text>
+<text x="112" y="66" class="sl" text-anchor="middle" data-es="sesión de invitado">guest session</text>
 <rect x="224" y="24" width="144" height="52" rx="6" class="mask"/>
 <rect x="224" y="24" width="144" height="52" rx="6" class="n-backend"/>
-<text x="296" y="50" class="nn" text-anchor="middle">Route handler</text>
-<text x="296" y="66" class="sl" text-anchor="middle">/api/auth/guest-email</text>
+<text x="296" y="50" class="nn" text-anchor="middle" data-es="Route handler">Route handler</text>
+<text x="296" y="66" class="sl" text-anchor="middle" data-es="/api/auth/guest-email">/api/auth/guest-email</text>
 <rect x="408" y="24" width="144" height="52" rx="6" class="mask"/>
 <rect x="408" y="24" width="144" height="52" rx="6" class="n-external"/>
-<text x="480" y="50" class="nn" text-anchor="middle">Supabase Auth</text>
-<text x="480" y="66" class="sl" text-anchor="middle">issues and checks JWTs</text>
+<text x="480" y="50" class="nn" text-anchor="middle" data-es="Supabase Auth">Supabase Auth</text>
+<text x="480" y="66" class="sl" text-anchor="middle" data-es="emite y valida JWT">issues and checks JWTs</text>
 <rect x="592" y="24" width="144" height="52" rx="6" class="mask"/>
 <rect x="592" y="24" width="144" height="52" rx="6" class="n-backend"/>
-<text x="664" y="50" class="nn" text-anchor="middle">Edge Function</text>
-<text x="664" y="66" class="sl" text-anchor="middle">reassign-guest-data</text>
+<text x="664" y="50" class="nn" text-anchor="middle" data-es="Edge Function">Edge Function</text>
+<text x="664" y="66" class="sl" text-anchor="middle" data-es="reassign-guest-data">reassign-guest-data</text>
 <rect x="776" y="24" width="144" height="52" rx="6" class="mask"/>
 <rect x="776" y="24" width="144" height="52" rx="6" class="n-store"/>
-<text x="848" y="50" class="nn" text-anchor="middle">Postgres</text>
-<text x="848" y="66" class="sl" text-anchor="middle">grants + reassign RPC</text>
+<text x="848" y="50" class="nn" text-anchor="middle" data-es="Postgres">Postgres</text>
+<text x="848" y="66" class="sl" text-anchor="middle" data-es="concesión + RPC reasignar">grants + reassign RPC</text>
 <line x1="32" y1="628" x2="928" y2="628" class="rule"/>
-<text x="32" y="648" class="eb">LEGEND</text>
+<text x="32" y="648" class="eb" data-es="LEYENDA">LEGEND</text>
 <line x1="120" y1="644" x2="156" y2="644" class="ln-muted" marker-end="url(#api-seq-conversion-arrow)"/>
-<text x="166" y="647" class="eb">CALL</text>
+<text x="166" y="647" class="eb" data-es="LLAMADA">CALL</text>
 <line x1="220" y1="644" x2="256" y2="644" class="ln-muted" stroke-dasharray="5,4" marker-end="url(#api-seq-conversion-arrow)"/>
-<text x="266" y="647" class="eb">RETURN</text>
+<text x="266" y="647" class="eb" data-es="RESPUESTA">RETURN</text>
 <line x1="333" y1="644" x2="369" y2="644" class="ln-accent" marker-end="url(#api-seq-conversion-arrow-accent)"/>
-<text x="379" y="647" class="eb">HEADLINE</text>
+<text x="379" y="647" class="eb" data-es="PRINCIPAL">HEADLINE</text>
 </svg>
 </div>
-<figcaption>Conversion in two paths: the email is free (verify code, set password, same user id) or taken (prove ownership, then move the data).</figcaption>
+<figcaption data-es="Conversión por dos caminos: el correo está libre (se verifica el código, se fija la contraseña, mismo id de usuario) o ya existe (se prueba la titularidad y después se mueven los datos).">Conversion in two paths: the email is free (verify code, set password, same user id) or taken (prove ownership, then move the data).</figcaption>
 </figure>
 <ol>
 <li>The browser posts the typed email and a Turnstile token to <code>POST /api/auth/guest-email</code>. The route requires a guest session (401 without, 403 for a registered user), validates the address, refuses a production build with no site key (503), verifies the token with Cloudflare (400 invalid, 503 when it cannot be verified) and spends 3 attempts per hour per guest.</li>
@@ -462,8 +474,8 @@ svg .mk-muted{fill:var(--muted)}svg .mk-accent{fill:var(--accent)}svg .mk-link{f
 <figure data-diagram="sequence" data-for="journey-account-deletion">
 <div class="diagram-container">
 <svg viewBox="0 0 960 472" width="960" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="api-seq-delete-title api-seq-delete-desc">
-<title id="api-seq-delete-title">Account deletion, Stripe first</title>
-<desc id="api-seq-delete-desc">Sequence of a fresh re-login, the delete-account Edge Function checking the token, ending billing at Stripe, deleting the user and erasing the person in PostHog.</desc>
+<title id="api-seq-delete-title" data-es="Borrado de cuenta, primero Stripe">Account deletion, Stripe first</title>
+<desc id="api-seq-delete-desc" data-es="Secuencia de un nuevo inicio de sesión reciente, la Edge Function delete-account comprobando el token, cerrando la facturación en Stripe, borrando al usuario y eliminando a la persona en PostHog.">Sequence of a fresh re-login, the delete-account Edge Function checking the token, ending billing at Stripe, deleting the user and erasing the person in PostHog.</desc>
 <defs>
 <marker id="api-seq-delete-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk-muted" points="0 0, 8 3, 0 6"/></marker>
 <marker id="api-seq-delete-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk-accent" points="0 0, 8 3, 0 6"/></marker>
@@ -478,54 +490,54 @@ svg .mk-muted{fill:var(--muted)}svg .mk-accent{fill:var(--accent)}svg .mk-link{f
 <line x1="664" y1="76" x2="664" y2="396" class="life" stroke-dasharray="3,3"/>
 <line x1="848" y1="76" x2="848" y2="396" class="life" stroke-dasharray="3,3"/>
 <line x1="112" y1="108" x2="296" y2="108" class="ln-muted" marker-end="url(#api-seq-delete-arrow)"/>
-<rect x="168" y="88" width="72" height="12" rx="2" class="mask"/><text x="204" y="97" class="lbl" text-anchor="middle">1 RE-LOGIN</text>
+<rect x="168" y="88" width="72" height="12" rx="2" class="mask"/><text x="204" y="97" class="lbl" text-anchor="middle" data-es="1 RE-ACCESO">1 RE-LOGIN</text>
 <line x1="296" y1="144" x2="112" y2="144" class="ln-muted" stroke-dasharray="5,4" marker-end="url(#api-seq-delete-arrow)"/>
-<rect x="160" y="124" width="88" height="12" rx="2" class="mask"/><text x="204" y="133" class="lbl" text-anchor="middle">2 FRESH TOKEN</text>
+<rect x="160" y="124" width="88" height="12" rx="2" class="mask"/><text x="204" y="133" class="lbl" text-anchor="middle" data-es="2 TOKEN NUEVO">2 FRESH TOKEN</text>
 <line x1="112" y1="180" x2="480" y2="180" class="ln-muted" marker-end="url(#api-seq-delete-arrow)"/>
-<rect x="150" y="160" width="108" height="12" rx="2" class="mask"/><text x="204" y="169" class="lbl" text-anchor="middle">3 DELETE ACCOUNT</text>
+<rect x="150" y="160" width="108" height="12" rx="2" class="mask"/><text x="204" y="169" class="lbl" text-anchor="middle" data-es="3 BORRAR CUENTA">3 DELETE ACCOUNT</text>
 <line x1="480" y1="216" x2="296" y2="216" class="ln-muted" marker-end="url(#api-seq-delete-arrow)"/>
-<rect x="344" y="196" width="88" height="12" rx="2" class="mask"/><text x="388" y="205" class="lbl" text-anchor="middle">4 CHECK TOKEN</text>
+<rect x="344" y="196" width="88" height="12" rx="2" class="mask"/><text x="388" y="205" class="lbl" text-anchor="middle" data-es="4 VALIDAR TOKEN">4 CHECK TOKEN</text>
 <line x1="480" y1="252" x2="664" y2="252" class="ln-link" marker-end="url(#api-seq-delete-arrow-link)"/>
-<rect x="522" y="232" width="100" height="12" rx="2" class="mask"/><text x="572" y="241" class="lbl" text-anchor="middle">5 CANCEL+REFUND</text>
+<rect x="522" y="232" width="100" height="12" rx="2" class="mask"/><text x="572" y="241" class="lbl" text-anchor="middle" data-es="5 ANULAR+REEMBOLSO">5 CANCEL+REFUND</text>
 <line x1="480" y1="288" x2="296" y2="288" class="ln-accent" marker-end="url(#api-seq-delete-arrow-accent)"/>
-<rect x="344" y="268" width="88" height="12" rx="2" class="mask"/><text x="388" y="277" class="lbl" text-anchor="middle">6 DELETE USER</text>
+<rect x="344" y="268" width="88" height="12" rx="2" class="mask"/><text x="388" y="277" class="lbl" text-anchor="middle" data-es="6 BORRAR USUARIO">6 DELETE USER</text>
 <line x1="480" y1="324" x2="848" y2="324" class="ln-link" marker-end="url(#api-seq-delete-arrow-link)"/>
-<rect x="524" y="304" width="96" height="12" rx="2" class="mask"/><text x="572" y="313" class="lbl" text-anchor="middle">7 ERASE PERSON</text>
+<rect x="524" y="304" width="96" height="12" rx="2" class="mask"/><text x="572" y="313" class="lbl" text-anchor="middle" data-es="7 ELIMINAR PERSONA">7 ERASE PERSON</text>
 <line x1="480" y1="360" x2="112" y2="360" class="ln-muted" stroke-dasharray="5,4" marker-end="url(#api-seq-delete-arrow)"/>
-<rect x="354" y="340" width="68" height="12" rx="2" class="mask"/><text x="388" y="349" class="lbl" text-anchor="middle">8 DELETED</text>
+<rect x="354" y="340" width="68" height="12" rx="2" class="mask"/><text x="388" y="349" class="lbl" text-anchor="middle" data-es="8 BORRADO">8 DELETED</text>
 <rect x="40" y="24" width="144" height="52" rx="6" class="mask"/>
 <rect x="40" y="24" width="144" height="52" rx="6" class="n-input"/>
-<text x="112" y="50" class="nn" text-anchor="middle">Browser</text>
-<text x="112" y="66" class="sl" text-anchor="middle">profile danger zone</text>
+<text x="112" y="50" class="nn" text-anchor="middle" data-es="Navegador">Browser</text>
+<text x="112" y="66" class="sl" text-anchor="middle" data-es="zona de peligro del perfil">profile danger zone</text>
 <rect x="224" y="24" width="144" height="52" rx="6" class="mask"/>
 <rect x="224" y="24" width="144" height="52" rx="6" class="n-external"/>
-<text x="296" y="50" class="nn" text-anchor="middle">Supabase Auth</text>
-<text x="296" y="66" class="sl" text-anchor="middle">issues and checks JWTs</text>
+<text x="296" y="50" class="nn" text-anchor="middle" data-es="Supabase Auth">Supabase Auth</text>
+<text x="296" y="66" class="sl" text-anchor="middle" data-es="emite y valida JWT">issues and checks JWTs</text>
 <rect x="408" y="24" width="144" height="52" rx="6" class="mask"/>
 <rect x="408" y="24" width="144" height="52" rx="6" class="n-backend"/>
-<text x="480" y="50" class="nn" text-anchor="middle">Edge Function</text>
-<text x="480" y="66" class="sl" text-anchor="middle">delete-account</text>
+<text x="480" y="50" class="nn" text-anchor="middle" data-es="Edge Function">Edge Function</text>
+<text x="480" y="66" class="sl" text-anchor="middle" data-es="delete-account">delete-account</text>
 <rect x="592" y="24" width="144" height="52" rx="6" class="mask"/>
 <rect x="592" y="24" width="144" height="52" rx="6" class="n-external"/>
-<text x="664" y="50" class="nn" text-anchor="middle">Stripe</text>
-<text x="664" y="66" class="sl" text-anchor="middle">cancel + refund</text>
+<text x="664" y="50" class="nn" text-anchor="middle" data-es="Stripe">Stripe</text>
+<text x="664" y="66" class="sl" text-anchor="middle" data-es="anular + reembolsar">cancel + refund</text>
 <rect x="776" y="24" width="144" height="52" rx="6" class="mask"/>
 <rect x="776" y="24" width="144" height="52" rx="6" class="n-external"/>
-<text x="848" y="50" class="nn" text-anchor="middle">PostHog</text>
-<text x="848" y="66" class="sl" text-anchor="middle">person erasure</text>
+<text x="848" y="50" class="nn" text-anchor="middle" data-es="PostHog">PostHog</text>
+<text x="848" y="66" class="sl" text-anchor="middle" data-es="eliminación de la persona">person erasure</text>
 <line x1="32" y1="412" x2="928" y2="412" class="rule"/>
-<text x="32" y="432" class="eb">LEGEND</text>
+<text x="32" y="432" class="eb" data-es="LEYENDA">LEGEND</text>
 <line x1="120" y1="428" x2="156" y2="428" class="ln-muted" marker-end="url(#api-seq-delete-arrow)"/>
-<text x="166" y="431" class="eb">CALL</text>
+<text x="166" y="431" class="eb" data-es="LLAMADA">CALL</text>
 <line x1="220" y1="428" x2="256" y2="428" class="ln-muted" stroke-dasharray="5,4" marker-end="url(#api-seq-delete-arrow)"/>
-<text x="266" y="431" class="eb">RETURN</text>
+<text x="266" y="431" class="eb" data-es="RESPUESTA">RETURN</text>
 <line x1="333" y1="428" x2="369" y2="428" class="ln-link" marker-end="url(#api-seq-delete-arrow-link)"/>
-<text x="379" y="431" class="eb">EXTERNAL CALL</text>
+<text x="379" y="431" class="eb" data-es="LLAMADA EXTERNA">EXTERNAL CALL</text>
 <line x1="492" y1="428" x2="528" y2="428" class="ln-accent" marker-end="url(#api-seq-delete-arrow-accent)"/>
-<text x="538" y="431" class="eb">HEADLINE</text>
+<text x="538" y="431" class="eb" data-es="PRINCIPAL">HEADLINE</text>
 </svg>
 </div>
-<figcaption>Account deletion: fresh re-login, Stripe cancelled and refunded first, then the user, then the analytics person.</figcaption>
+<figcaption data-es="Borrado de cuenta: nuevo inicio de sesión reciente, primero se anula y reembolsa en Stripe, después el usuario y por último la persona en analítica.">Account deletion: fresh re-login, Stripe cancelled and refunded first, then the user, then the analytics person.</figcaption>
 </figure>
 <ol>
 <li>A registered user signs in again immediately before the call. A guest has no password and skips this step.</li>
@@ -546,8 +558,8 @@ svg .mk-muted{fill:var(--muted)}svg .mk-accent{fill:var(--accent)}svg .mk-link{f
 <figure data-diagram="sequence" data-for="journey-guest-menu">
 <div class="diagram-container">
 <svg viewBox="0 0 960 544" width="960" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="api-seq-menu-title api-seq-menu-desc">
-<title id="api-seq-menu-title">Guest happy path: consent, profile, first menu</title>
-<desc id="api-seq-menu-desc">Sequence of an anonymous sign-in, recording consent, saving the profile and generating the first weekly menu through the food-safety filter.</desc>
+<title id="api-seq-menu-title" data-es="Camino feliz del invitado: consentimiento, perfil y primer menú">Guest happy path: consent, profile, first menu</title>
+<desc id="api-seq-menu-desc" data-es="Secuencia de un inicio de sesión anónimo, el registro del consentimiento, el guardado del perfil y la generación del primer menú semanal a través del filtro de seguridad alimentaria.">Sequence of an anonymous sign-in, recording consent, saving the profile and generating the first weekly menu through the food-safety filter.</desc>
 <defs>
 <marker id="api-seq-menu-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk-muted" points="0 0, 8 3, 0 6"/></marker>
 <marker id="api-seq-menu-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk-accent" points="0 0, 8 3, 0 6"/></marker>
@@ -562,56 +574,56 @@ svg .mk-muted{fill:var(--muted)}svg .mk-accent{fill:var(--accent)}svg .mk-link{f
 <line x1="664" y1="76" x2="664" y2="468" class="life" stroke-dasharray="3,3"/>
 <line x1="848" y1="76" x2="848" y2="468" class="life" stroke-dasharray="3,3"/>
 <line x1="112" y1="108" x2="296" y2="108" class="ln-muted" marker-end="url(#api-seq-menu-arrow)"/>
-<rect x="154" y="88" width="100" height="12" rx="2" class="mask"/><text x="204" y="97" class="lbl" text-anchor="middle">1 GUEST SIGN-IN</text>
+<rect x="154" y="88" width="100" height="12" rx="2" class="mask"/><text x="204" y="97" class="lbl" text-anchor="middle" data-es="1 ACCESO INVITADO">1 GUEST SIGN-IN</text>
 <line x1="296" y1="144" x2="112" y2="144" class="ln-muted" stroke-dasharray="5,4" marker-end="url(#api-seq-menu-arrow)"/>
-<rect x="168" y="124" width="72" height="12" rx="2" class="mask"/><text x="204" y="133" class="lbl" text-anchor="middle">2 ANON JWT</text>
+<rect x="168" y="124" width="72" height="12" rx="2" class="mask"/><text x="204" y="133" class="lbl" text-anchor="middle" data-es="2 JWT ANÓNIMO">2 ANON JWT</text>
 <line x1="112" y1="180" x2="480" y2="180" class="ln-muted" marker-end="url(#api-seq-menu-arrow)"/>
-<rect x="150" y="160" width="108" height="12" rx="2" class="mask"/><text x="204" y="169" class="lbl" text-anchor="middle">3 RECORD CONSENT</text>
+<rect x="150" y="160" width="108" height="12" rx="2" class="mask"/><text x="204" y="169" class="lbl" text-anchor="middle" data-es="3 REGISTRAR CONSENT.">3 RECORD CONSENT</text>
 <line x1="480" y1="216" x2="848" y2="216" class="ln-muted" marker-end="url(#api-seq-menu-arrow)"/>
-<rect x="524" y="196" width="96" height="12" rx="2" class="mask"/><text x="572" y="205" class="lbl" text-anchor="middle">4 SAVE CONSENT</text>
+<rect x="524" y="196" width="96" height="12" rx="2" class="mask"/><text x="572" y="205" class="lbl" text-anchor="middle" data-es="4 GUARDAR CONSENT.">4 SAVE CONSENT</text>
 <line x1="112" y1="252" x2="848" y2="252" class="ln-muted" marker-end="url(#api-seq-menu-arrow)"/>
-<rect x="150" y="232" width="108" height="12" rx="2" class="mask"/><text x="204" y="241" class="lbl" text-anchor="middle">5 UPSERT PROFILE</text>
+<rect x="150" y="232" width="108" height="12" rx="2" class="mask"/><text x="204" y="241" class="lbl" text-anchor="middle" data-es="5 UPSERT PERFIL">5 UPSERT PROFILE</text>
 <line x1="112" y1="288" x2="664" y2="288" class="ln-muted" marker-end="url(#api-seq-menu-arrow)"/>
-<rect x="154" y="268" width="100" height="12" rx="2" class="mask"/><text x="204" y="277" class="lbl" text-anchor="middle">6 GENERATE PLAN</text>
+<rect x="154" y="268" width="100" height="12" rx="2" class="mask"/><text x="204" y="277" class="lbl" text-anchor="middle" data-es="6 GENERAR MENÚ">6 GENERATE PLAN</text>
 <line x1="664" y1="324" x2="848" y2="324" class="ln-muted" marker-end="url(#api-seq-menu-arrow)"/>
-<rect x="702" y="304" width="108" height="12" rx="2" class="mask"/><text x="756" y="313" class="lbl" text-anchor="middle">7 FILTER RECIPES</text>
+<rect x="702" y="304" width="108" height="12" rx="2" class="mask"/><text x="756" y="313" class="lbl" text-anchor="middle" data-es="7 FILTRAR RECETAS">7 FILTER RECIPES</text>
 <line x1="848" y1="360" x2="664" y2="360" class="ln-muted" stroke-dasharray="5,4" marker-end="url(#api-seq-menu-arrow)"/>
-<rect x="708" y="340" width="96" height="12" rx="2" class="mask"/><text x="756" y="349" class="lbl" text-anchor="middle">8 SAFE RECIPES</text>
+<rect x="708" y="340" width="96" height="12" rx="2" class="mask"/><text x="756" y="349" class="lbl" text-anchor="middle" data-es="8 RECETAS SEGURAS">8 SAFE RECIPES</text>
 <line x1="664" y1="396" x2="848" y2="396" class="ln-muted" marker-end="url(#api-seq-menu-arrow)"/>
-<rect x="712" y="376" width="88" height="12" rx="2" class="mask"/><text x="756" y="385" class="lbl" text-anchor="middle">9 CREATE PLAN</text>
+<rect x="712" y="376" width="88" height="12" rx="2" class="mask"/><text x="756" y="385" class="lbl" text-anchor="middle" data-es="9 CREAR MENÚ">9 CREATE PLAN</text>
 <line x1="664" y1="432" x2="112" y2="432" class="ln-accent" marker-end="url(#api-seq-menu-arrow-accent)"/>
-<rect x="544" y="412" width="56" height="12" rx="2" class="mask"/><text x="572" y="421" class="lbl" text-anchor="middle">10 MENU</text>
+<rect x="544" y="412" width="56" height="12" rx="2" class="mask"/><text x="572" y="421" class="lbl" text-anchor="middle" data-es="10 MENÚ">10 MENU</text>
 <rect x="40" y="24" width="144" height="52" rx="6" class="mask"/>
 <rect x="40" y="24" width="144" height="52" rx="6" class="n-input"/>
-<text x="112" y="50" class="nn" text-anchor="middle">Browser</text>
-<text x="112" y="66" class="sl" text-anchor="middle">onboarding wizard</text>
+<text x="112" y="50" class="nn" text-anchor="middle" data-es="Navegador">Browser</text>
+<text x="112" y="66" class="sl" text-anchor="middle" data-es="asistente de onboarding">onboarding wizard</text>
 <rect x="224" y="24" width="144" height="52" rx="6" class="mask"/>
 <rect x="224" y="24" width="144" height="52" rx="6" class="n-external"/>
-<text x="296" y="50" class="nn" text-anchor="middle">Supabase Auth</text>
-<text x="296" y="66" class="sl" text-anchor="middle">anonymous sign-in</text>
+<text x="296" y="50" class="nn" text-anchor="middle" data-es="Supabase Auth">Supabase Auth</text>
+<text x="296" y="66" class="sl" text-anchor="middle" data-es="inicio de sesión anónimo">anonymous sign-in</text>
 <rect x="408" y="24" width="144" height="52" rx="6" class="mask"/>
 <rect x="408" y="24" width="144" height="52" rx="6" class="n-backend"/>
-<text x="480" y="50" class="nn" text-anchor="middle">Route handler</text>
-<text x="480" y="66" class="sl" text-anchor="middle">/api/consents</text>
+<text x="480" y="50" class="nn" text-anchor="middle" data-es="Route handler">Route handler</text>
+<text x="480" y="66" class="sl" text-anchor="middle" data-es="/api/consents">/api/consents</text>
 <rect x="592" y="24" width="144" height="52" rx="6" class="mask"/>
 <rect x="592" y="24" width="144" height="52" rx="6" class="n-backend"/>
-<text x="664" y="50" class="nn" text-anchor="middle">Edge Function</text>
-<text x="664" y="66" class="sl" text-anchor="middle">generate-meal-plan</text>
+<text x="664" y="50" class="nn" text-anchor="middle" data-es="Edge Function">Edge Function</text>
+<text x="664" y="66" class="sl" text-anchor="middle" data-es="generate-meal-plan">generate-meal-plan</text>
 <rect x="776" y="24" width="144" height="52" rx="6" class="mask"/>
 <rect x="776" y="24" width="144" height="52" rx="6" class="n-store"/>
-<text x="848" y="50" class="nn" text-anchor="middle">Postgres</text>
-<text x="848" y="66" class="sl" text-anchor="middle">RLS + RPCs</text>
+<text x="848" y="50" class="nn" text-anchor="middle" data-es="Postgres">Postgres</text>
+<text x="848" y="66" class="sl" text-anchor="middle" data-es="RLS + RPCs">RLS + RPCs</text>
 <line x1="32" y1="484" x2="928" y2="484" class="rule"/>
-<text x="32" y="504" class="eb">LEGEND</text>
+<text x="32" y="504" class="eb" data-es="LEYENDA">LEGEND</text>
 <line x1="120" y1="500" x2="156" y2="500" class="ln-muted" marker-end="url(#api-seq-menu-arrow)"/>
-<text x="166" y="503" class="eb">CALL</text>
+<text x="166" y="503" class="eb" data-es="LLAMADA">CALL</text>
 <line x1="220" y1="500" x2="256" y2="500" class="ln-muted" stroke-dasharray="5,4" marker-end="url(#api-seq-menu-arrow)"/>
-<text x="266" y="503" class="eb">RETURN</text>
+<text x="266" y="503" class="eb" data-es="RESPUESTA">RETURN</text>
 <line x1="333" y1="500" x2="369" y2="500" class="ln-accent" marker-end="url(#api-seq-menu-arrow-accent)"/>
-<text x="379" y="503" class="eb">HEADLINE</text>
+<text x="379" y="503" class="eb" data-es="PRINCIPAL">HEADLINE</text>
 </svg>
 </div>
-<figcaption>Guest first menu: anonymous sign-in, consent, profile, then a generation that is filtered for allergens in the database.</figcaption>
+<figcaption data-es="Primer menú del invitado: inicio de sesión anónimo, consentimiento, perfil y después una generación filtrada por alérgenos en la base de datos.">Guest first menu: anonymous sign-in, consent, profile, then a generation that is filtered for allergens in the database.</figcaption>
 </figure>
 <ol>
 <li>The identity step signs the visitor in anonymously, after she ticks the age, terms and privacy boxes; a retry reuses an existing session instead of burning another anonymous sign-in. Turnstile rides on this call when configured.</li>
@@ -634,8 +646,8 @@ svg .mk-muted{fill:var(--muted)}svg .mk-accent{fill:var(--accent)}svg .mk-link{f
 <figure data-diagram="sequence" data-for="journey-learning-loop">
 <div class="diagram-container">
 <svg viewBox="0 0 960 548" width="960" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="api-seq-learning-title api-seq-learning-desc">
-<title id="api-seq-learning-title">Cooking marks and the Pro-only learning read</title>
-<desc id="api-seq-learning-desc">Sequence of marking a recipe cooked through an ownership-checked Edge Function, and the next weekly generation reading that history only for Pro and Family accounts.</desc>
+<title id="api-seq-learning-title" data-es="Marcas de cocinado y lectura de aprendizaje solo para Pro">Cooking marks and the Pro-only learning read</title>
+<desc id="api-seq-learning-desc" data-es="Secuencia de marcar una receta como cocinada mediante una Edge Function que comprueba la titularidad, y de la siguiente generación semanal leyendo ese historial solo en cuentas Pro y Family.">Sequence of marking a recipe cooked through an ownership-checked Edge Function, and the next weekly generation reading that history only for Pro and Family accounts.</desc>
 <defs>
 <marker id="api-seq-learning-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk-muted" points="0 0, 8 3, 0 6"/></marker>
 <marker id="api-seq-learning-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk-accent" points="0 0, 8 3, 0 6"/></marker>
@@ -646,57 +658,57 @@ svg .mk-muted{fill:var(--muted)}svg .mk-accent{fill:var(--accent)}svg .mk-link{f
 
 <rect x="584" y="300" width="288" height="76" rx="4" class="frame"/>
 <rect x="584" y="300" width="40" height="16" rx="2" class="mask frame-tab"/>
-<text x="604" y="312" class="eb" text-anchor="middle">OPT</text>
-<text x="596" y="330" class="lbl-l">[plan is pro or family]</text>
+<text x="604" y="312" class="eb" text-anchor="middle" data-es="OPT">OPT</text>
+<text x="596" y="330" class="lbl-l" data-es="[el plan es pro o family]">[plan is pro or family]</text>
 <line x1="112" y1="76" x2="112" y2="472" class="life" stroke-dasharray="3,3"/>
 <line x1="360" y1="76" x2="360" y2="472" class="life" stroke-dasharray="3,3"/>
 <line x1="608" y1="76" x2="608" y2="472" class="life" stroke-dasharray="3,3"/>
 <line x1="848" y1="76" x2="848" y2="472" class="life" stroke-dasharray="3,3"/>
 <line x1="112" y1="108" x2="360" y2="108" class="ln-muted" marker-end="url(#api-seq-learning-arrow)"/>
-<rect x="192" y="88" width="88" height="12" rx="2" class="mask"/><text x="236" y="97" class="lbl" text-anchor="middle">1 MARK COOKED</text>
+<rect x="192" y="88" width="88" height="12" rx="2" class="mask"/><text x="236" y="97" class="lbl" text-anchor="middle" data-es="1 MARCA COCINADA">1 MARK COOKED</text>
 <line x1="360" y1="144" x2="608" y2="144" class="ln-muted" marker-end="url(#api-seq-learning-arrow)"/>
-<rect x="446" y="124" width="76" height="12" rx="2" class="mask"/><text x="484" y="133" class="lbl" text-anchor="middle">2 READ SLOT</text>
+<rect x="446" y="124" width="76" height="12" rx="2" class="mask"/><text x="484" y="133" class="lbl" text-anchor="middle" data-es="2 LEER HUECO">2 READ SLOT</text>
 <line x1="608" y1="180" x2="360" y2="180" class="ln-muted" stroke-dasharray="5,4" marker-end="url(#api-seq-learning-arrow)"/>
-<rect x="434" y="160" width="100" height="12" rx="2" class="mask"/><text x="484" y="169" class="lbl" text-anchor="middle">3 OWNER + STATE</text>
+<rect x="434" y="160" width="100" height="12" rx="2" class="mask"/><text x="484" y="169" class="lbl" text-anchor="middle" data-es="3 TITULAR + ESTADO">3 OWNER + STATE</text>
 <line x1="360" y1="216" x2="608" y2="216" class="ln-accent" marker-end="url(#api-seq-learning-arrow-accent)"/>
-<rect x="442" y="196" width="84" height="12" rx="2" class="mask"/><text x="484" y="205" class="lbl" text-anchor="middle">4 WRITE MARK</text>
+<rect x="442" y="196" width="84" height="12" rx="2" class="mask"/><text x="484" y="205" class="lbl" text-anchor="middle" data-es="4 ESCRIBIR MARCA">4 WRITE MARK</text>
 <line x1="360" y1="252" x2="112" y2="252" class="ln-muted" stroke-dasharray="5,4" marker-end="url(#api-seq-learning-arrow)"/>
-<rect x="218" y="232" width="36" height="12" rx="2" class="mask"/><text x="236" y="241" class="lbl" text-anchor="middle">5 OK</text>
+<rect x="218" y="232" width="36" height="12" rx="2" class="mask"/><text x="236" y="241" class="lbl" text-anchor="middle" data-es="5 OK">5 OK</text>
 <line x1="112" y1="288" x2="848" y2="288" class="ln-muted" marker-end="url(#api-seq-learning-arrow)"/>
-<rect x="198" y="268" width="76" height="12" rx="2" class="mask"/><text x="236" y="277" class="lbl" text-anchor="middle">6 NEXT WEEK</text>
+<rect x="198" y="268" width="76" height="12" rx="2" class="mask"/><text x="236" y="277" class="lbl" text-anchor="middle" data-es="6 PRÓX. SEMANA">6 NEXT WEEK</text>
 <line x1="848" y1="356" x2="608" y2="356" class="ln-muted" marker-end="url(#api-seq-learning-arrow)"/>
-<rect x="678" y="336" width="100" height="12" rx="2" class="mask"/><text x="728" y="345" class="lbl" text-anchor="middle">7 HISTORY READS</text>
+<rect x="678" y="336" width="100" height="12" rx="2" class="mask"/><text x="728" y="345" class="lbl" text-anchor="middle" data-es="7 LEER HISTORIAL">7 HISTORY READS</text>
 <line x1="848" y1="400" x2="608" y2="400" class="ln-muted" marker-end="url(#api-seq-learning-arrow)"/>
-<rect x="684" y="380" width="88" height="12" rx="2" class="mask"/><text x="728" y="389" class="lbl" text-anchor="middle">8 CREATE PLAN</text>
+<rect x="684" y="380" width="88" height="12" rx="2" class="mask"/><text x="728" y="389" class="lbl" text-anchor="middle" data-es="8 CREAR MENÚ">8 CREATE PLAN</text>
 <line x1="848" y1="436" x2="112" y2="436" class="ln-muted" stroke-dasharray="5,4" marker-end="url(#api-seq-learning-arrow)"/>
-<rect x="704" y="416" width="48" height="12" rx="2" class="mask"/><text x="728" y="425" class="lbl" text-anchor="middle">9 MENU</text>
+<rect x="704" y="416" width="48" height="12" rx="2" class="mask"/><text x="728" y="425" class="lbl" text-anchor="middle" data-es="9 MENÚ">9 MENU</text>
 <rect x="16" y="24" width="192" height="52" rx="6" class="mask"/>
 <rect x="16" y="24" width="192" height="52" rx="6" class="n-input"/>
-<text x="112" y="50" class="nn" text-anchor="middle">Browser</text>
-<text x="112" y="66" class="sl" text-anchor="middle">calendar and menu</text>
+<text x="112" y="50" class="nn" text-anchor="middle" data-es="Navegador">Browser</text>
+<text x="112" y="66" class="sl" text-anchor="middle" data-es="calendario y menú">calendar and menu</text>
 <rect x="264" y="24" width="192" height="52" rx="6" class="mask"/>
 <rect x="264" y="24" width="192" height="52" rx="6" class="n-backend"/>
-<text x="360" y="50" class="nn" text-anchor="middle">Edge Function</text>
-<text x="360" y="66" class="sl" text-anchor="middle">update-recipe-status</text>
+<text x="360" y="50" class="nn" text-anchor="middle" data-es="Edge Function">Edge Function</text>
+<text x="360" y="66" class="sl" text-anchor="middle" data-es="update-recipe-status">update-recipe-status</text>
 <rect x="512" y="24" width="192" height="52" rx="6" class="mask"/>
 <rect x="512" y="24" width="192" height="52" rx="6" class="n-store"/>
-<text x="608" y="50" class="nn" text-anchor="middle">Postgres</text>
-<text x="608" y="66" class="sl" text-anchor="middle">slots, learning trigger</text>
+<text x="608" y="50" class="nn" text-anchor="middle" data-es="Postgres">Postgres</text>
+<text x="608" y="66" class="sl" text-anchor="middle" data-es="huecos, trigger de aprendizaje">slots, learning trigger</text>
 <rect x="752" y="24" width="192" height="52" rx="6" class="mask"/>
 <rect x="752" y="24" width="192" height="52" rx="6" class="n-backend"/>
-<text x="848" y="50" class="nn" text-anchor="middle">Edge Function</text>
-<text x="848" y="66" class="sl" text-anchor="middle">generate-meal-plan</text>
+<text x="848" y="50" class="nn" text-anchor="middle" data-es="Edge Function">Edge Function</text>
+<text x="848" y="66" class="sl" text-anchor="middle" data-es="generate-meal-plan">generate-meal-plan</text>
 <line x1="32" y1="488" x2="928" y2="488" class="rule"/>
-<text x="32" y="508" class="eb">LEGEND</text>
+<text x="32" y="508" class="eb" data-es="LEYENDA">LEGEND</text>
 <line x1="120" y1="504" x2="156" y2="504" class="ln-muted" marker-end="url(#api-seq-learning-arrow)"/>
-<text x="166" y="507" class="eb">CALL</text>
+<text x="166" y="507" class="eb" data-es="LLAMADA">CALL</text>
 <line x1="220" y1="504" x2="256" y2="504" class="ln-muted" stroke-dasharray="5,4" marker-end="url(#api-seq-learning-arrow)"/>
-<text x="266" y="507" class="eb">RETURN</text>
+<text x="266" y="507" class="eb" data-es="RESPUESTA">RETURN</text>
 <line x1="333" y1="504" x2="369" y2="504" class="ln-accent" marker-end="url(#api-seq-learning-arrow-accent)"/>
-<text x="379" y="507" class="eb">HEADLINE</text>
+<text x="379" y="507" class="eb" data-es="PRINCIPAL">HEADLINE</text>
 </svg>
 </div>
-<figcaption>Learning loop: an ownership-checked mark, then a next-week generation that reads history only inside the Pro fork.</figcaption>
+<figcaption data-es="Bucle de aprendizaje: una marca con titularidad comprobada y después una generación de la semana siguiente que lee el historial solo dentro de la rama Pro.">Learning loop: an ownership-checked mark, then a next-week generation that reads history only inside the Pro fork.</figcaption>
 </figure>
 <ol>
 <li>The user marks a slot cooked or discarded: <code>POST update-recipe-status</code> with <code>{ meal_plan_recipe_id, estado }</code>. The function throttles 60 per hour, whitelists <code>estado</code> (400) and requires <code>nueva_recipe_id</code> for a substitution.</li>
@@ -718,8 +730,8 @@ svg .mk-muted{fill:var(--muted)}svg .mk-accent{fill:var(--accent)}svg .mk-link{f
 <figure data-diagram="sequence" data-for="journey-shopping-list">
 <div class="diagram-container">
 <svg viewBox="0 0 960 660" width="960" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="api-seq-list-title api-seq-list-desc">
-<title id="api-seq-list-title">Shopping list for the week</title>
-<desc id="api-seq-list-desc">Sequence of building or refreshing the shopping list from a plan, clearing the stale flag first and putting it back if the refresh fails, ticking items directly in Postgres, and asking for suggestions derived from favorites.</desc>
+<title id="api-seq-list-title" data-es="Lista de la compra de la semana">Shopping list for the week</title>
+<desc id="api-seq-list-desc" data-es="Secuencia de crear o refrescar la lista de la compra a partir de un menú, quitando antes el indicador de obsoleta y devolviéndolo si el refresco falla, marcando artículos directamente en Postgres y pidiendo sugerencias derivadas de los favoritos.">Sequence of building or refreshing the shopping list from a plan, clearing the stale flag first and putting it back if the refresh fails, ticking items directly in Postgres, and asking for suggestions derived from favorites.</desc>
 <defs>
 <marker id="api-seq-list-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk-muted" points="0 0, 8 3, 0 6"/></marker>
 <marker id="api-seq-list-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk-accent" points="0 0, 8 3, 0 6"/></marker>
@@ -730,65 +742,65 @@ svg .mk-muted{fill:var(--muted)}svg .mk-accent{fill:var(--accent)}svg .mk-link{f
 
 <rect x="336" y="156" width="296" height="76" rx="4" class="frame"/>
 <rect x="336" y="156" width="40" height="16" rx="2" class="mask frame-tab"/>
-<text x="356" y="168" class="eb" text-anchor="middle">OPT</text>
-<text x="348" y="186" class="lbl-l">[refresh of a stale list]</text>
+<text x="356" y="168" class="eb" text-anchor="middle" data-es="OPT">OPT</text>
+<text x="348" y="186" class="lbl-l" data-es="[refresco de una lista obsoleta]">[refresh of a stale list]</text>
 <rect x="336" y="304" width="296" height="76" rx="4" class="frame"/>
 <rect x="336" y="304" width="40" height="16" rx="2" class="mask frame-tab"/>
-<text x="356" y="316" class="eb" text-anchor="middle">OPT</text>
-<text x="348" y="334" class="lbl-l">[refresh failed]</text>
+<text x="356" y="316" class="eb" text-anchor="middle" data-es="OPT">OPT</text>
+<text x="348" y="334" class="lbl-l" data-es="[el refresco falla]">[refresh failed]</text>
 <line x1="112" y1="76" x2="112" y2="584" class="life" stroke-dasharray="3,3"/>
 <line x1="360" y1="76" x2="360" y2="584" class="life" stroke-dasharray="3,3"/>
 <line x1="608" y1="76" x2="608" y2="584" class="life" stroke-dasharray="3,3"/>
 <line x1="848" y1="76" x2="848" y2="584" class="life" stroke-dasharray="3,3"/>
 <line x1="112" y1="108" x2="360" y2="108" class="ln-muted" marker-end="url(#api-seq-list-arrow)"/>
-<rect x="182" y="88" width="108" height="12" rx="2" class="mask"/><text x="236" y="97" class="lbl" text-anchor="middle">1 GENERATE LIST</text>
+<rect x="182" y="88" width="108" height="12" rx="2" class="mask"/><text x="236" y="97" class="lbl" text-anchor="middle" data-es="1 GENERAR LISTA">1 GENERATE LIST</text>
 <line x1="360" y1="144" x2="608" y2="144" class="ln-muted" marker-end="url(#api-seq-list-arrow)"/>
-<rect x="442" y="124" width="84" height="12" rx="2" class="mask"/><text x="484" y="133" class="lbl" text-anchor="middle">2 READ PLAN</text>
+<rect x="442" y="124" width="84" height="12" rx="2" class="mask"/><text x="484" y="133" class="lbl" text-anchor="middle" data-es="2 LEER MENÚ">2 READ PLAN</text>
 <line x1="360" y1="212" x2="608" y2="212" class="ln-muted" marker-end="url(#api-seq-list-arrow)"/>
-<rect x="438" y="192" width="92" height="12" rx="2" class="mask"/><text x="484" y="201" class="lbl" text-anchor="middle">3 CLEAR FLAG</text>
+<rect x="438" y="192" width="92" height="12" rx="2" class="mask"/><text x="484" y="201" class="lbl" text-anchor="middle" data-es="3 BAJAR INDICADOR">3 CLEAR FLAG</text>
 <line x1="608" y1="256" x2="360" y2="256" class="ln-muted" stroke-dasharray="5,4" marker-end="url(#api-seq-list-arrow)"/>
-<rect x="424" y="236" width="120" height="12" rx="2" class="mask"/><text x="484" y="245" class="lbl" text-anchor="middle">4 SLOTS + RECIPES</text>
+<rect x="424" y="236" width="120" height="12" rx="2" class="mask"/><text x="484" y="245" class="lbl" text-anchor="middle" data-es="4 HUECOS + RECETAS">4 SLOTS + RECIPES</text>
 <line x1="360" y1="292" x2="608" y2="292" class="ln-muted" marker-end="url(#api-seq-list-arrow)"/>
-<rect x="442" y="272" width="84" height="12" rx="2" class="mask"/><text x="484" y="281" class="lbl" text-anchor="middle">5 SAVE LIST</text>
+<rect x="442" y="272" width="84" height="12" rx="2" class="mask"/><text x="484" y="281" class="lbl" text-anchor="middle" data-es="5 GUARDAR LISTA">5 SAVE LIST</text>
 <line x1="360" y1="360" x2="608" y2="360" class="ln-muted" marker-end="url(#api-seq-list-arrow)"/>
-<rect x="432" y="340" width="104" height="12" rx="2" class="mask"/><text x="484" y="349" class="lbl" text-anchor="middle">6 RESTORE FLAG</text>
+<rect x="432" y="340" width="104" height="12" rx="2" class="mask"/><text x="484" y="349" class="lbl" text-anchor="middle" data-es="6 REPONER INDICADOR">6 RESTORE FLAG</text>
 <line x1="360" y1="404" x2="112" y2="404" class="ln-accent" marker-end="url(#api-seq-list-arrow-accent)"/>
-<rect x="210" y="384" width="52" height="12" rx="2" class="mask"/><text x="236" y="393" class="lbl" text-anchor="middle">7 LIST</text>
+<rect x="210" y="384" width="52" height="12" rx="2" class="mask"/><text x="236" y="393" class="lbl" text-anchor="middle" data-es="7 LISTA">7 LIST</text>
 <line x1="112" y1="440" x2="608" y2="440" class="ln-muted" marker-end="url(#api-seq-list-arrow)"/>
-<rect x="194" y="420" width="84" height="12" rx="2" class="mask"/><text x="236" y="429" class="lbl" text-anchor="middle">8 TICK ITEM</text>
+<rect x="194" y="420" width="84" height="12" rx="2" class="mask"/><text x="236" y="429" class="lbl" text-anchor="middle" data-es="8 MARCAR ÍTEM">8 TICK ITEM</text>
 <line x1="112" y1="476" x2="848" y2="476" class="ln-muted" marker-end="url(#api-seq-list-arrow)"/>
-<rect x="188" y="456" width="96" height="12" rx="2" class="mask"/><text x="236" y="465" class="lbl" text-anchor="middle">9 SUGGESTIONS</text>
+<rect x="188" y="456" width="96" height="12" rx="2" class="mask"/><text x="236" y="465" class="lbl" text-anchor="middle" data-es="9 SUGERENCIAS">9 SUGGESTIONS</text>
 <line x1="848" y1="512" x2="608" y2="512" class="ln-muted" marker-end="url(#api-seq-list-arrow)"/>
-<rect x="682" y="492" width="92" height="12" rx="2" class="mask"/><text x="728" y="501" class="lbl" text-anchor="middle">10 FAVORITES</text>
+<rect x="682" y="492" width="92" height="12" rx="2" class="mask"/><text x="728" y="501" class="lbl" text-anchor="middle" data-es="10 FAVORITOS">10 FAVORITES</text>
 <line x1="848" y1="548" x2="112" y2="548" class="ln-muted" stroke-dasharray="5,4" marker-end="url(#api-seq-list-arrow)"/>
-<rect x="674" y="528" width="108" height="12" rx="2" class="mask"/><text x="728" y="537" class="lbl" text-anchor="middle">11 ITEMS TO ADD</text>
+<rect x="674" y="528" width="108" height="12" rx="2" class="mask"/><text x="728" y="537" class="lbl" text-anchor="middle" data-es="11 ÍTEMS A AÑADIR">11 ITEMS TO ADD</text>
 <rect x="16" y="24" width="192" height="52" rx="6" class="mask"/>
 <rect x="16" y="24" width="192" height="52" rx="6" class="n-input"/>
-<text x="112" y="50" class="nn" text-anchor="middle">Browser</text>
-<text x="112" y="66" class="sl" text-anchor="middle">shopping list page</text>
+<text x="112" y="50" class="nn" text-anchor="middle" data-es="Navegador">Browser</text>
+<text x="112" y="66" class="sl" text-anchor="middle" data-es="página de la lista de la compra">shopping list page</text>
 <rect x="264" y="24" width="192" height="52" rx="6" class="mask"/>
 <rect x="264" y="24" width="192" height="52" rx="6" class="n-backend"/>
-<text x="360" y="50" class="nn" text-anchor="middle">Edge Function</text>
-<text x="360" y="66" class="sl" text-anchor="middle">generate-shopping-list</text>
+<text x="360" y="50" class="nn" text-anchor="middle" data-es="Edge Function">Edge Function</text>
+<text x="360" y="66" class="sl" text-anchor="middle" data-es="generate-shopping-list">generate-shopping-list</text>
 <rect x="512" y="24" width="192" height="52" rx="6" class="mask"/>
 <rect x="512" y="24" width="192" height="52" rx="6" class="n-store"/>
-<text x="608" y="50" class="nn" text-anchor="middle">Postgres</text>
-<text x="608" y="66" class="sl" text-anchor="middle">plans, lists, favorites</text>
+<text x="608" y="50" class="nn" text-anchor="middle" data-es="Postgres">Postgres</text>
+<text x="608" y="66" class="sl" text-anchor="middle" data-es="menús, listas, favoritos">plans, lists, favorites</text>
 <rect x="752" y="24" width="192" height="52" rx="6" class="mask"/>
 <rect x="752" y="24" width="192" height="52" rx="6" class="n-backend"/>
-<text x="848" y="50" class="nn" text-anchor="middle">Edge Function</text>
-<text x="848" y="66" class="sl" text-anchor="middle">get-shopping-list-suggestions</text>
+<text x="848" y="50" class="nn" text-anchor="middle" data-es="Edge Function">Edge Function</text>
+<text x="848" y="66" class="sl" text-anchor="middle" data-es="get-shopping-list-suggestions">get-shopping-list-suggestions</text>
 <line x1="32" y1="600" x2="928" y2="600" class="rule"/>
-<text x="32" y="620" class="eb">LEGEND</text>
+<text x="32" y="620" class="eb" data-es="LEYENDA">LEGEND</text>
 <line x1="120" y1="616" x2="156" y2="616" class="ln-muted" marker-end="url(#api-seq-list-arrow)"/>
-<text x="166" y="619" class="eb">CALL</text>
+<text x="166" y="619" class="eb" data-es="LLAMADA">CALL</text>
 <line x1="220" y1="616" x2="256" y2="616" class="ln-muted" stroke-dasharray="5,4" marker-end="url(#api-seq-list-arrow)"/>
-<text x="266" y="619" class="eb">RETURN</text>
+<text x="266" y="619" class="eb" data-es="RESPUESTA">RETURN</text>
 <line x1="333" y1="616" x2="369" y2="616" class="ln-accent" marker-end="url(#api-seq-list-arrow-accent)"/>
-<text x="379" y="619" class="eb">HEADLINE</text>
+<text x="379" y="619" class="eb" data-es="PRINCIPAL">HEADLINE</text>
 </svg>
 </div>
-<figcaption>Shopping list: built by an Edge Function, ticked directly in Postgres, extended by a favorites-based suggestion function. A refresh of a stale list clears the stale flag before it reads what it rebuilds from and puts the flag back if the refresh fails.</figcaption>
+<figcaption data-es="Lista de la compra: la crea una Edge Function, los artículos se marcan directamente en Postgres y una función de sugerencias basada en favoritos la amplía. Un refresco de una lista obsoleta quita el indicador de obsoleta antes de leer de dónde la reconstruye y lo devuelve si el refresco falla.">Shopping list: built by an Edge Function, ticked directly in Postgres, extended by a favorites-based suggestion function. A refresh of a stale list clears the stale flag before it reads what it rebuilds from and puts the flag back if the refresh fails.</figcaption>
 </figure>
 <ol>
 <li><code>POST generate-shopping-list</code> with <code>{ meal_plan_id, refresh? }</code>, throttled at 60 per hour before any work.</li>
@@ -810,8 +822,8 @@ svg .mk-muted{fill:var(--muted)}svg .mk-accent{fill:var(--accent)}svg .mk-link{f
 <figure data-diagram="sequence" data-for="journey-notice-emails">
 <div class="diagram-container">
 <svg viewBox="0 0 960 656" width="960" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="api-seq-notice-title api-seq-notice-desc">
-<title id="api-seq-notice-title">Notice emails: opt-in to unsubscribe</title>
-<desc id="api-seq-notice-desc">Sequence of switching notice emails on, the visit and the Sunday push being recorded, a cron call that claims one email per person and sends it through Gmail, and the one-click unsubscribe.</desc>
+<title id="api-seq-notice-title" data-es="Correos de aviso: del alta a la baja">Notice emails: opt-in to unsubscribe</title>
+<desc id="api-seq-notice-desc" data-es="Secuencia de activar los correos de aviso, el registro de la visita y del push del domingo, una llamada de cron que reserva un correo por persona y lo envía por Gmail, y la baja con un clic.">Sequence of switching notice emails on, the visit and the Sunday push being recorded, a cron call that claims one email per person and sends it through Gmail, and the one-click unsubscribe.</desc>
 <defs>
 <marker id="api-seq-notice-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk-muted" points="0 0, 8 3, 0 6"/></marker>
 <marker id="api-seq-notice-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk-accent" points="0 0, 8 3, 0 6"/></marker>
@@ -822,70 +834,70 @@ svg .mk-muted{fill:var(--muted)}svg .mk-accent{fill:var(--accent)}svg .mk-link{f
 
 <rect x="272" y="408" width="232" height="76" rx="4" class="frame"/>
 <rect x="272" y="408" width="40" height="16" rx="2" class="mask frame-tab"/>
-<text x="292" y="420" class="eb" text-anchor="middle">OPT</text>
-<text x="284" y="438" class="lbl-l">[definite SMTP refusal]</text>
+<text x="292" y="420" class="eb" text-anchor="middle" data-es="OPT">OPT</text>
+<text x="284" y="438" class="lbl-l" data-es="[rechazo SMTP definitivo]">[definite SMTP refusal]</text>
 <line x1="112" y1="76" x2="112" y2="580" class="life" stroke-dasharray="3,3"/>
 <line x1="296" y1="76" x2="296" y2="580" class="life" stroke-dasharray="3,3"/>
 <line x1="480" y1="76" x2="480" y2="580" class="life" stroke-dasharray="3,3"/>
 <line x1="664" y1="76" x2="664" y2="580" class="life" stroke-dasharray="3,3"/>
 <line x1="848" y1="76" x2="848" y2="580" class="life" stroke-dasharray="3,3"/>
 <line x1="112" y1="108" x2="296" y2="108" class="ln-muted" marker-end="url(#api-seq-notice-arrow)"/>
-<rect x="162" y="88" width="84" height="12" rx="2" class="mask"/><text x="204" y="97" class="lbl" text-anchor="middle">1 SWITCH ON</text>
+<rect x="162" y="88" width="84" height="12" rx="2" class="mask"/><text x="204" y="97" class="lbl" text-anchor="middle" data-es="1 ACTIVAR">1 SWITCH ON</text>
 <line x1="296" y1="144" x2="480" y2="144" class="ln-muted" marker-end="url(#api-seq-notice-arrow)"/>
-<rect x="340" y="124" width="96" height="12" rx="2" class="mask"/><text x="388" y="133" class="lbl" text-anchor="middle">2 SET CONSENT</text>
+<rect x="340" y="124" width="96" height="12" rx="2" class="mask"/><text x="388" y="133" class="lbl" text-anchor="middle" data-es="2 FIJAR CONSENT.">2 SET CONSENT</text>
 <line x1="112" y1="180" x2="296" y2="180" class="ln-muted" marker-end="url(#api-seq-notice-arrow)"/>
-<rect x="158" y="160" width="92" height="12" rx="2" class="mask"/><text x="204" y="169" class="lbl" text-anchor="middle">3 PAGE VISIT</text>
+<rect x="158" y="160" width="92" height="12" rx="2" class="mask"/><text x="204" y="169" class="lbl" text-anchor="middle" data-es="3 VISITA A PÁGINA">3 PAGE VISIT</text>
 <line x1="296" y1="216" x2="480" y2="216" class="ln-muted" marker-end="url(#api-seq-notice-arrow)"/>
-<rect x="336" y="196" width="104" height="12" rx="2" class="mask"/><text x="388" y="205" class="lbl" text-anchor="middle">4 RECORD VISIT</text>
+<rect x="336" y="196" width="104" height="12" rx="2" class="mask"/><text x="388" y="205" class="lbl" text-anchor="middle" data-es="4 GRABAR VISITA">4 RECORD VISIT</text>
 <line x1="848" y1="252" x2="480" y2="252" class="ln-muted" marker-end="url(#api-seq-notice-arrow)"/>
-<rect x="718" y="232" width="76" height="12" rx="2" class="mask"/><text x="756" y="241" class="lbl" text-anchor="middle">5 LOG PUSH</text>
+<rect x="718" y="232" width="76" height="12" rx="2" class="mask"/><text x="756" y="241" class="lbl" text-anchor="middle" data-es="5 ANOTAR PUSH">5 LOG PUSH</text>
 <line x1="480" y1="288" x2="296" y2="288" class="ln-muted" marker-end="url(#api-seq-notice-arrow)"/>
-<rect x="346" y="268" width="84" height="12" rx="2" class="mask"/><text x="388" y="277" class="lbl" text-anchor="middle">6 CRON CALL</text>
+<rect x="346" y="268" width="84" height="12" rx="2" class="mask"/><text x="388" y="277" class="lbl" text-anchor="middle" data-es="6 LLAMADA CRON">6 CRON CALL</text>
 <line x1="296" y1="324" x2="480" y2="324" class="ln-accent" marker-end="url(#api-seq-notice-arrow-accent)"/>
-<rect x="340" y="304" width="96" height="12" rx="2" class="mask"/><text x="388" y="313" class="lbl" text-anchor="middle">7 CLAIM EMAIL</text>
+<rect x="340" y="304" width="96" height="12" rx="2" class="mask"/><text x="388" y="313" class="lbl" text-anchor="middle" data-es="7 RESERVAR CORREO">7 CLAIM EMAIL</text>
 <line x1="480" y1="360" x2="296" y2="360" class="ln-muted" stroke-dasharray="5,4" marker-end="url(#api-seq-notice-arrow)"/>
-<rect x="336" y="340" width="104" height="12" rx="2" class="mask"/><text x="388" y="349" class="lbl" text-anchor="middle">8 CLAIM OR CAP</text>
+<rect x="336" y="340" width="104" height="12" rx="2" class="mask"/><text x="388" y="349" class="lbl" text-anchor="middle" data-es="8 RESERVA O TOPE">8 CLAIM OR CAP</text>
 <line x1="296" y1="396" x2="664" y2="396" class="ln-link" marker-end="url(#api-seq-notice-arrow-link)"/>
-<rect x="546" y="376" width="52" height="12" rx="2" class="mask"/><text x="572" y="385" class="lbl" text-anchor="middle">9 SEND</text>
+<rect x="546" y="376" width="52" height="12" rx="2" class="mask"/><text x="572" y="385" class="lbl" text-anchor="middle" data-es="9 ENVIAR">9 SEND</text>
 <line x1="296" y1="464" x2="480" y2="464" class="ln-muted" marker-end="url(#api-seq-notice-arrow)"/>
-<rect x="340" y="444" width="96" height="12" rx="2" class="mask"/><text x="388" y="453" class="lbl" text-anchor="middle">10 DROP CLAIM</text>
+<rect x="340" y="444" width="96" height="12" rx="2" class="mask"/><text x="388" y="453" class="lbl" text-anchor="middle" data-es="10 SOLTAR RESERVA">10 DROP CLAIM</text>
 <line x1="112" y1="508" x2="296" y2="508" class="ln-muted" marker-end="url(#api-seq-notice-arrow)"/>
-<rect x="152" y="488" width="104" height="12" rx="2" class="mask"/><text x="204" y="497" class="lbl" text-anchor="middle">11 UNSUBSCRIBE</text>
+<rect x="152" y="488" width="104" height="12" rx="2" class="mask"/><text x="204" y="497" class="lbl" text-anchor="middle" data-es="11 DARSE DE BAJA">11 UNSUBSCRIBE</text>
 <line x1="296" y1="544" x2="480" y2="544" class="ln-accent" marker-end="url(#api-seq-notice-arrow-accent)"/>
-<rect x="346" y="524" width="84" height="12" rx="2" class="mask"/><text x="388" y="533" class="lbl" text-anchor="middle">12 WITHDRAW</text>
+<rect x="346" y="524" width="84" height="12" rx="2" class="mask"/><text x="388" y="533" class="lbl" text-anchor="middle" data-es="12 RETIRAR">12 WITHDRAW</text>
 <rect x="32" y="24" width="160" height="52" rx="6" class="mask"/>
 <rect x="32" y="24" width="160" height="52" rx="6" class="n-input"/>
-<text x="112" y="50" class="nn" text-anchor="middle">Browser</text>
-<text x="112" y="66" class="sl" text-anchor="middle">app and email link</text>
+<text x="112" y="50" class="nn" text-anchor="middle" data-es="Navegador">Browser</text>
+<text x="112" y="66" class="sl" text-anchor="middle" data-es="app y enlace del correo">app and email link</text>
 <rect x="216" y="24" width="160" height="52" rx="6" class="mask"/>
 <rect x="216" y="24" width="160" height="52" rx="6" class="n-backend"/>
-<text x="296" y="50" class="nn" text-anchor="middle">Next.js on Vercel</text>
-<text x="296" y="66" class="sl" text-anchor="middle">proxy.ts · app/api/**</text>
+<text x="296" y="50" class="nn" text-anchor="middle" data-es="Next.js en Vercel">Next.js on Vercel</text>
+<text x="296" y="66" class="sl" text-anchor="middle" data-es="proxy.ts · app/api/**">proxy.ts · app/api/**</text>
 <rect x="400" y="24" width="160" height="52" rx="6" class="mask"/>
 <rect x="400" y="24" width="160" height="52" rx="6" class="n-store"/>
-<text x="480" y="50" class="nn" text-anchor="middle">Postgres</text>
-<text x="480" y="66" class="sl" text-anchor="middle">consent · claims · log</text>
+<text x="480" y="50" class="nn" text-anchor="middle" data-es="Postgres">Postgres</text>
+<text x="480" y="66" class="sl" text-anchor="middle" data-es="consentim. · reservas · log">consent · claims · log</text>
 <rect x="584" y="24" width="160" height="52" rx="6" class="mask"/>
 <rect x="584" y="24" width="160" height="52" rx="6" class="n-external"/>
-<text x="664" y="50" class="nn" text-anchor="middle">Gmail SMTP</text>
-<text x="664" y="66" class="sl" text-anchor="middle">sends the email</text>
+<text x="664" y="50" class="nn" text-anchor="middle" data-es="Gmail SMTP">Gmail SMTP</text>
+<text x="664" y="66" class="sl" text-anchor="middle" data-es="envía el correo">sends the email</text>
 <rect x="768" y="24" width="160" height="52" rx="6" class="mask"/>
 <rect x="768" y="24" width="160" height="52" rx="6" class="n-backend"/>
-<text x="848" y="50" class="nn" text-anchor="middle">Edge Function</text>
-<text x="848" y="66" class="sl" text-anchor="middle">weekly push</text>
+<text x="848" y="50" class="nn" text-anchor="middle" data-es="Edge Function">Edge Function</text>
+<text x="848" y="66" class="sl" text-anchor="middle" data-es="push semanal">weekly push</text>
 <line x1="32" y1="596" x2="928" y2="596" class="rule"/>
-<text x="32" y="616" class="eb">LEGEND</text>
+<text x="32" y="616" class="eb" data-es="LEYENDA">LEGEND</text>
 <line x1="120" y1="612" x2="156" y2="612" class="ln-muted" marker-end="url(#api-seq-notice-arrow)"/>
-<text x="166" y="615" class="eb">CALL</text>
+<text x="166" y="615" class="eb" data-es="LLAMADA">CALL</text>
 <line x1="220" y1="612" x2="256" y2="612" class="ln-link" marker-end="url(#api-seq-notice-arrow-link)"/>
-<text x="266" y="615" class="eb">EXTERNAL CALL</text>
+<text x="266" y="615" class="eb" data-es="LLAMADA EXTERNA">EXTERNAL CALL</text>
 <line x1="379" y1="612" x2="415" y2="612" class="ln-muted" stroke-dasharray="5,4" marker-end="url(#api-seq-notice-arrow)"/>
-<text x="425" y="615" class="eb">RETURN</text>
+<text x="425" y="615" class="eb" data-es="RESPUESTA">RETURN</text>
 <line x1="492" y1="612" x2="528" y2="612" class="ln-accent" marker-end="url(#api-seq-notice-arrow-accent)"/>
-<text x="538" y="615" class="eb">HEADLINE</text>
+<text x="538" y="615" class="eb" data-es="PRINCIPAL">HEADLINE</text>
 </svg>
 </div>
-<figcaption>Notice emails: consent and visits feed the database, the Sunday push logs itself, and each cron call reads the recipients, claims one email per person (at most one in seven notice days) and sends it through Gmail. A definite refusal gives the claim back; a timeout or other uncertain failure keeps it. The unsubscribe link needs no session.</figcaption>
+<figcaption data-es="Correos de aviso: el consentimiento y las visitas alimentan la base de datos, el push del domingo se anota solo y cada llamada de cron lee a los destinatarios, reserva un correo por persona (como máximo uno en siete días de aviso) y lo envía por Gmail. Un rechazo definitivo devuelve la reserva; un tiempo de espera agotado u otro fallo incierto la mantiene. El enlace de baja no necesita sesión.">Notice emails: consent and visits feed the database, the Sunday push logs itself, and each cron call reads the recipients, claims one email per person (at most one in seven notice days) and sends it through Gmail. A definite refusal gives the claim back; a timeout or other uncertain failure keeps it. The unsubscribe link needs no session.</figcaption>
 </figure>
 <ol>
 <li>A registered person switches the option on in the profile: <code>PUT /api/profile/notice-emails</code> with <code>{ enabled: boolean }</code>. The route answers 401 without a session, 403 for a guest (no address) and 400 for a body that is not JSON or not a boolean. The user id comes from the verified session and the text version from the constant <code>NOTICE_EMAILS_TEXT_VERSION</code>, never from the body.</li>
@@ -907,8 +919,8 @@ svg .mk-muted{fill:var(--muted)}svg .mk-accent{fill:var(--accent)}svg .mk-link{f
 <figure data-diagram="architecture" data-for="architecture">
 <div class="diagram-container">
 <svg viewBox="0 0 960 644" width="960" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="api-architecture-title api-architecture-desc">
-<title id="api-architecture-title">Architecture behind the Fresco API</title>
-<desc id="api-architecture-desc">Layered view: browser, the proxy (which also records the day's visit in Postgres), route handlers with their billing services, Edge Functions with their shared helpers, and one Postgres, with Stripe and email on one side and telemetry and push on the other.</desc>
+<title id="api-architecture-title" data-es="Arquitectura detrás de la API de Fresco">Architecture behind the Fresco API</title>
+<desc id="api-architecture-desc" data-es="Vista por capas: navegador, el proxy (que también registra la visita del día en Postgres), route handlers con sus servicios de facturación, Edge Functions con sus utilidades compartidas y un único Postgres, con Stripe y correo a un lado y telemetría y push al otro.">Layered view: browser, the proxy (which also records the day's visit in Postgres), route handlers with their billing services, Edge Functions with their shared helpers, and one Postgres, with Stripe and email on one side and telemetry and push on the other.</desc>
 <defs>
 <marker id="api-architecture-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk-muted" points="0 0, 8 3, 0 6"/></marker>
 <marker id="api-architecture-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk-accent" points="0 0, 8 3, 0 6"/></marker>
@@ -918,77 +930,77 @@ svg .mk-muted{fill:var(--muted)}svg .mk-accent{fill:var(--accent)}svg .mk-link{f
 <rect width="100%" height="100%" class="bg"/>
 
 <line x1="340" y1="84" x2="340" y2="124" class="ln-muted" marker-end="url(#api-architecture-arrow)"/>
-<rect x="348" y="98" width="48" height="12" rx="2" class="mask"/><text x="372" y="107" class="lbl" text-anchor="middle">COOKIE</text>
+<rect x="348" y="98" width="48" height="12" rx="2" class="mask"/><text x="372" y="107" class="lbl" text-anchor="middle" data-es="COOKIE">COOKIE</text>
 <line x1="340" y1="200" x2="340" y2="236" class="ln-muted" marker-end="url(#api-architecture-arrow)"/>
-<rect x="348" y="212" width="72" height="12" rx="2" class="mask"/><text x="384" y="221" class="lbl" text-anchor="middle">PAGE / API</text>
+<rect x="348" y="212" width="72" height="12" rx="2" class="mask"/><text x="384" y="221" class="lbl" text-anchor="middle" data-es="PÁGINA / API">PAGE / API</text>
 <path d="M440 162 H462 a8 8 0 0 1 8 8 V488" class="ln-muted" marker-end="url(#api-architecture-arrow)"/>
-<rect x="478" y="204" width="84" height="12" rx="2" class="mask"/><text x="520" y="213" class="lbl" text-anchor="middle">RECORD VISIT</text>
+<rect x="478" y="204" width="84" height="12" rx="2" class="mask"/><text x="520" y="213" class="lbl" text-anchor="middle" data-es="GRABAR VISITA">RECORD VISIT</text>
 <line x1="340" y1="312" x2="340" y2="364" class="ln-muted" marker-end="url(#api-architecture-arrow)"/>
-<rect x="348" y="332" width="36" height="12" rx="2" class="mask"/><text x="366" y="341" class="lbl" text-anchor="middle">USES</text>
+<rect x="348" y="332" width="36" height="12" rx="2" class="mask"/><text x="366" y="341" class="lbl" text-anchor="middle" data-es="USA">USES</text>
 <line x1="600" y1="84" x2="600" y2="236" class="ln-muted" marker-end="url(#api-architecture-arrow)"/>
-<rect x="608" y="154" width="72" height="12" rx="2" class="mask"/><text x="644" y="163" class="lbl" text-anchor="middle">BEARER JWT</text>
+<rect x="608" y="154" width="72" height="12" rx="2" class="mask"/><text x="644" y="163" class="lbl" text-anchor="middle" data-es="BEARER JWT">BEARER JWT</text>
 <line x1="600" y1="312" x2="600" y2="364" class="ln-muted" marker-end="url(#api-architecture-arrow)"/>
-<rect x="608" y="332" width="36" height="12" rx="2" class="mask"/><text x="626" y="341" class="lbl" text-anchor="middle">USES</text>
+<rect x="608" y="332" width="36" height="12" rx="2" class="mask"/><text x="626" y="341" class="lbl" text-anchor="middle" data-es="USA">USES</text>
 <line x1="340" y1="440" x2="340" y2="488" class="ln-muted" marker-end="url(#api-architecture-arrow)"/>
-<rect x="348" y="458" width="84" height="12" rx="2" class="mask"/><text x="390" y="467" class="lbl" text-anchor="middle">SERVICE ROLE</text>
+<rect x="348" y="458" width="84" height="12" rx="2" class="mask"/><text x="390" y="467" class="lbl" text-anchor="middle" data-es="SERVICE ROLE">SERVICE ROLE</text>
 <line x1="600" y1="440" x2="600" y2="488" class="ln-muted" marker-end="url(#api-architecture-arrow)"/>
-<rect x="608" y="458" width="76" height="12" rx="2" class="mask"/><text x="646" y="467" class="lbl" text-anchor="middle">RLS OR ROLE</text>
+<rect x="608" y="458" width="76" height="12" rx="2" class="mask"/><text x="646" y="467" class="lbl" text-anchor="middle" data-es="RLS O ROL">RLS OR ROLE</text>
 <line x1="240" y1="274" x2="190" y2="274" class="ln-link" marker-end="url(#api-architecture-arrow-link)"/>
 <line x1="700" y1="274" x2="750" y2="274" class="ln-link" marker-end="url(#api-architecture-arrow-link)"/>
 <rect x="240" y="28" width="460" height="56" rx="6" class="mask"/>
 <rect x="240" y="28" width="460" height="56" rx="6" class="n-input"/>
-<text x="470" y="54" class="nn" text-anchor="middle">Browser</text>
-<text x="470" y="70" class="sl" text-anchor="middle">server components · client components · lib/client-api</text>
+<text x="470" y="54" class="nn" text-anchor="middle" data-es="Navegador">Browser</text>
+<text x="470" y="70" class="sl" text-anchor="middle" data-es="server components · client components · lib/client-api">server components · client components · lib/client-api</text>
 <rect x="240" y="124" width="200" height="76" rx="6" class="mask"/>
 <rect x="240" y="124" width="200" height="76" rx="6" class="n-backend"/>
-<text x="340" y="150" class="nn" text-anchor="middle">proxy.ts</text>
-<text x="340" y="166" class="sl" text-anchor="middle">session refresh · CSP nonce</text>
-<text x="340" y="180" class="sl" text-anchor="middle">records the day's visit</text>
+<text x="340" y="150" class="nn" text-anchor="middle" data-es="proxy.ts">proxy.ts</text>
+<text x="340" y="166" class="sl" text-anchor="middle" data-es="renovación de sesión · CSP nonce">session refresh · CSP nonce</text>
+<text x="340" y="180" class="sl" text-anchor="middle" data-es="registra la visita del día">records the day's visit</text>
 <rect x="240" y="236" width="200" height="76" rx="6" class="mask"/>
 <rect x="240" y="236" width="200" height="76" rx="6" class="n-backend"/>
-<text x="340" y="262" class="nn" text-anchor="middle">Route handlers</text>
-<text x="340" y="278" class="sl" text-anchor="middle">app/api/** · /auth/confirm</text>
-<text x="340" y="292" class="sl" text-anchor="middle">Node runtime on Vercel</text>
+<text x="340" y="262" class="nn" text-anchor="middle" data-es="Route handlers">Route handlers</text>
+<text x="340" y="278" class="sl" text-anchor="middle" data-es="app/api/** · /auth/confirm">app/api/** · /auth/confirm</text>
+<text x="340" y="292" class="sl" text-anchor="middle" data-es="Runtime Node en Vercel">Node runtime on Vercel</text>
 <rect x="240" y="364" width="200" height="76" rx="6" class="mask"/>
 <rect x="240" y="364" width="200" height="76" rx="6" class="n-backend"/>
-<text x="340" y="390" class="nn" text-anchor="middle">lib/billing · lib/stripe</text>
-<text x="340" y="406" class="sl" text-anchor="middle">webhook claim · Stripe mode</text>
-<text x="340" y="420" class="sl" text-anchor="middle">grant and downgrade Pro</text>
+<text x="340" y="390" class="nn" text-anchor="middle" data-es="lib/billing · lib/stripe">lib/billing · lib/stripe</text>
+<text x="340" y="406" class="sl" text-anchor="middle" data-es="reserva de webhook · modo Stripe">webhook claim · Stripe mode</text>
+<text x="340" y="420" class="sl" text-anchor="middle" data-es="conceder y retirar Pro">grant and downgrade Pro</text>
 <rect x="500" y="236" width="200" height="76" rx="6" class="mask"/>
 <rect x="500" y="236" width="200" height="76" rx="6" class="n-backend"/>
-<text x="600" y="262" class="nn" text-anchor="middle">Edge Functions</text>
-<text x="600" y="278" class="sl" text-anchor="middle">supabase/functions/*</text>
-<text x="600" y="292" class="sl" text-anchor="middle">Deno · verify_jwt per function</text>
+<text x="600" y="262" class="nn" text-anchor="middle" data-es="Edge Functions">Edge Functions</text>
+<text x="600" y="278" class="sl" text-anchor="middle" data-es="supabase/functions/*">supabase/functions/*</text>
+<text x="600" y="292" class="sl" text-anchor="middle" data-es="Deno · verify_jwt por función">Deno · verify_jwt per function</text>
 <rect x="500" y="364" width="200" height="76" rx="6" class="mask"/>
 <rect x="500" y="364" width="200" height="76" rx="6" class="n-backend"/>
-<text x="600" y="390" class="nn" text-anchor="middle">_shared/ helpers</text>
-<text x="600" y="406" class="sl" text-anchor="middle">auth · rate-limit · http</text>
-<text x="600" y="420" class="sl" text-anchor="middle">sentry · service-role client</text>
+<text x="600" y="390" class="nn" text-anchor="middle" data-es="utilidades de _shared/">_shared/ helpers</text>
+<text x="600" y="406" class="sl" text-anchor="middle" data-es="auth · rate-limit · http">auth · rate-limit · http</text>
+<text x="600" y="420" class="sl" text-anchor="middle" data-es="sentry · cliente service-role">sentry · service-role client</text>
 <rect x="240" y="488" width="460" height="76" rx="6" class="mask"/>
 <rect x="240" y="488" width="460" height="76" rx="6" class="n-focal"/>
-<text x="470" y="514" class="nn" text-anchor="middle">Postgres</text>
-<text x="470" y="530" class="sl" text-anchor="middle">RLS · SECURITY DEFINER RPCs · triggers · pg_cron + pg_net · Vault</text>
-<text x="470" y="544" class="sl" text-anchor="middle">one Supabase project shared by local, staging and production</text>
+<text x="470" y="514" class="nn" text-anchor="middle" data-es="Postgres">Postgres</text>
+<text x="470" y="530" class="sl" text-anchor="middle" data-es="RLS · RPCs SECURITY DEFINER · triggers · pg_cron + pg_net · Vault">RLS · SECURITY DEFINER RPCs · triggers · pg_cron + pg_net · Vault</text>
+<text x="470" y="544" class="sl" text-anchor="middle" data-es="un proyecto de Supabase compartido por local, staging y producción">one Supabase project shared by local, staging and production</text>
 <rect x="40" y="236" width="150" height="76" rx="6" class="mask"/>
 <rect x="40" y="236" width="150" height="76" rx="6" class="n-external"/>
-<text x="115" y="262" class="nn" text-anchor="middle">Stripe · Email</text>
-<text x="115" y="278" class="sl" text-anchor="middle">Stripe API</text>
-<text x="115" y="292" class="sl" text-anchor="middle">Resend / Gmail SMTP</text>
+<text x="115" y="262" class="nn" text-anchor="middle" data-es="Stripe · Correo">Stripe · Email</text>
+<text x="115" y="278" class="sl" text-anchor="middle" data-es="Stripe API">Stripe API</text>
+<text x="115" y="292" class="sl" text-anchor="middle" data-es="Resend / Gmail SMTP">Resend / Gmail SMTP</text>
 <rect x="750" y="236" width="170" height="88" rx="6" class="mask"/>
 <rect x="750" y="236" width="170" height="88" rx="6" class="n-external"/>
-<text x="835" y="262" class="nn" text-anchor="middle">Telemetry · Push</text>
-<text x="835" y="278" class="sl" text-anchor="middle">PostHog · Sentry</text>
-<text x="835" y="292" class="sl" text-anchor="middle">Web Push</text>
-<text x="835" y="306" class="sl" text-anchor="middle">Stripe (delete-account)</text>
+<text x="835" y="262" class="nn" text-anchor="middle" data-es="Telemetría · Push">Telemetry · Push</text>
+<text x="835" y="278" class="sl" text-anchor="middle" data-es="PostHog · Sentry">PostHog · Sentry</text>
+<text x="835" y="292" class="sl" text-anchor="middle" data-es="Web Push">Web Push</text>
+<text x="835" y="306" class="sl" text-anchor="middle" data-es="Stripe (delete-account)">Stripe (delete-account)</text>
 <line x1="32" y1="580" x2="928" y2="580" class="rule"/>
-<text x="32" y="600" class="eb">LEGEND</text>
+<text x="32" y="600" class="eb" data-es="LEYENDA">LEGEND</text>
 <line x1="120" y1="596" x2="156" y2="596" class="ln-muted" marker-end="url(#api-architecture-arrow)"/>
-<text x="166" y="599" class="eb">CALL</text>
+<text x="166" y="599" class="eb" data-es="LLAMADA">CALL</text>
 <line x1="220" y1="596" x2="256" y2="596" class="ln-link" marker-end="url(#api-architecture-arrow-link)"/>
-<text x="266" y="599" class="eb">EXTERNAL CALL</text>
+<text x="266" y="599" class="eb" data-es="LLAMADA EXTERNA">EXTERNAL CALL</text>
 </svg>
 </div>
-<figcaption>Layers from the browser to the one Postgres. Stripe and email sit beside the route handlers; telemetry and push sit beside the Edge Functions. The proxy also records the day's visit in Postgres, once per device and day.</figcaption>
+<figcaption data-es="Capas desde el navegador hasta el único Postgres. Stripe y el correo están junto a los route handlers; la telemetría y el push, junto a las Edge Functions. El proxy también registra la visita del día en Postgres, una vez por dispositivo y día.">Layers from the browser to the one Postgres. Stripe and email sit beside the route handlers; telemetry and push sit beside the Edge Functions. The proxy also records the day's visit in Postgres, once per device and day.</figcaption>
 </figure>
 <div class="scroll"><table>
 <tr><th>Component</th><th>Role</th><th>Persistence and integrations touched</th><th>Why it matters for dev</th></tr>
@@ -1058,5 +1070,59 @@ svg .mk-muted{fill:var(--muted)}svg .mk-accent{fill:var(--accent)}svg .mk-link{f
 </ol>
 </section>
 </main>
+<script>
+(function () {
+  var KEY = 'fresco-map-lang';
+  var box = document.querySelector('.lang-toggle');
+  var els = document.querySelectorAll('[data-es]');
+  if (!box || !els.length) { return; }
+  var btns = box.querySelectorAll('button[data-lang]');
+  var kept = [];
+  function clear(el) { while (el.firstChild) { el.removeChild(el.firstChild); } }
+  function toEs(i) {
+    var el = els[i], k = kept[i], kids = [], parts, frag, j;
+    if (!k) {
+      k = kept[i] = { nodes: Array.prototype.slice.call(el.childNodes), lang: el.getAttribute('lang') };
+    }
+    for (j = 0; j < k.nodes.length; j++) { if (k.nodes[j].nodeType === 1) { kids.push(k.nodes[j]); } }
+    parts = el.getAttribute('data-es').split(/\{(\d+)\}/);
+    clear(el);
+    frag = document.createDocumentFragment();
+    for (j = 0; j < parts.length; j++) {
+      if (j % 2 === 0) {
+        if (parts[j]) { frag.appendChild(document.createTextNode(parts[j])); }
+      } else if (kids[+parts[j]]) {
+        frag.appendChild(kids[+parts[j]]);
+      }
+    }
+    el.appendChild(frag);
+    el.setAttribute('lang', 'es');
+  }
+  function toEn(i) {
+    var el = els[i], k = kept[i], j;
+    if (!k) { return; }
+    clear(el);
+    for (j = 0; j < k.nodes.length; j++) { el.appendChild(k.nodes[j]); }
+    if (k.lang === null) { el.removeAttribute('lang'); } else { el.setAttribute('lang', k.lang); }
+  }
+  function apply(lang) {
+    var i;
+    for (i = 0; i < els.length; i++) { if (lang === 'es') { toEs(i); } else { toEn(i); } }
+    for (i = 0; i < btns.length; i++) {
+      btns[i].setAttribute('aria-pressed', String(btns[i].getAttribute('data-lang') === lang));
+    }
+  }
+  function onClick() {
+    var lang = this.getAttribute('data-lang');
+    apply(lang);
+    try { localStorage.setItem(KEY, lang); } catch (e) {}
+  }
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  for (var i = 0; i < btns.length; i++) { btns[i].addEventListener('click', onClick); }
+  box.hidden = false;
+  if (saved === 'es') { apply('es'); }
+})();
+</script>
 </body>
 </html>
