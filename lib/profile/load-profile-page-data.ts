@@ -18,9 +18,10 @@ interface ProfileRead {
  * or silently hiding the whole section. Shared by `/profile` (the summary row) and
  * `/profile/preferences` (the form), FRESCO-1070.
  */
-async function readDietaryPreferences({ supabase, userId, route }: ProfileRead) {
+async function readDietaryPreferences({ supabase, userId, route }: ProfileRead, onFallback?: () => void) {
   return getUserDietaryPreferences(supabase, userId).catch((error) => {
     console.error(`[${route}] getUserDietaryPreferences failed, defaulting to empty preferences`, error);
+    onFallback?.();
     return {
       num_personas: 2,
       adultos: 2,
@@ -60,6 +61,9 @@ async function readHasHealthDataConsent({ supabase, userId, route }: ProfileRead
  * form lives on `/profile/preferences` since FRESCO-1070.
  */
 export async function loadProfilePageData(supabase: Client, userId: string | undefined) {
+  // FRESCO-1415: the fallback below says 2 adults, 0 children. `householdKnown` tells the page whether
+  // that household was read from the profile or invented by the fallback, so it never shows an invented one.
+  let householdKnown = true;
   const [plan, paymentFailedAt, nombre, dietaryPreferences, pastWeeks, trialAvailable, noticeEmailsEnabled] = await Promise.all([
     getUserPlan(supabase, userId).catch((error) => {
       // Same judgment call as every other page reading server-side profile
@@ -80,7 +84,7 @@ export async function loadProfilePageData(supabase: Client, userId: string | und
       console.error('[/profile] getUserNombre failed, defaulting to null', error);
       return null;
     }),
-    readDietaryPreferences({ supabase, userId, route: '/profile' }),
+    readDietaryPreferences({ supabase, userId, route: '/profile' }, () => { householdKnown = false; }),
     listPastMealPlanWeeks(supabase, userId).catch((error) => {
       // Same conservative fallback as the reads above: a failure hides the
       // history card's content (empty state) rather than crashing the page.
@@ -102,7 +106,7 @@ export async function loadProfilePageData(supabase: Client, userId: string | und
     }),
   ]);
 
-  return { plan, paymentFailedAt, nombre, dietaryPreferences, pastWeeks, trialAvailable, noticeEmailsEnabled };
+  return { plan, paymentFailedAt, nombre, dietaryPreferences, householdKnown, pastWeeks, trialAvailable, noticeEmailsEnabled };
 }
 
 /**

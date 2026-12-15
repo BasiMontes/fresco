@@ -6,6 +6,8 @@ import { summarizePreferences } from '@/lib/profile/preferences-summary';
 
 interface ProfilePreferencesAndHelpProps {
   dietaryPreferences: OnboardingProfilePayload
+  /** FRESCO-1415: false when the profile read fell back to defaults, so the row names no household. */
+  householdKnown: boolean
   email: string
   planLabel: string
   memberSince: string | null
@@ -20,7 +22,7 @@ interface ProfilePreferencesAndHelpProps {
  * min-width is `auto`, so without `min-w-0` a Card grew to fit its widest content instead of
  * shrinking to its track, pushing the whole PAGE into horizontal overflow.
  */
-export function ProfilePreferencesAndHelp({ dietaryPreferences, email, planLabel, memberSince }: ProfilePreferencesAndHelpProps) {
+export function ProfilePreferencesAndHelp({ dietaryPreferences, householdKnown, email, planLabel, memberSince }: ProfilePreferencesAndHelpProps) {
   return (
     <div className="mt-4 grid gap-4 md:grid-cols-2">
       <Card className="min-w-0">
@@ -32,7 +34,7 @@ export function ProfilePreferencesAndHelp({ dietaryPreferences, email, planLabel
             email={email}
             planLabel={planLabel}
             memberSince={memberSince}
-            preferencesSummary={summarizePreferences(dietaryPreferences)}
+            preferencesSummary={summarizePreferences(dietaryPreferences, { householdKnown })}
           />
         </CardContent>
       </Card>

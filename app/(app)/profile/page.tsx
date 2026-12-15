@@ -51,7 +51,7 @@ export default async function ProfilePage({ searchParams }: { searchParams?: Pro
   // FRESCO-483: shared verified session read (React.cache) — no extra GoTrue round trip.
   const { data: { user } } = await getAuthUser();
 
-  const { plan, paymentFailedAt, nombre, dietaryPreferences, pastWeeks, trialAvailable, noticeEmailsEnabled } = await loadProfilePageData(supabase, user?.id);
+  const { plan, paymentFailedAt, nombre, dietaryPreferences, householdKnown, pastWeeks, trialAvailable, noticeEmailsEnabled } = await loadProfilePageData(supabase, user?.id);
   // FRESCO-871: only the Free upsell shows prices, so Pro users never pay for the Stripe read.
   const prices = plan === 'free' ? await getProPrices() : null;
 
@@ -91,6 +91,7 @@ export default async function ProfilePage({ searchParams }: { searchParams?: Pro
 
         <ProfilePreferencesAndHelp
           dietaryPreferences={dietaryPreferences}
+          householdKnown={householdKnown}
           email={user?.email ?? 'Invitada'}
           planLabel={PLAN_LABELS[plan]}
           memberSince={memberSince}

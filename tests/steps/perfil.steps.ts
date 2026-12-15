@@ -62,6 +62,8 @@ Given(/^la navegación del perfil lleva a la sección Cuenta$/, async ({ page })
 
 // FRESCO-1070: the diet and allergen form lives on /profile/preferences, reached from a row of /profile.
 When(/^abre "Preferencias" desde su perfil$/, async ({ page }) => {
+  // FRESCO-1415: the household card is on that page, so the row that leads there names the household.
+  await expect(page.getByTestId('profile_row_preferencias')).toContainText('Hogar:');
   await page.getByTestId('profile_row_preferencias').click();
   await expect(page).toHaveURL(/\/profile\/preferences$/);
 });
