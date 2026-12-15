@@ -181,6 +181,23 @@ describe('CalendarGrid — changing a mark (FRESCO-1014, A7-UI-15)', () => {
     expect(screen.getByTestId('calendar_slot_viernes_comida_mark_cocinada')).toBeInTheDocument();
   });
 
+  // FRESCO-1424: on a phone the fixed bottom tab bar (z-100, 52 px tall, lifted by the cookie banner
+  // inset and the safe area) covered the snackbar, so "Deshacer" could not be pressed. The snackbar
+  // now clears the same offsets and only drops to the plain edge gap where the bar is hidden (md+).
+  test('the snackbar sits above the bottom tab bar on a phone and at the edge from md', async () => {
+    containerOf(3000);
+    const user = setupUser();
+    renderMarked({ mondayIso: '2026-10-12', hoyIso: '2026-10-16' });
+
+    await user.click(screen.getByTestId('calendar_slot_viernes_comida_unmark'));
+
+    const className = screen.getByTestId('mark_undo_snackbar').className;
+    expect(className).toContain('var(--cookie-banner-inset)');
+    expect(className).toContain('env(safe-area-inset-bottom)');
+    expect(className).toContain('md:bottom-4');
+    expect(className).not.toMatch(/(^|\s)bottom-4(\s|$)/);
+  });
+
   test('the "Deshacer" window lasts at least ten seconds before the change is sent', async () => {
     containerOf(3000);
     const calls: string[] = [];

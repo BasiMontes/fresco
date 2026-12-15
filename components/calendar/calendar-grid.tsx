@@ -287,7 +287,7 @@ export function CalendarGrid({
           data-testid="mark_undo_snackbar"
           role="status"
           aria-live="polite"
-          className="fixed inset-x-4 bottom-4 z-30 mx-auto flex max-w-sm items-center justify-between gap-3 rounded-lg bg-primary px-4 py-2.5 text-body-sm text-on-brand shadow-lg"
+          className="fixed inset-x-4 bottom-[calc(var(--cookie-banner-inset)+max(env(safe-area-inset-bottom),0.75rem)+3.75rem)] z-30 mx-auto md:bottom-4 flex max-w-sm items-center justify-between gap-3 rounded-lg bg-primary px-4 py-2.5 text-body-sm text-on-brand shadow-lg"
         >
           <span>
             {pendingMark.estado === 'cocinada' ? 'Marcado como cocinado' : pendingMark.estado === 'descartada' ? 'Marcado como descartado' : 'Marca quitada'}
