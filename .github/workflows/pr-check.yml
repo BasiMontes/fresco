@@ -26,7 +26,11 @@ permissions:
 
 env:
   BUN_VERSION: '1.4.4'
-  SUPABASE_CLI_VERSION: '2.109.1'
+  # FRESCO-1417: 2.109.1 ships edge-runtime v1.74.2, which can die with SIGBUS ("Bus error (core
+  # dumped)", exit 135) when two user workers cold-boot (supabase/edge-runtime#746, fixed by #747,
+  # first in v1.77.1). 2.119.0 is the first CLI that ships v1.77.1. Only the jobs that start the
+  # local stack read this; the drift and audit workflows pin their own CLI against the hosted project.
+  SUPABASE_CLI_VERSION: '2.119.0'
   DENO_VERSION: '2.9.6'
 
 jobs:
