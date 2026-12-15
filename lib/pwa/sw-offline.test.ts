@@ -205,6 +205,15 @@ describe('sw.js push handlers (FRESCO-241, FRESCO-372) are unchanged', () => {
     expect(shown[0].options).toMatchObject({ body: 'Ya está listo', icon: '/brand/logo-base.svg', badge: '/brand/logo-base.svg', data: { url: '/calendar' } });
   });
 
+  test('every push carries the same fixed tag, so a new reminder replaces the one on screen (FRESCO-1387)', async () => {
+    await dispatch('push', pushEvent({ json: () => ({ title: 'Tu menú', body: 'Ya está listo', url: '/calendar' }) }));
+    await dispatch('push', pushEvent(null));
+
+    expect(shown).toHaveLength(2);
+    expect(shown[0].options.tag).toBe('weekly-plan');
+    expect(shown[1].options.tag).toBe('weekly-plan');
+  });
+
   test('push with no body still shows the generic re-engagement notification', async () => {
     await dispatch('push', pushEvent(null));
 

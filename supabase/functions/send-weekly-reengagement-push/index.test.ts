@@ -103,6 +103,87 @@ describe('send-weekly-reengagement-push/index.ts', () => {
     expect((sends[0].options as { timeout: number }).timeout).toBeLessThanOrEqual(15_000)
   })
 
+  /**
+   * FRESCO-1387: `web-push` defaults to a 4-week TTL, so a phone offline for weeks got every reminder it
+   * missed at once. The send now expires in hours and carries a fixed topic, so the push service replaces a
+   * pending reminder instead of queueing behind it.
+   */
+  test('every send expires in hours and carries the fixed topic (FRESCO-1387)', async () => {
+    withTargets([row(1), row(2)])
+
+    await call()
+
+    expect(sends).toHaveLength(2)
+    for (const send of sends) {
+      expect(send.options).toMatchObject({ TTL: 6 * 60 * 60, topic: 'weekly-plan' })
+    }
+  })
+
+  describe('one reminder per person and week (FRESCO-1387)', () => {
+    const SUNDAY_18_UTC = new Date('2026-11-08T18:00:00Z') // next ISO week: 2026-W46
+
+    test('a second run skips whoever notice_deliveries already lists for the week and still sends to the rest', async () => {
+      setSystemTime(SUNDAY_18_UTC)
+      svc = fakeEdgeClient({
+        rpc: { get_push_subscriptions_without_current_plan: { data: [row(1), row(2), row(3)] } },
+        rows: { notice_deliveries: [{ user_id: 'user_2' }] },
+      })
+
+      const res = await call()
+
+      expect(sends.map(s => s.endpoint)).toEqual([`${GOOD}1`, `${GOOD}3`])
+      expect(await res.json()).toMatchObject({ users_targeted: 3, notifications_sent: 2 })
+    })
+
+    test('a person with two devices who already got the push gets neither again', async () => {
+      svc = fakeEdgeClient({
+        rpc: { get_push_subscriptions_without_current_plan: { data: [row(1), { ...row(1), id: 'sub_1b', endpoint: `${GOOD}1b` }, row(2)] } },
+        rows: { notice_deliveries: [{ user_id: 'user_1' }] },
+      })
+
+      await call()
+
+      expect(sends.map(s => s.endpoint)).toEqual([`${GOOD}2`])
+    })
+
+    test('when everyone already got it nothing is sent, and the pass still counts (heartbeat written)', async () => {
+      svc = fakeEdgeClient({
+        rpc: { get_push_subscriptions_without_current_plan: { data: [row(1)] } },
+        rows: { notice_deliveries: [{ user_id: 'user_1' }] },
+      })
+
+      const res = await call()
+
+      expect(res.status).toBe(200)
+      expect(sends).toEqual([])
+      expect(svc.upserts.map(([table]) => table)).toEqual(['job_heartbeat'])
+    })
+
+    test('if the read of notice_deliveries fails, it sends to everyone targeted instead of to no one', async () => {
+      svc = fakeEdgeClient({
+        rpc: { get_push_subscriptions_without_current_plan: { data: [row(1), row(2)] } },
+        selectError: { notice_deliveries: { message: 'boom' } },
+      })
+
+      const res = await call()
+
+      expect(res.status).toBe(200)
+      expect(sends).toHaveLength(2)
+    })
+
+    test('what the first run delivered is recorded for the week, so a re-run can skip it', async () => {
+      setSystemTime(SUNDAY_18_UTC)
+      withTargets([row(1)])
+
+      await call()
+
+      // The sender upserts an array of rows; the fake types a payload as one record.
+      expect(svc.upserts.find(([table]) => table === 'notice_deliveries')?.[1] as unknown).toEqual([
+        { user_id: 'user_1', notice: 'weekly_plan', channel: 'push', semana_iso: '2026-W46' },
+      ])
+    })
+  })
+
   test('never fetches an endpoint outside the push-service allowlist (A6-S2)', async () => {
     withTargets([
       row(1),
