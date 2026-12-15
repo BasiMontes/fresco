@@ -83,6 +83,18 @@ The review date of the 2026-10-09 update, 2026-11-06, passed with nobody reading
 - **So the date cannot pass unseen again.** `bun run adr:check` now warns about an Accepted ADR whose latest `Review date` line is in the past. A review that keeps the risk records the next date in a new update, and the warning clears.
 - **Revocation.** Unchanged: the registry line in `lib/grocery/supermarket/registry.ts` plus disabling `.github/workflows/refresh-consum-catalog.yml` (`docs/workflows/supermarket-data-withdrawal.md`).
 
+## Update 2026-12-15 (FRESCO-1344): review read, risk kept, next review dated
+
+The review of 2026-12-23 was held early, on 2026-12-15. The Decision stays `riesgo-aceptado`. What the review read:
+
+- **Weekly refresh.** `refresh-consum-catalog.yml` ran on schedule on 2026-11-18, 2026-11-25, 2026-12-03 and 2026-12-09, all successful, with no sign that Consum blocked or changed the storefront API. The PR of the 2026-12-09 run is still open at the time of writing.
+- **Consum.** No reply to the 2026-09-29 request and no objection since the review of 2026-12-01. FRESCO-764 is `Aplazada` with a reopening condition of a written reply and a 60-day window ending 2027-01-16.
+- **Lawyer's opinion.** Still pending and still required BEFORE the public launch. Keeping the risk does not waive it.
+
+- **Decision.** Keep showing Consum prices and links, and keep the weekly refresh, under `riesgo-aceptado`. Scope unchanged: read catalog and price data only, shown inside Fresco, no resale, no cart.
+- **Review date.** 2027-01-16, the end of the 60-day window of FRESCO-764, or earlier if Consum answers or sends any objection. The next review is tracked by its own card with that due date.
+- **Revocation.** Unchanged: the registry line in `lib/grocery/supermarket/registry.ts` plus disabling `.github/workflows/refresh-consum-catalog.yml` (`docs/workflows/supermarket-data-withdrawal.md`).
+
 ## Alternatives considered
 
 - **Keep Consum out of the registry and drop its prices at step 3.** Safest legally and fully reversible, but removes a price the app shows today and weakens the "real prices" promise for users near a Consum store.
