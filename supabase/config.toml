@@ -28,6 +28,11 @@ max_rows = 1000
 # default. Set to `true` to keep the legacy behaviour of auto-exposing new entities; this is
 # deprecated and the field is removed on 2026-10-30 once the always-revoked behaviour is permanent.
 # auto_expose_new_tables = true
+# FRESCO-1417: set explicitly to false. CLI 2.109.1 treated "unset" as false (the comment above),
+# but CLI 2.119.0 treats "unset" as true and keeps the bundled default grants, which hand `anon`,
+# `authenticated` and `service_role` access to every new table and function. The hosted project has
+# no such default grants, and 10 permission tests failed on the local stack until this was set.
+auto_expose_new_tables = false
 
 [api.tls]
 # Enable HTTPS endpoints locally using a self-signed certificate.

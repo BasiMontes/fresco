@@ -31,14 +31,6 @@ env:
   # first in v1.77.1). 2.119.0 is the first CLI that ships v1.77.1. Only the jobs that start the
   # local stack read this; the drift and audit workflows pin their own CLI against the hosted project.
   SUPABASE_CLI_VERSION: '2.119.0'
-  # FRESCO-1417: 2.119.0 also moves the local database to supabase/postgres 17.11.0.002, whose default
-  # privileges hand `anon` and `service_role` more than the hosted project has (10 permission tests
-  # failed on it: anon INSERT/UPDATE/DELETE on 16 public tables, service_role EXECUTE on the monthly
-  # summary functions). The hosted project was read with SQL and has none of those grants. The CLI
-  # reads supabase/.temp/postgres-version to choose the Postgres image, so the stack keeps the image
-  # CLI 2.109.1 used (the one these tests passed on) and takes only the edge runtime from 2.119.0.
-  # Drop this pin once the migrations state the grants they rely on instead of the image defaults.
-  SUPABASE_POSTGRES_TAG: '17.6.1.143'
   DENO_VERSION: '2.9.6'
 
 jobs:
@@ -185,7 +177,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/supabase-images.tar
-          key: supabase-images-v1-${{ env.SUPABASE_CLI_VERSION }}-pg${{ env.SUPABASE_POSTGRES_TAG }}-${{ hashFiles('supabase/config.toml') }}
+          key: supabase-images-v1-${{ env.SUPABASE_CLI_VERSION }}-${{ hashFiles('supabase/config.toml') }}
 
       - name: Load cached Supabase images
         if: steps.supaimg.outputs.cache-hit == 'true'
@@ -194,10 +186,7 @@ jobs:
       - name: Start local Supabase
         # Same `-x` exclusions as the `e2e` job — Postgres + Auth (GoTrue) +
         # PostgREST are all these tests touch.
-        run: |
-          mkdir -p supabase/.temp
-          printf '%s' "$SUPABASE_POSTGRES_TAG" > supabase/.temp/postgres-version
-          supabase start -x realtime,storage-api,imgproxy,studio,mailpit,logflare,vector
+        run: supabase start -x realtime,storage-api,imgproxy,studio,mailpit,logflare,vector
 
       - name: Apply migrations + seed
         # Rebuilds the DB from every migration, then loads supabase/seed.sql
@@ -369,7 +358,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/supabase-images.tar
-          key: supabase-images-v1-${{ env.SUPABASE_CLI_VERSION }}-pg${{ env.SUPABASE_POSTGRES_TAG }}-${{ hashFiles('supabase/config.toml') }}
+          key: supabase-images-v1-${{ env.SUPABASE_CLI_VERSION }}-${{ hashFiles('supabase/config.toml') }}
 
       - name: Load cached Supabase images
         if: steps.supaimg.outputs.cache-hit == 'true'
@@ -445,10 +434,7 @@ jobs:
         # still lets a slow pull finish but stops a stuck one from burning the
         # 6-hour default.
         timeout-minutes: 8
-        run: |
-          mkdir -p supabase/.temp
-          printf '%s' "$SUPABASE_POSTGRES_TAG" > supabase/.temp/postgres-version
-          supabase start -x realtime,storage-api,imgproxy,studio,mailpit,logflare,vector
+        run: supabase start -x realtime,storage-api,imgproxy,studio,mailpit,logflare,vector
 
       - name: Save Supabase images
         if: >-
@@ -465,7 +451,7 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/supabase-images.tar
-          key: supabase-images-v1-${{ env.SUPABASE_CLI_VERSION }}-pg${{ env.SUPABASE_POSTGRES_TAG }}-${{ hashFiles('supabase/config.toml') }}
+          key: supabase-images-v1-${{ env.SUPABASE_CLI_VERSION }}-${{ hashFiles('supabase/config.toml') }}
 
       - name: Apply migrations + seed
         # `supabase db reset` drops the database, re-runs every migration from
