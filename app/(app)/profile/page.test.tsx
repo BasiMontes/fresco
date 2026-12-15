@@ -39,6 +39,7 @@ const makeData = (overrides: Partial<Data> = {}): Data => ({
   paymentFailedAt: null,
   nombre: 'Laura',
   dietaryPreferences: PREFERENCES,
+  householdKnown: true,
   pastWeeks: [],
   trialAvailable: true,
   noticeEmailsEnabled: false,
@@ -104,6 +105,20 @@ describe('ProfilePage', () => {
   test('shows the menu history card', async () => {
     await renderPage();
     expect(screen.getByTestId('menu_history_card_empty')).toBeInTheDocument();
+  });
+
+  // FRESCO-1415: the household card is on the preferences sub-page; the row that leads there names the household.
+  test('the Preferencias row names the saved household', async () => {
+    loaderSpy.mockResolvedValue(makeData({ dietaryPreferences: { ...PREFERENCES, adultos: 2, ninos: 1 } }));
+    await renderPage();
+    expect(screen.getByTestId('profile_row_preferencias')).toHaveTextContent('Hogar: 2 adultos y 1 niño');
+  });
+
+  test('the Preferencias row names no household when the profile could not be read', async () => {
+    loaderSpy.mockResolvedValue(makeData({ householdKnown: false }));
+    await renderPage();
+    expect(screen.getByTestId('profile_row_preferencias')).toHaveTextContent('Sin dieta ni alérgenos guardados');
+    expect(screen.getByTestId('profile_row_preferencias')).not.toHaveTextContent('Hogar');
   });
 
   // FRESCO-1122 (A8-PAY-05)

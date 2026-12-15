@@ -39,6 +39,30 @@ describe('summarizePreferences (FRESCO-1070)', () => {
     expect(summarizePreferences(preferences({ dieta_vegano: true, alergenos: ['soja', 'sesamo'] }))).toBe('Vegano · 2 alérgenos');
   });
 
+  // FRESCO-1415: the household card is on the sub-page, so the row names the household, but only a saved one.
+  describe('the household (FRESCO-1415)', () => {
+    const known = { householdKnown: true };
+
+    test('is left out unless the profile was really read', () => {
+      expect(summarizePreferences(preferences({ adultos: 3, ninos: 1 }))).toBe('Sin dieta ni alérgenos guardados');
+      expect(summarizePreferences(preferences({ adultos: 3, ninos: 1 }), { householdKnown: false })).toBe('Sin dieta ni alérgenos guardados');
+    });
+
+    test('comes first, with the empty-diet sentence when nothing else is saved', () => {
+      expect(summarizePreferences(preferences(), known)).toBe('Hogar: 2 adultos · Sin dieta ni alérgenos guardados');
+    });
+
+    test('says one adult and counts the children, singular and plural', () => {
+      expect(summarizePreferences(preferences({ adultos: 1 }), known)).toBe('Hogar: 1 adulto · Sin dieta ni alérgenos guardados');
+      expect(summarizePreferences(preferences({ adultos: 2, ninos: 1 }), known)).toBe('Hogar: 2 adultos y 1 niño · Sin dieta ni alérgenos guardados');
+      expect(summarizePreferences(preferences({ adultos: 2, ninos: 3 }), known)).toBe('Hogar: 2 adultos y 3 niños · Sin dieta ni alérgenos guardados');
+    });
+
+    test('goes before the diets and the allergens', () => {
+      expect(summarizePreferences(preferences({ dieta_vegano: true, alergenos: ['soja', 'sesamo'] }), known)).toBe('Hogar: 2 adultos · Vegano · 2 alérgenos');
+    });
+  });
+
   test('names two diets and folds the rest into a count', () => {
     expect(summarizePreferences(preferences({ dieta_vegetariano: true, dieta_sin_gluten: true }))).toBe('Vegetariano, Sin gluten');
     expect(summarizePreferences(preferences({ dieta_vegetariano: true, dieta_sin_gluten: true, dieta_keto: true, dieta_halal: true }))).toBe('Vegetariano, Sin gluten +2');

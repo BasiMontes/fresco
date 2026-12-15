@@ -59,6 +59,7 @@ describe('loadProfilePageData', () => {
       paymentFailedAt: '2026-10-01T00:00:00Z',
       nombre: 'Ana',
       dietaryPreferences: PREFERENCES,
+      householdKnown: true,
       pastWeeks: [{ semana_iso: '2026-W41' }],
       trialAvailable: true,
       noticeEmailsEnabled: true,
@@ -82,9 +83,17 @@ describe('loadProfilePageData', () => {
     expect(data.nombre).toBeNull();
     expect(data.pastWeeks).toEqual([]);
     expect(data.dietaryPreferences).toMatchObject({ num_personas: 2, adultos: 2, ninos: 0, alergenos: [], dieta_vegano: false });
+    // FRESCO-1415: the 2 adults of that fallback are not a saved household, and the page must be able to tell.
+    expect(data.householdKnown).toBe(false);
     // FRESCO-1392: an unreadable notice email state is unknown, never a guessed on or off.
     expect(data.noticeEmailsEnabled).toBeNull();
     expect(consoleError).toHaveBeenCalledTimes(7);
+  });
+
+  test('only an unreadable profile makes the household unknown (FRESCO-1415)', async () => {
+    s.plan.mockRejectedValue(new Error('db down'));
+
+    expect((await loadProfilePageData(supabase, 'user-1')).householdKnown).toBe(true);
   });
 
   test('an unreadable trial is never promised', async () => {
