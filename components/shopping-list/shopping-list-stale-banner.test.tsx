@@ -32,7 +32,7 @@ describe('ShoppingListStaleBanner', () => {
     expect(banner).toHaveTextContent('Tu menú o tu hogar han cambiado');
     expect(banner).toHaveTextContent('Lo que añadiste tú se queda');
     // FRESCO-1412: the kept mark follows the quantity the list showed, not what was bought; the notice says so.
-    expect(banner).toHaveTextContent('Lo comprado sigue marcado mientras lo que hace falta ahora no supere la cantidad que ponía la lista antes de actualizarla (no sabemos cuánto compraste de verdad); si hace falta más, volverá a salir sin marcar');
+    expect(banner).toHaveTextContent('Lo comprado sigue marcado mientras lo que hace falta ahora no supere la cantidad que ponía la lista antes de actualizarla (no sabemos cuánto compraste de verdad); si hace falta más, volverá a salir sin marcar y con la cantidad total que hace falta, no solo con la diferencia');
     expect(banner).toHaveTextContent('Lo que ya no haga falta desaparecerá');
   });
 
