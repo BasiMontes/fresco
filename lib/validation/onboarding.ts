@@ -20,6 +20,8 @@ export const HOUSEHOLD_FIELD_MAX = 10;
 // `check_num_personas_max`; without it the save failed with an unrelated error.
 const HOUSEHOLD_TOTAL_MAX = 10;
 
+const WHOLE_PEOPLE_MESSAGE = 'El hogar se cuenta en personas enteras.';
+
 export interface HouseholdInput {
   adultos: number
   ninos: number
@@ -41,6 +43,12 @@ export function validateHousehold({ adultos, ninos }: HouseholdInput): Household
 
   if (Number.isNaN(ninos) || ninos < 0) {
     return { valid: false, message: 'El número de niños no puede ser negativo.' };
+  }
+
+  // FRESCO-1414: a number input takes a typed 1,5. Without this the card showed no message and the
+  // browser's own tooltip, which never reaches the page, was the only sign the save was blocked.
+  if (!Number.isInteger(adultos) || !Number.isInteger(ninos)) {
+    return { valid: false, message: WHOLE_PEOPLE_MESSAGE };
   }
 
   if (ninos > HOUSEHOLD_FIELD_MAX) {

@@ -52,6 +52,18 @@ describe('validateHousehold', () => {
     expect(result.message).toBe('El número de niños no puede superar 10.');
   });
 
+  // FRESCO-1414: the number inputs accept a typed 1,5; a household counts whole people.
+  test.each([
+    ['adultos 1.5', { adultos: 1.5, ninos: 0 }],
+    ['ninos 1.5', { adultos: 2, ninos: 1.5 }],
+    ['adultos 0.5', { adultos: 0.5, ninos: 0 }],
+  ] as const)('rejects a decimal: %s', (_label, input) => {
+    const result = validateHousehold(input);
+
+    expect(result.valid).toBe(false);
+    expect(result.message).toBe('El hogar se cuenta en personas enteras.');
+  });
+
   test('exactly 10 adults is valid (boundary)', () => {
     const result = validateHousehold({ adultos: 10, ninos: 0 });
 
