@@ -45,7 +45,7 @@ export function ShoppingListStaleBanner({ mealPlanId }: { mealPlanId: string }) 
       className="mt-4 flex flex-col gap-3 rounded-card border border-border bg-surface-raised p-4 sm:flex-row sm:items-center sm:justify-between"
     >
       <p className="text-body-sm">
-        Tu menú o tu hogar han cambiado desde que generaste esta lista. Actualízala para que incluya los cambios. Lo que añadiste tú se queda. Lo comprado sigue marcado mientras lo que hace falta ahora no supere la cantidad que ponía la lista antes de actualizarla (no sabemos cuánto compraste de verdad); si hace falta más, volverá a salir sin marcar. Lo que ya no haga falta desaparecerá.
+        Tu menú o tu hogar han cambiado desde que generaste esta lista. Actualízala para que incluya los cambios. Lo que añadiste tú se queda. Lo comprado sigue marcado mientras lo que hace falta ahora no supere la cantidad que ponía la lista antes de actualizarla (no sabemos cuánto compraste de verdad); si hace falta más, volverá a salir sin marcar y con la cantidad total que hace falta, no solo con la diferencia. Lo que ya no haga falta desaparecerá.
       </p>
       <div className="flex shrink-0 flex-col items-start gap-1">
         <Button
