@@ -52,6 +52,12 @@ const RE_ENGAGEMENT_URL = '/menu'
 // is spent (Edge Functions have a wall-clock limit; whatever is skipped goes
 // out with next week's run, which is the same trade as a missed cron).
 const SEND_TIMEOUT_MS = 10_000
+// FRESCO-1387: `web-push` defaults to a 4-week TTL, so a phone that spent weeks offline got every reminder it
+// missed at once, maybe on a weekday. A reminder about "next week" is worth nothing a few hours after Sunday
+// evening: the push service drops it after this long. The fixed topic makes it replace a pending one of the
+// same topic instead of queueing behind it (a topic is 32 URL-safe base64 characters at most).
+const PUSH_TTL_SECONDS = 6 * 60 * 60
+const PUSH_TOPIC = 'weekly-plan'
 const SEND_CONCURRENCY = 10
 const BATCH_BUDGET_MS = 110_000
 
@@ -114,12 +120,38 @@ Deno.serve(async (req: Request) => {
     }
     const usersTargeted = new Set(targets.map(sub => sub.user_id)).size
 
+    // FRESCO-1387: a second firing of the cron, or a hand re-run, must not send the same week's reminder twice.
+    // `notice_deliveries` already holds one row per person and week for a delivered push (FRESCO-1393), so
+    // whoever has it is skipped. Fails open: if the read fails, send anyway (a double reminder is better than
+    // none). The row is written after the loop, so two runs overlapping in time still both send; this guards
+    // a run that starts after the first one finished. A person with two devices where one failed is also
+    // skipped on the re-run, because the row is per person.
+    const { data: alreadyNotifiedData, error: alreadyNotifiedError } = await serviceClient
+      .from('notice_deliveries')
+      .select('user_id')
+      .eq('notice', 'weekly_plan')
+      .eq('channel', 'push')
+      .eq('semana_iso', semanaIso)
+    if (alreadyNotifiedError) {
+      logger.warn('Could not read who already got this week\'s push, sending to everyone targeted', {
+        fn: FN_NAME,
+        semanaIso,
+        error: alreadyNotifiedError.message,
+      })
+    }
+    const alreadyNotified = new Set(((alreadyNotifiedData ?? []) as Array<{ user_id: string }>).map(row => row.user_id))
+    const pending = targets.filter(sub => !alreadyNotified.has(sub.user_id))
+    if (pending.length < targets.length) {
+      logger.info('Skipped subscriptions of people who already got this week\'s push', {
+        fn: FN_NAME,
+        semanaIso,
+        skipped: targets.length - pending.length,
+      })
+    }
+
     // 4. Send. One bad subscription must never abort the rest of the batch —
-    // each send is independently caught (idempotency note: this trusts pg_cron
-    // to run the job once a week, per Step 6's "confianza en el scheduler"
-    // option — no per-week "already sent" dedup record; a rare cron double-fire
-    // in the same week would just mean an extra notification, not a
-    // correctness bug).
+    // each send is independently caught (idempotency: FRESCO-1387 skips
+    // whoever `notice_deliveries` already lists for this week, see above).
     let notificationsSent = 0
     let staleSubscriptionsRemoved = 0
     // FRESCO-1183: sends that failed for a reason other than a dead endpoint (404/410), by HTTP status.
@@ -134,7 +166,7 @@ Deno.serve(async (req: Request) => {
         await webpush.sendNotification(
           { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
           JSON.stringify({ title: RE_ENGAGEMENT_TITLE, body: RE_ENGAGEMENT_BODY, url: RE_ENGAGEMENT_URL }),
-          { timeout: SEND_TIMEOUT_MS }
+          { timeout: SEND_TIMEOUT_MS, TTL: PUSH_TTL_SECONDS, topic: PUSH_TOPIC }
         )
         notificationsSent++
         deliveredUsers.add(sub.user_id)
@@ -204,16 +236,16 @@ Deno.serve(async (req: Request) => {
     }
 
     const startedAt = Date.now()
-    for (let i = 0; i < targets.length; i += SEND_CONCURRENCY) {
+    for (let i = 0; i < pending.length; i += SEND_CONCURRENCY) {
       if (Date.now() - startedAt > BATCH_BUDGET_MS) {
         logger.warn('Push batch time budget spent, remaining subscriptions skipped until next run', {
           fn: FN_NAME,
-          skipped: targets.length - i,
+          skipped: pending.length - i,
         })
         break
       }
       // `deliver` catches its own errors, so `Promise.all` never rejects.
-      await Promise.all(targets.slice(i, i + SEND_CONCURRENCY).map(deliver))
+      await Promise.all(pending.slice(i, i + SEND_CONCURRENCY).map(deliver))
     }
 
     // FRESCO-1393: "got the Sunday push" is the first condition of the Monday email, and nothing else
