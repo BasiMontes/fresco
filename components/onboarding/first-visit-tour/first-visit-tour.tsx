@@ -157,9 +157,10 @@ export function FirstVisitTour({ plan, autoStart }: FirstVisitTourProps) {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [open, mounted, current, isLast, finish, goTo]);
 
-  // Place the card beside the lifted zone, or centred when there is none.
+  // Place the card beside the lifted zone, or centred when there is none. The card only exists once the portal
+  // is mounted, which comes after the first hydration pass: `mounted` re-runs the placement for it (FRESCO-1391).
   React.useLayoutEffect(() => {
-    if (!open || !cardRef.current) { return; }
+    if (!open || !mounted || !cardRef.current) { return; }
     const box = cardRef.current.getBoundingClientRect();
     setPosition(placeCard({
       anchor: rect,
@@ -168,7 +169,7 @@ export function FirstVisitTour({ plan, autoStart }: FirstVisitTourProps) {
       side: stop.placement,
       bottomInset: smallScreen ? BOTTOM_INSET_SMALL : BOTTOM_INSET_DESKTOP,
     }));
-  }, [open, rect, stop.placement, smallScreen, current]);
+  }, [open, mounted, rect, stop.placement, smallScreen, current]);
 
   if (!open || !mounted) { return null; }
 

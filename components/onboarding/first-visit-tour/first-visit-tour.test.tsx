@@ -1,5 +1,6 @@
 import type { BeforeInstallPromptEvent } from '@/lib/store/install-store';
 import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test';
+import { renderToString } from 'react-dom/server';
 import * as userProfileClient from '@/lib/client-api/user-profile';
 import { useInstallStore } from '@/lib/store/install-store';
 import { useTourStore } from '@/lib/store/tour-store';
@@ -85,6 +86,18 @@ describe('FirstVisitTour: opening', () => {
     renderWithProviders(<FirstVisitTour plan="free" autoStart />);
 
     expect(routerMock.push).not.toHaveBeenCalled();
+  });
+
+  // FRESCO-1391: a page load hydrates the tour, and the first hydration pass renders nothing (the portal needs
+  // the browser). With no zone to lift, no later change re-ran the placement, so the card stayed hidden.
+  test('shows its card when it opens by itself on a page without the zone of the first stop', () => {
+    const container = document.body.appendChild(document.createElement('div'));
+    container.innerHTML = renderToString(<FirstVisitTour plan="free" autoStart />);
+
+    renderWithProviders(<FirstVisitTour plan="free" autoStart />, { container, hydrate: true });
+
+    expect(screen.getByTestId('tour_title').textContent).toBe('Tu menú de hoy');
+    expect(screen.getByTestId('tour_dialog').style.visibility).not.toBe('hidden');
   });
 });
 
