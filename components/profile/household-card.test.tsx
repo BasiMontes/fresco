@@ -81,6 +81,22 @@ describe('HouseholdCard (FRESCO-1333)', () => {
     expect(saveButton().disabled).toBe(true);
   });
 
+  // FRESCO-1414: a typed 1,5 used to leave the button active and the browser's own tooltip as the only message.
+  test.each([
+    ['hogar_adultos_input', '1.5'],
+    ['hogar_ninos_input', '1.5'],
+  ])('blocks a decimal in %s with a message on the page', async (id, typed) => {
+    const user = setupUser();
+    renderCard();
+
+    await user.clear(field(id));
+    await user.type(field(id), typed);
+
+    expect(screen.getByTestId('hogar_validation_message')).toHaveTextContent('El hogar se cuenta en personas enteras.');
+    expect(saveButton().disabled).toBe(true);
+    expect(update).not.toHaveBeenCalled();
+  });
+
   test('keeps the change and shows an error when the save fails', async () => {
     update.mockRejectedValue(new Error('offline'));
     const user = setupUser();
