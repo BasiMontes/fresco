@@ -29,7 +29,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;600;700&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -46,6 +46,7 @@
         --neutral: #a39372;
         --background: #faf3e3;
         --surface: #f1e3c6;
+        --surface-raised: #fbf6ec;
         --text: #201e1d;
         --border: color-mix(in srgb, #201e1d 16%, transparent);
         --error: #b03d2b;
@@ -84,7 +85,7 @@
         --neutral-900: #2f281c;
 
         /* Tipografía */
-        --font-display: 'Caprasimo', 'Baloo 2', cursive;
+        --font-display: 'Young Serif', Georgia, serif;
         --font-body: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
         /* Espaciado — unidad base 4.4px, multiplicador fijo */
@@ -94,12 +95,16 @@
         --space-4: 17.6px;
         --space-6: 26.4px;
         --space-8: 35.2px;
+        --space-12: 52.8px;
+        --space-16: 70.4px;
+        --space-24: 105.6px;
 
         /* Radios */
-        --radius-sm: 8px;
-        --radius-md: 16px;
-        --radius-lg: 28px;
-        --radius-card: 32px;
+        --radius-sm: 6px;
+        --radius-md: 12px;
+        --radius-lg: 16px;
+        --radius-image: 16px;
+        --radius-card: 20px;
         --radius-full: 999px;
 
         /* Elevación — base cálida #2F281C, nunca negro puro */
@@ -137,29 +142,42 @@
       h4,
       h5,
       h6 {
-        font-family: var(--font-display);
-        font-weight: 400;
-        line-height: 1.12;
-        letter-spacing: -0.015em;
+        font-family: var(--font-body);
+        font-weight: 600;
         margin: 0 0 var(--space-3);
       }
+      h1,
+      h2 {
+        font-family: var(--font-display);
+        font-weight: 400;
+      }
       h1 {
-        font-size: clamp(38px, 6vw, 42px);
+        font-size: clamp(38px, 6vw, 44px);
+        line-height: 1.04;
+        letter-spacing: -0.025em;
       }
       h2 {
-        font-size: 30px;
+        font-size: 32px;
+        line-height: 1.08;
+        letter-spacing: -0.02em;
       }
       h3 {
         font-size: 22px;
+        line-height: 1.25;
+        letter-spacing: -0.01em;
       }
       h4 {
         font-size: 18px;
+        line-height: 1.3;
+        letter-spacing: -0.005em;
       }
       h5 {
         font-size: 15px;
+        line-height: 1.3;
       }
       h6 {
         font-size: 12px;
+        line-height: 1.2;
         letter-spacing: 0.08em;
         text-transform: uppercase;
       }
@@ -308,7 +326,8 @@
 
       /* ---------- Reusable bits ---------- */
       .card {
-        background: var(--surface);
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
         border-radius: var(--radius-card);
         padding: var(--space-4);
         box-shadow: var(--shadow-sm);
@@ -331,28 +350,30 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        font-size: 11px;
-        font-weight: 600;
-        letter-spacing: 0.02em;
-        padding: 4px 11px;
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1.55;
+        padding: 4px 8.8px;
         border-radius: var(--radius-full);
-        background: var(--neutral-100);
-        color: var(--neutral-800);
+        border: 1px solid var(--border);
+        background: none;
+        color: var(--tertiary);
       }
       .pill-accent {
-        background: var(--accent-100);
-        color: var(--accent-800);
+        border-color: var(--border);
+        color: var(--tertiary);
       }
       .pill-accent-2 {
+        border-color: var(--accent-2-600);
         background: var(--accent-2-100);
         color: var(--accent-2-800);
       }
       .pill-outline {
-        background: transparent;
-        border: 1px solid var(--primary);
+        border-color: var(--primary);
         color: var(--primary);
       }
       .pill-solid {
+        border-color: var(--primary);
         background: var(--primary);
         color: var(--background);
       }
@@ -362,8 +383,8 @@
         align-items: center;
         justify-content: center;
         gap: 6px;
-        font-family: var(--font-display);
-        font-weight: 400;
+        font-family: var(--font-body);
+        font-weight: 600;
         font-size: 14px;
         line-height: 1.2;
         padding: var(--space-2) var(--space-4);
@@ -562,16 +583,18 @@
         border-bottom: 0;
       }
       .specimen .tag {
-        flex: 0 0 128px;
+        flex: 0 0 232px;
         font-family: ui-monospace, Menlo, monospace;
         font-size: 11px;
         color: color-mix(in srgb, var(--text) 55%, transparent);
       }
       .specimen .sample {
+        font-family: var(--font-body);
+        font-weight: 600;
+      }
+      .specimen .sample.display {
         font-family: var(--font-display);
         font-weight: 400;
-        line-height: 1.12;
-        letter-spacing: -0.015em;
       }
 
       /* Clear space diagram */
@@ -662,9 +685,10 @@
         margin-bottom: 6px;
       }
       .insight .t {
-        font-family: var(--font-display);
+        font-family: var(--font-body);
+        font-weight: 600;
         font-size: 18px;
-        line-height: 1.2;
+        line-height: 1.3;
         margin-bottom: 4px;
       }
 
@@ -690,14 +714,17 @@
         gap: 10px;
       }
       .mini-recipe {
-        background: var(--surface);
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
         border-radius: var(--radius-lg);
         padding: 10px 12px;
         font-size: 12px;
       }
       .mini-recipe .title {
-        font-family: var(--font-display);
+        font-family: var(--font-body);
+        font-weight: 600;
         font-size: 13px;
+        line-height: 1.3;
       }
       .mini-recipe .meta {
         color: color-mix(in srgb, var(--text) 52%, transparent);
@@ -759,7 +786,7 @@
       .favicons .fav {
         background: var(--background);
         border: 1px solid var(--border);
-        border-radius: 22%;
+        border-radius: 19%;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -777,8 +804,8 @@
         height: 16px;
       }
       .favicons .fav svg {
-        width: 62%;
-        height: 62%;
+        width: 82%;
+        height: 82%;
       }
 
       .signature {
@@ -969,8 +996,8 @@
             <circle cx="414" cy="89" r="6" fill="#DF8C26" />
           </svg>
           <p class="tagline">
-            Menús semanales con IA que aprende de lo que
-            <span class="accent">realmente</span> cocinas.
+            Menús semanales que aprenden de lo que
+            <span class="accent">realmente</span> cocinas
           </p>
           <p class="lede" style="max-width: 52ch">
             Manual de marca. Cálido, redondeado, verde + naranja. Cubre logo, color, tipografía,
@@ -978,7 +1005,7 @@
           </p>
           <div class="meta">
             <span class="pill">Versión alpha</span>
-            <span class="pill">Actualizado 2026-09-03</span>
+            <span class="pill">Actualizado 2026-12-15</span>
             <span class="pill pill-accent">Fuente de verdad: DESIGN.md</span>
           </div>
           <p
@@ -1217,7 +1244,9 @@
               <h3>Tamaño mínimo</h3>
               <p style="font-size: 14px">
                 No reproduzcas el lockup completo por debajo de <strong>96&nbsp;px</strong> de ancho
-                en pantalla (~24&nbsp;mm impreso). Por debajo de ese umbral usa solo el isotipo.
+                en pantalla (~24&nbsp;mm impreso). Por debajo de ese umbral usa solo el isotipo. El
+                archivo del isotipo solo es <code>public/brand/logo-mark-negativo.svg</code>, la
+                marca de la barra lateral contraída.
               </p>
               <div class="card" style="display: flex; align-items: flex-end; gap: var(--space-4)">
                 <svg
@@ -1350,7 +1379,8 @@
               <div class="chip" style="background: #f1e3c6"></div>
               <span class="name">Crema — superficie</span><span class="hex">#F1E3C6</span>
               <span style="font-size: 11px"
-                >Un paso más oscura. Tarjetas, inputs — sin sombra dura.</span
+                >Un paso más oscura. Inputs, segmented controls y paneles hundidos — las tarjetas
+                van en <code>surface-raised</code>.</span
               >
             </div>
             <div class="swatch">
@@ -1390,7 +1420,7 @@
 
           <h3>Rampa accent — verde (100–900)</h3>
           <p style="font-size: 13px">
-            Superficies tintadas (100), la insight card (100 fondo / 800 texto), variantes de tag.
+            Superficies tintadas (100), la insight card (100 fondo / 800 texto).
           </p>
           <div class="ramp">
             <div class="step">
@@ -1433,8 +1463,8 @@
 
           <h3 style="margin-top: var(--space-4)">Rampa accent-2 — naranja (100–900)</h3>
           <p style="font-size: 13px">
-            Flags dietéticos (100/800), la píldora del día en el calendario, círculos de número de
-            paso.
+            Etiqueta de alérgeno (100/800), Aviso (100/800, borde 600), píldora del día en el
+            calendario, círculos de número de paso.
             <strong>700</strong> (<code>#8A5513</code>) es el naranja usable como
             <em>texto</em> sobre crema.
           </p>
@@ -1636,6 +1666,27 @@
                 <td class="verdict-aaa">AAA</td>
                 <td>Lockup en la sidebar</td>
               </tr>
+              <tr>
+                <td><code>accent-2-800</code> (texto e icono)</td>
+                <td><code>accent-2-100</code> (relleno)</td>
+                <td>8,49:1</td>
+                <td class="verdict-aaa">AAA</td>
+                <td>Etiqueta de alérgeno y Aviso</td>
+              </tr>
+              <tr>
+                <td>borde <code>accent-2-600</code></td>
+                <td><code>accent-2-100</code> (relleno)</td>
+                <td>3,49:1</td>
+                <td class="verdict-aa">AA (UI)</td>
+                <td>Borde del Aviso: mínimo 3:1 para el límite de un componente (SC 1.4.11)</td>
+              </tr>
+              <tr>
+                <td>borde <code>accent-2-600</code></td>
+                <td>crema <code>#FAF3E3</code></td>
+                <td>3,51:1</td>
+                <td class="verdict-aa">AA (UI)</td>
+                <td>Borde del Aviso sobre la página (el relleno solo da ~1,01:1)</td>
+              </tr>
             </tbody>
           </table>
           <div class="grid cols-2" style="margin-top: var(--space-3)">
@@ -1661,6 +1712,18 @@
                 <li>Un gris puro para chrome neutro — siempre de la rampa cálida.</li>
                 <li>Dos botones naranjas en la misma pantalla — es un problema de jerarquía.</li>
                 <li>El tinte de la insight card en tarjetas normales por variedad visual.</li>
+                <li>
+                  Naranja decorativo — garabatos, subrayados, iconos teñidos por variedad. Solo la
+                  CTA, la etiqueta de alérgeno y la píldora del día.
+                </li>
+                <li>
+                  Tags con relleno de color por variedad. Son un borde fino; solo el de alérgeno
+                  lleva relleno.
+                </li>
+                <li>
+                  Una tarjeta sobre la <code>surface</code> más oscura — esa es para elementos
+                  hundidos (inputs). Las tarjetas van en <code>surface-raised</code>.
+                </li>
               </ul>
             </div>
           </div>
@@ -1669,41 +1732,42 @@
         <!-- ============ 5 · TIPOGRAFÍA ============ -->
         <section id="tipografia">
           <p class="kicker">05 — Tipografía</p>
-          <h2>Caprasimo manda, Figtree acompaña</h2>
+          <h2>Young Serif lidera los titulares, Figtree hace el resto</h2>
           <p class="lede">
-            Dos familias, emparejadas con disciplina. Caprasimo (display, peso 400 único) es un
-            señal de marca por sí sola, antes incluso de que entre el color. Figtree (cuerpo,
-            400/600/700) es para todo lo que se lee rápido y a menudo — pasos de receta, ítems de
-            lista, labels.
+            Dos familias, emparejadas con disciplina. Young Serif (display, peso 400 único) va solo
+            en <code>h1</code> y <code>h2</code>: un titular de página o de sección, grande y
+            ligero. Figtree (400/600) lleva <code>h3</code>–<code>h6</code>, los títulos de tarjeta,
+            las etiquetas de botón y todo lo que se lee rápido y a menudo — pasos de receta, ítems
+            de lista, labels.
           </p>
 
           <div class="grid cols-2" style="margin-bottom: var(--space-4)">
             <div class="card">
-              <h6 style="color: var(--accent-2-700)">Titulares — Caprasimo</h6>
+              <h6 style="color: var(--accent-2-700)">Titulares h1 y h2 — Young Serif</h6>
               <div
                 style="
                   font-family: var(--font-display);
                   font-size: 44px;
-                  line-height: 1.12;
-                  letter-spacing: -0.015em;
+                  line-height: 1.04;
+                  letter-spacing: -0.025em;
                 "
               >
                 Aa Bb Cc
               </div>
               <p style="margin: var(--space-2) 0 0; font-size: 12px">
-                Fallback: <code>Caprasimo, "Baloo 2", cursive</code>. Un solo peso — nunca simular
-                bold.
+                Fallback: <code>'Young Serif', Georgia, serif</code>. Un solo peso, 400 — nunca
+                simular bold.
               </p>
             </div>
             <div class="card">
-              <h6 style="color: var(--accent-2-700)">Cuerpo — Figtree</h6>
+              <h6 style="color: var(--accent-2-700)">Cuerpo y resto de títulos — Figtree</h6>
               <p style="margin: 0; font-size: 16px">
                 Fresco genera tu menú semanal y la lista de la compra en 30 segundos, y cada semana
                 acierta más porque aprende de lo que realmente cocinas.
               </p>
               <p style="margin: var(--space-2) 0 0; font-size: 12px">
                 Fallback: <code>Figtree, -apple-system, BlinkMacSystemFont, sans-serif</code>. Pesos
-                400 / 600 / 700.
+                400 / 600.
               </p>
             </div>
           </div>
@@ -1711,54 +1775,83 @@
           <h3>Escala</h3>
           <div class="card">
             <div class="specimen">
-              <span class="tag">h1 · 42 / 1.12</span
-              ><span class="sample" style="font-size: 42px">El menú de tu semana</span>
+              <span class="tag">h1 · Young Serif 44 / 1.04</span
+              ><span
+                class="sample display"
+                style="font-size: 44px; line-height: 1.04; letter-spacing: -0.025em"
+                >El menú de tu semana</span
+              >
             </div>
             <div class="specimen">
-              <span class="tag">h2 · 30 / 1.12</span
-              ><span class="sample" style="font-size: 30px">Aprende de lo que cocinas</span>
+              <span class="tag">h2 · Young Serif 32 / 1.08</span
+              ><span
+                class="sample display"
+                style="font-size: 32px; line-height: 1.08; letter-spacing: -0.02em"
+                >Aprende de lo que cocinas</span
+              >
             </div>
             <div class="specimen">
-              <span class="tag">h3 · 22 / 1.12</span
-              ><span class="sample" style="font-size: 22px">Lista de la compra por pasillo</span>
-            </div>
-            <div class="specimen">
-              <span class="tag">h4 · 18 / 1.12</span
-              ><span class="sample" style="font-size: 18px">Lentejas estofadas con chorizo</span>
-            </div>
-            <div class="specimen">
-              <span class="tag">h5 · 15 / 1.12</span
-              ><span class="sample" style="font-size: 15px">Título de tarjeta de receta</span>
-            </div>
-            <div class="specimen">
-              <span class="tag">h6 · 12 / 0.08em</span
+              <span class="tag">h3 · Figtree 600 22 / 1.25</span
               ><span
                 class="sample"
-                style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em"
+                style="font-size: 22px; line-height: 1.25; letter-spacing: -0.01em"
+                >Lista de la compra por pasillo</span
+              >
+            </div>
+            <div class="specimen">
+              <span class="tag">h4 · Figtree 600 18 / 1.3</span
+              ><span
+                class="sample"
+                style="font-size: 18px; line-height: 1.3; letter-spacing: -0.005em"
+                >Lentejas estofadas con chorizo</span
+              >
+            </div>
+            <div class="specimen">
+              <span class="tag">h5 · Figtree 600 15 / 1.3</span
+              ><span class="sample" style="font-size: 15px; line-height: 1.3"
+                >Título de tarjeta de receta</span
+              >
+            </div>
+            <div class="specimen">
+              <span class="tag">h6 · Figtree 600 12 / 1.2 · 0.08em</span
+              ><span
+                class="sample"
+                style="
+                  font-size: 12px;
+                  line-height: 1.2;
+                  text-transform: uppercase;
+                  letter-spacing: 0.08em;
+                "
                 >Fresco aprendió</span
               >
             </div>
             <div class="specimen">
-              <span class="tag">body-md · 15 / 1.55</span
+              <span class="tag">body-md · Figtree 15 / 1.55</span
               ><span style="font-family: var(--font-body); font-size: 15px"
                 >Sofríe la cebolla a fuego medio hasta que quede transparente, unos 8 minutos.</span
               >
             </div>
             <div class="specimen">
-              <span class="tag">body-sm · 13 / 1.55</span
+              <span class="tag">body-sm · Figtree 13 / 1.55</span
               ><span style="font-family: var(--font-body); font-size: 13px"
                 >400 g de lentejas pardinas · 1 cebolla · 2 zanahorias</span
               >
             </div>
             <div class="specimen">
-              <span class="tag">label · 14 / 600</span
-              ><span style="font-family: var(--font-body); font-size: 14px; font-weight: 600"
+              <span class="tag">label · Figtree 600 14 / 1.2</span
+              ><span
+                style="
+                  font-family: var(--font-body);
+                  font-size: 14px;
+                  font-weight: 600;
+                  line-height: 1.2;
+                "
                 >Tamaño del hogar</span
               >
             </div>
             <div class="specimen">
-              <span class="tag">caption · 11 / 1.3</span
-              ><span style="font-family: var(--font-body); font-size: 11px"
+              <span class="tag">caption · Figtree 12 / 1.3</span
+              ><span style="font-family: var(--font-body); font-size: 12px; line-height: 1.3"
                 >50 min · fácil · 2,80 €/persona</span
               >
             </div>
@@ -1773,8 +1866,14 @@
                 </li>
                 <li>Cuerpo a 15 px como mínimo para lo que se lee cocinando.</li>
                 <li>
-                  Todos los titulares comparten <code>line-height 1.12</code> y
-                  <code>-0.015em</code>.
+                  Young Serif solo en <code>h1</code> y <code>h2</code>, siempre a peso 400. Todo lo
+                  demás — <code>h3</code>–<code>h6</code>, títulos de tarjeta, etiquetas de botón —
+                  es Figtree.
+                </li>
+                <li>
+                  Interlineado y tracking propios de cada nivel: el titular grande se aprieta más
+                  (<code>-0.025em</code> en <code>h1</code>, <code>-0.02em</code> en
+                  <code>h2</code>).
                 </li>
               </ul>
             </div>
@@ -1785,8 +1884,14 @@
                   Bajar el cuerpo de 15 px para ganar densidad — el usuario mira el móvil desde el
                   otro lado de la encimera.
                 </li>
-                <li>Un segundo display face — rompe la señal de Caprasimo.</li>
-                <li>Caprasimo para párrafos largos — es display, no lectura.</li>
+                <li>Un segundo display face — rompe la señal de Young Serif.</li>
+                <li>
+                  Young Serif en un título de tarjeta o en una etiqueta de botón — pisa la foto y
+                  aplana la jerarquía.
+                </li>
+                <li>
+                  Negrita sobre Young Serif — solo tiene un peso, la autoridad no viene del peso.
+                </li>
               </ul>
             </div>
           </div>
@@ -1806,21 +1911,21 @@
             <div class="card">
               <h6 style="color: var(--accent-2-700)">Email de confirmación — vivo</h6>
               <p style="font-size: 14px; margin-bottom: 4px">
-                <strong>Que no se te pase el punto.</strong>
+                <strong>Confirma tu cuenta</strong>
               </p>
               <p style="font-size: 13px; margin: 0">
-                Un clic y tu cuenta queda tan fresca como nuestras recetas — lista para guardar tu
-                menú y planificar la semana sin dramas.
+                Confirma tu cuenta para guardar el menú que acabas de generar y empezar a planificar
+                la semana.
               </p>
             </div>
             <div class="card">
               <h6 style="color: var(--accent-2-700)">Email de recuperación — vivo</h6>
               <p style="font-size: 14px; margin-bottom: 4px">
-                <strong>Restablece tu contraseña.</strong>
+                <strong>Restablece tu contraseña</strong>
               </p>
               <p style="font-size: 13px; margin: 0">
-                Pediste restablecer tu contraseña de Fresco. Sigue el enlace para elegir una nueva —
-                solo te llevará un momento. ¿No has pedido esto? Ignora este correo, tu cuenta está
+                Pediste restablecer tu contraseña de Fresco. Sigue el enlace para elegir una nueva.
+                ¿No has pedido esto? Ignora este correo — tu contraseña sigue igual y tu cuenta está
                 a salvo.
               </p>
             </div>
@@ -1833,8 +1938,12 @@
             <div class="card">
               <h6 style="color: var(--accent-2-700)">Aprendizaje — la insight card</h6>
               <p style="font-size: 13px; margin: 0">
-                <strong>Fresco aprendió.</strong> Menos pimentón picante — bajamos el nivel la
-                próxima semana.
+                También evitamos 2 recetas que ya cocinaste en las últimas 2 semanas, para darte
+                variedad.
+              </p>
+              <p style="font-size: 12px; margin: var(--space-2) 0 0">
+                Ejemplo ilustrativo: la frase se compone con los datos de cada hogar
+                (<code>supabase/functions/generate-meal-plan/prompt.ts</code>).
               </p>
             </div>
           </div>
@@ -1846,12 +1955,24 @@
                 <li>Tuteo peninsular. "Sigue el enlace", no "seguí el enlace".</li>
                 <li>Frases cortas. Un guion largo para el matiz, no una subordinada.</li>
                 <li>
-                  Humor seco y ligero ("sin dramas", "que no se te pase el punto"), nunca chiste
-                  forzado.
+                  Cuando el producto ajusta algo, se dice en primera persona del plural: "hemos
+                  priorizado", "evitamos", "dejamos fuera".
                 </li>
                 <li>
-                  Cuando el producto ajusta algo, se dice en primera persona: "Fresco aprendió",
-                  "bajamos el nivel".
+                  <strong>Calma, sin entusiasmo de escaparate.</strong> Nada de exclamaciones de
+                  marketing ni emojis de relleno: "No hay recetas guardadas todavía."
+                </li>
+                <li>
+                  <strong>Seguridad, sin relleno.</strong> Dilo directo, sin "puede que" ni
+                  cortesías apiladas: "No pudimos generar tu menú. Intenta de nuevo."
+                </li>
+                <li>
+                  <strong>Concreto, no genérico.</strong> Nombra la cosa real — la receta, el día,
+                  el ingrediente: "Añade tu primera receta desde Biblioteca."
+                </li>
+                <li>
+                  <strong>La exclamación se gana.</strong> Solo la insight card sube el tono:
+                  "Ajusté esto para ti." En el resto, frases declarativas y sin exclamaciones.
                 </li>
               </ul>
             </div>
@@ -1875,12 +1996,18 @@
         <!-- ============ 7 · ICONOGRAFÍA ============ -->
         <section id="iconografia">
           <p class="kicker">07 — Iconografía</p>
-          <h2>Un set, trazo de 2 px, todo verde</h2>
+          <h2>Un set, trazo de 2 px, verde por defecto</h2>
           <p class="lede">
-            Line-icons de trazo único. Un solo grosor y un solo color en todo el set — sin
-            excepciones por icono. La única variación de grosor permitida es el check de ≤16 px, que
-            usa 3 px por legibilidad a ese tamaño (FRESCO-298), y es una excepción por tamaño, no
-            del sistema.
+            Line-icons de trazo único. Un solo grosor y, por defecto, un solo color (
+            <code>primary</code>) en todo el set. Las excepciones de color son pocas y con motivo:
+            el icono del tile de estadística (<code>tertiary</code>), el Aviso
+            (<code>accent-2-800</code>) y la barra lateral (crema sobre el verde). La única
+            variación de grosor permitida es el check de éxito de ≤16 px, que usa 3 px por
+            legibilidad a ese tamaño (FRESCO-298), y es una excepción por tamaño, no del sistema. El
+            más, la hamburguesa, el punto de tema y el tick del checkbox no son iconos de línea: se
+            dibujan con CSS (<code>components/ui/css-glyphs.tsx</code>), y el tick del checkbox es
+            de 2,5 px (<code>components/ui/checkbox.tsx</code>); la regla de 3 px vale solo para los
+            iconos <code>Check</code> de éxito.
           </p>
           <div class="card icons">
             <figure>
@@ -1895,7 +2022,7 @@
                 <path d="M3 11l9-8 9 8" />
                 <path d="M6 10v10h5v-6h2v6h5V10" />
               </svg>
-              <figcaption>Inicio</figcaption>
+              <figcaption>Menú</figcaption>
             </figure>
             <figure>
               <svg
@@ -1951,7 +2078,7 @@
                 <circle cx="12" cy="8" r="4" />
                 <path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
               </svg>
-              <figcaption>Perfil</figcaption>
+              <figcaption>Perfil (cuenta)</figcaption>
             </figure>
             <figure>
               <svg
@@ -1995,7 +2122,7 @@
                 <path d="M6 8a6 6 0 0 1 12 0c0 4 1.5 5.5 2 6H4c.5-.5 2-2 2-6z" />
                 <path d="M9.5 18a2.5 2.5 0 0 0 5 0" />
               </svg>
-              <figcaption>Avisos</figcaption>
+              <figcaption>Avisos (secundario)</figcaption>
             </figure>
             <figure>
               <svg
@@ -2008,7 +2135,7 @@
               >
                 <path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z" />
               </svg>
-              <figcaption>Cocinar ya</figcaption>
+              <figcaption>Generar mi menú</figcaption>
             </figure>
             <figure>
               <svg viewBox="0 0 24 24" fill="#0F4E0E" stroke="none">
@@ -2026,7 +2153,10 @@
             <tbody>
               <tr>
                 <td>Tamaño base</td>
-                <td>24 px (nav / UI). Variante compacta 22 px.</td>
+                <td>
+                  Navegación 22 px (barra lateral) y 20 px (barra inferior). Aviso 20 px. Tile de
+                  estadística 16 px.
+                </td>
               </tr>
               <tr>
                 <td>Trazo</td>
@@ -2036,11 +2166,18 @@
               </tr>
               <tr>
                 <td>Color</td>
-                <td>Siempre <code>#0F4E0E</code>. Cero excepciones de color por icono.</td>
+                <td>
+                  <code>primary</code> (<code>#0F4E0E</code>) por defecto. Excepciones: icono del
+                  tile (<code>tertiary</code>), Aviso (<code>accent-2-800</code>), barra lateral
+                  (crema).
+                </td>
               </tr>
               <tr>
                 <td>Excepción</td>
-                <td>Checks ≤16 px → 3 px de trazo (legibilidad). Solo ahí.</td>
+                <td>
+                  Checks de éxito ≤16 px → 3 px de trazo (legibilidad). Solo ahí; el tick del
+                  checkbox, dibujado con CSS, es de 2,5 px.
+                </td>
               </tr>
             </tbody>
           </table>
@@ -2085,9 +2222,14 @@
               margin-top: var(--space-3);
             "
           >
-            Mientras no exista librería fotográfica propia (cortada del scope P1 por coste), los
-            placeholders de receta usan un patrón lavado — trama diagonal <code>accent-200</code> /
-            <code>neutral-200</code> con <code>saturate(0.6)</code> — no una foto de stock.
+            Un solo recorte y un solo tratamiento para todas las fotos de receta. Cada área de foto
+            es <code>4:3</code> con <code>object-fit: cover</code>
+            (<code>components/recipe/recipe-card-media.tsx</code>). La utilidad
+            <code>.recipe-photo</code> (<code>app/globals.css</code>) aplica el mismo filtro,
+            <code>saturate(0.92) contrast(1.04) sepia(0.08) brightness(1.01)</code>, para que fotos
+            hechas con luces distintas lleguen a un tono común. El placeholder sin foto no pasa por
+            ese filtro; la muestra de abajo es solo ilustrativa — el placeholder real es un
+            degradado por categoría con una inicial.
           </p>
           <div class="card" style="max-width: 220px; padding: 0; overflow: hidden">
             <div
@@ -2102,7 +2244,7 @@
               "
             ></div>
             <div style="padding: 12px">
-              <div style="font-family: var(--font-display); font-size: 13px">
+              <div style="font-family: var(--font-body); font-weight: 600; font-size: 13px">
                 Placeholder de receta
               </div>
             </div>
@@ -2117,7 +2259,9 @@
             El movimiento confirma acciones, nunca decora. Tokens instalados una vez
             (<code>transitions-dev</code>, FRESCO-247) en <code>app/globals.css</code>. Todo lo que
             se mueva debe apagarse bajo <code>prefers-reduced-motion: reduce</code> — se enlaza con
-            EPIC-FRESCO-244.
+            EPIC-FRESCO-244. La intención de la v2 es calma: prefiere los 150 ms
+            (<code>--duration-quick</code>) y los 250 ms (<code>--duration-fast</code>) y la curva
+            <code>--ease-smooth-out</code>.
           </p>
           <div class="grid cols-2">
             <div class="card">
@@ -2184,11 +2328,17 @@
                   </tr>
                   <tr>
                     <td><code>--ease-bounce</code></td>
-                    <td>cubic-bezier(0.34, 1.36, 0.64, 1) — badge pop</td>
+                    <td>
+                      cubic-bezier(0.34, 1.36, 0.64, 1) — badge pop. Legacy: se mantiene lo que ya
+                      existe, sin nuevos rebotes.
+                    </td>
                   </tr>
                   <tr>
                     <td><code>--ease-bounce-strong</code></td>
-                    <td>cubic-bezier(0.34, 3.85, 0.64, 1) — hover-out</td>
+                    <td>
+                      cubic-bezier(0.34, 3.85, 0.64, 1) — hover-out. Legacy: se mantiene lo que ya
+                      existe, sin nuevos rebotes.
+                    </td>
                   </tr>
                 </tbody>
               </table>
@@ -2231,11 +2381,23 @@
                   </tr>
                   <tr>
                     <td><code>space-6</code></td>
-                    <td>26.4 px — ritmo de página</td>
+                    <td>26.4 px</td>
                   </tr>
                   <tr>
                     <td><code>space-8</code></td>
-                    <td>35.2 px — ritmo entre bloques grandes</td>
+                    <td>35.2 px</td>
+                  </tr>
+                  <tr>
+                    <td><code>space-12</code></td>
+                    <td>52.8 px — secciones menores dentro de una página</td>
+                  </tr>
+                  <tr>
+                    <td><code>space-16</code></td>
+                    <td>70.4 px — bloques grandes de contenido</td>
+                  </tr>
+                  <tr>
+                    <td><code>space-24</code></td>
+                    <td>105.6 px — hero y aire al inicio de página</td>
                   </tr>
                 </tbody>
               </table>
@@ -2245,20 +2407,27 @@
               <table>
                 <tbody>
                   <tr>
-                    <td><code>sm</code> 8 px</td>
-                    <td>Chips pequeños, previews de swatch</td>
+                    <td><code>sm</code> 6 px</td>
+                    <td>Chips pequeños, checkboxes, previews de swatch</td>
                   </tr>
                   <tr>
-                    <td><code>md</code> 16 px</td>
-                    <td>Segmented control, grupos de campo</td>
+                    <td><code>md</code> 12 px</td>
+                    <td>Segmented control, grupos de campo, paneles hundidos</td>
                   </tr>
                   <tr>
-                    <td><code>lg</code> 28 px</td>
-                    <td>Área de imagen dentro de la card</td>
+                    <td><code>lg</code> 16 px</td>
+                    <td>Contenedores generales y menús desplegables</td>
                   </tr>
                   <tr>
-                    <td><code>card</code> 32 px</td>
-                    <td>Todas las tarjetas (lg × 1.15). Más redondas que un botón, a propósito.</td>
+                    <td><code>image</code> 16 px</td>
+                    <td>Áreas de foto de receta</td>
+                  </tr>
+                  <tr>
+                    <td><code>card</code> 20 px</td>
+                    <td>
+                      Todas las tarjetas (base, insight, Pro, receta). Bajaron desde 32 px: siguen
+                      siendo suaves, con una lectura más editorial.
+                    </td>
                   </tr>
                   <tr>
                     <td><code>full</code> 999 px</td>
@@ -2272,43 +2441,44 @@
             <div
               style="
                 background: var(--surface);
-                border-radius: 8px;
+                border-radius: 6px;
                 padding: 14px;
                 text-align: center;
                 font-size: 12px;
               "
             >
-              radius sm · 8
+              radius sm · 6
             </div>
             <div
               style="
                 background: var(--surface);
-                border-radius: 16px;
+                border-radius: 12px;
                 padding: 14px;
                 text-align: center;
                 font-size: 12px;
               "
             >
-              radius md · 16
+              radius md · 12
             </div>
             <div
               style="
                 background: var(--surface);
-                border-radius: 32px;
+                border-radius: 20px;
                 padding: 14px;
                 text-align: center;
                 font-size: 12px;
               "
             >
-              radius card · 32
+              radius card · 20
             </div>
           </div>
           <hr />
           <h3>Elevación</h3>
           <p style="font-size: 14px">
-            Tres niveles, todos contra la misma base cálida <code>#2F281C</code> — las sombras se
-            quedan en la familia cálida, nunca un drop-shadow gris. La superficie descansa sin
-            sombra dura.
+            Primero el borde fino (<code>1px</code>, texto al 16 %), luego el relleno más claro
+            (<code>surface-raised</code>) y por último una sombra suave: la separación de una
+            tarjeta sale sobre todo del borde. Tres niveles de sombra, todos contra la misma base
+            cálida <code>#2F281C</code> — se quedan en la familia cálida, nunca un drop-shadow gris.
           </p>
           <div class="grid cols-3">
             <div class="card" style="box-shadow: var(--shadow-sm)">
@@ -2323,7 +2493,8 @@
             </div>
             <div class="card" style="box-shadow: var(--shadow-lg)">
               <strong style="font-size: 13px">lg</strong><br /><span style="font-size: 12px"
-                >0 12px 32px · 22%. Solo overlays reales.</span
+                >0 12px 32px · 22%. Pensada para overlays reales; la landing la usa también en la
+                tarjeta de precios destacada.</span
               >
             </div>
           </div>
@@ -2332,9 +2503,9 @@
         <!-- ============ 11 · COMPONENTES DE MARCA ============ -->
         <section id="componentes">
           <p class="kicker">11 — Componentes de marca</p>
-          <h2>Los tres sitios donde la marca habla en voz alta</h2>
+          <h2>Los cuatro sitios donde la marca habla en voz alta</h2>
           <p class="lede">
-            La mayoría de componentes son chrome neutro. Tres cargan significado de marca y no se
+            La mayoría de componentes son chrome neutro. Cuatro cargan significado de marca y no se
             diluyen en uso decorativo.
           </p>
 
@@ -2348,9 +2519,10 @@
                 highlights genéricos erosiona la única señal que justifica el upgrade.
               </p>
               <div class="insight">
-                <div class="k">Fresco aprendió</div>
-                <div class="t">Menos pimentón picante</div>
-                <p style="margin: 0; font-size: 12px">Bajamos el nivel la próxima semana.</p>
+                <div class="t">Evitamos 2 recetas que ya cocinaste</div>
+                <p style="margin: 0; font-size: 12px">
+                  En las últimas 2 semanas, para darte variedad.
+                </p>
               </div>
             </div>
             <div>
@@ -2376,13 +2548,14 @@
               <h4>Los tags de alérgeno</h4>
               <p style="font-size: 13px">
                 El filtrado dietético declarado (siempre activo, ambos planes) se muestra con tags.
-                <code>tag-accent-2</code> (naranja tintado) es el hogar natural de los flags tipo
-                alérgeno que merecen más peso visual que un tag neutro.
+                Por defecto son un borde fino sin relleno; solo <code>tag-allergen</code> (naranja
+                tintado) lleva color, para los flags de alérgeno y restricción dura que deben
+                destacar por seguridad alimentaria.
               </p>
               <div style="display: flex; flex-wrap: wrap; gap: 8px">
                 <span class="pill pill-solid">Seleccionado</span>
                 <span class="pill pill-outline">Sin seleccionar</span>
-                <span class="pill pill-accent-2">Sin gluten</span>
+                <span class="pill">Sin gluten</span>
                 <span class="pill pill-accent-2">Frutos secos</span>
                 <span class="pill">Healthy</span>
               </div>
@@ -2390,8 +2563,9 @@
             <div>
               <h4>La sidebar — primary como fondo</h4>
               <p style="font-size: 13px">
-                La única superficie del sistema donde <code>primary</code> es fondo y no solo
-                texto/icono/borde (FRESCO-70). Ítem activo: píldora blanca. Lockup: siempre
+                Aquí <code>primary</code> es fondo y no solo texto/icono/borde (FRESCO-70); también
+                lo es en el tag seleccionado, los botones primarios y la banda de precios. Ítem
+                activo: píldora crema (<code>--background</code>). Lockup: siempre
                 <code>Logo negativo</code>.
               </p>
               <div
@@ -2407,14 +2581,14 @@
               >
                 <span
                   style="
-                    background: #fff;
+                    background: var(--background);
                     color: var(--primary);
                     font-weight: 700;
                     font-size: 12px;
                     padding: 8px 12px;
                     border-radius: var(--radius-full);
                   "
-                  >Inicio</span
+                  >Menú</span
                 >
                 <span style="color: rgba(255, 255, 255, 0.8); font-size: 12px; padding: 8px 12px"
                   >Calendario</span
@@ -2423,7 +2597,7 @@
                   >Recetas</span
                 >
                 <span style="color: rgba(255, 255, 255, 0.8); font-size: 12px; padding: 8px 12px"
-                  >Perfil</span
+                  >Lista</span
                 >
               </div>
             </div>
@@ -2454,8 +2628,7 @@
                     <div class="meta">30 min · fácil · 3,40 €</div>
                   </div>
                   <div class="insight" style="max-width: none; padding: var(--space-3)">
-                    <div class="k">Fresco aprendió</div>
-                    <div class="t" style="font-size: 15px">Menos picante</div>
+                    <div class="t" style="font-size: 15px">Evitamos 2 recetas repetidas</div>
                   </div>
                   <button class="btn btn-action" style="align-self: stretch">
                     ⚡ Generar mi menú
@@ -2481,9 +2654,10 @@
                   </svg>
                 </div>
                 <div class="inner">
-                  <h4>Que no se te pase el punto</h4>
+                  <h4>Confirma tu cuenta</h4>
                   <p style="font-size: 12px">
-                    Un clic y tu cuenta queda tan fresca como nuestras recetas.
+                    Confirma tu cuenta para guardar el menú que acabas de generar y empezar a
+                    planificar la semana.
                   </p>
                   <button class="btn btn-primary">Confirmar mi cuenta</button>
                 </div>
@@ -2491,7 +2665,7 @@
             </div>
 
             <div>
-              <h6 style="color: var(--accent-2-700)">Tarjeta para redes</h6>
+              <h6 style="color: var(--accent-2-700)">Tarjeta para redes · 1200 × 630 px</h6>
               <div class="social">
                 <svg viewBox="0 0 420 128" xmlns="http://www.w3.org/2000/svg" aria-label="Fresco">
                   <path
@@ -2506,7 +2680,7 @@
                 </svg>
                 <div class="big">Tu semana, resuelta en <em>30 segundos</em>.</div>
                 <div style="font-size: 12px; opacity: 0.85">
-                  menús con IA que aprende de lo que cocinas
+                  Menús semanales que aprenden de lo que realmente cocinas
                 </div>
               </div>
             </div>
@@ -2543,7 +2717,8 @@
               </div>
               <p style="font-size: 12px; margin-top: 8px">
                 Solo el isotipo, verde sólido sobre crema. El punto naranja se pierde por debajo de
-                32 px — se omite.
+                32 px — se omite. El isotipo ocupa el 82 % de un tile crema con radio de ~19 %
+                (<code>app/icon.svg</code>).
               </p>
             </div>
             <div>
@@ -2551,9 +2726,11 @@
               <div class="signature">
                 <div class="n">Basi · Fresco</div>
                 <div style="color: color-mix(in srgb, var(--text) 60%, transparent)">
-                  Menús semanales pensados para ti
+                  Menús semanales que aprenden de lo que realmente cocinas
                 </div>
-                <div style="margin-top: 4px"><a href="#">fresco.app</a></div>
+                <div style="margin-top: 4px">
+                  <a href="mailto:hola.frescoapp@gmail.com">hola.frescoapp@gmail.com</a>
+                </div>
               </div>
             </div>
           </div>
@@ -2593,6 +2770,22 @@
                 <td><code>public/brand/logo-naranja.svg</code></td>
               </tr>
               <tr>
+                <td>Isotipo solo (sobre fondo oscuro)</td>
+                <td><code>public/brand/logo-mark-negativo.svg</code></td>
+              </tr>
+              <tr>
+                <td>Favicon e icono de aplicación</td>
+                <td><code>app/icon.svg</code> · <code>app/apple-icon.png</code></td>
+              </tr>
+              <tr>
+                <td>Iconos de la PWA</td>
+                <td><code>public/icons/</code></td>
+              </tr>
+              <tr>
+                <td>Imagen de ejemplo de menú</td>
+                <td><code>public/brand/menu-example-clay.webp</code></td>
+              </tr>
+              <tr>
                 <td>Spec de tokens (fuente de verdad)</td>
                 <td><code>DESIGN.md</code> (raíz)</td>
               </tr>
@@ -2612,6 +2805,7 @@
 --neutral:      #A39372;
 --background:   #FAF3E3;  /* crema */
 --surface:      #F1E3C6;  /* crema superficie */
+--surface-raised: #FBF6EC;  /* crema clara: superficie de las tarjetas */
 --text:         #201E1D;
 --border:       color-mix(in srgb, #201E1D 16%, transparent);
 --error:        #B03D2B;  /* clay red (FRESCO-293) */
@@ -2626,15 +2820,15 @@
 #FBF6EC #F0E8D8 #DED2B8 #C2B393 #A39372 #847456 #66593F #493F2C #2F281C
 
 /* tipografía */
-display: Caprasimo 400        body: Figtree 400/600/700
-h1 42  h2 30  h3 22  h4 18  h5 15  h6 12(upper .08em)
-body-md 15/1.55   line-height titulares 1.12   letter-spacing -0.015em
+display: Young Serif 400 (solo h1 y h2)   body: Figtree 400/600
+h1 44  h2 32  (Young Serif)   h3 22  h4 18  h5 15  h6 12(upper .08em)  (Figtree 600)
+body-md 15/1.55   body-sm 13/1.55   label 14/600   caption 12/1.3
 
 /* espaciado — base 4.4px */
-4.4  8.8  13.2  17.6  26.4  35.2
+4.4  8.8  13.2  17.6  26.4  35.2  52.8  70.4  105.6
 
 /* radios */
-sm 8   md 16   lg 28   card 32   full 999</pre>
+sm 6   md 12   lg 16   image 16   card 20   full 999</pre>
         </section>
 
         <section id="lanzamiento">
