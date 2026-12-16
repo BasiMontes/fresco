@@ -5,11 +5,12 @@ import type { MenuGrid } from '@/lib/calendar/apply-slot-swap';
 import { DndContext } from '@dnd-kit/core';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import * as React from 'react';
+import { DAY_WINDOW_CLASSES } from '@/components/calendar/day-window-classes';
 import { MarkUndoSnackbar } from '@/components/calendar/mark-undo-snackbar';
 import { SlotCell } from '@/components/calendar/slot-cell';
 import { useCalendarDragDrop } from '@/components/calendar/use-calendar-drag-drop';
 import { useSlotMarking } from '@/components/calendar/use-slot-marking';
-import { useVisibleDayWindow } from '@/components/calendar/use-visible-day-window';
+import { appearAtCount, useVisibleDayWindow } from '@/components/calendar/use-visible-day-window';
 import { StaleListNotice } from '@/components/shopping-list/stale-list-notice';
 import { Button } from '@/components/ui/button';
 import { slotId } from '@/lib/calendar/apply-slot-swap';
@@ -127,16 +128,26 @@ export function CalendarGrid({
   // FRESCO-1014: today's weekday, only when today falls inside the viewed week (Madrid frame, from the server).
   const diaHoy = mondayIso && hoyIso ? DIAS.find((_, index) => sumarDias(mondayIso, index) === hoyIso) : undefined;
 
-  const { visibleDays, startIndex, setStartIndex, canGoPrevDay, canGoNextDay, hasDayOverflow } = useVisibleDayWindow(planningDays, { containerRef, focusDia: diaHoy });
+  const { visibleDays, startIndex, setStartIndex, canGoPrevDay, canGoNextDay, hasDayOverflow, measured } = useVisibleDayWindow(planningDays, { containerRef, focusDia: diaHoy });
+
+  // FRESCO-1429: until the container is measured (the server render and the first paint) every planned day is in the
+  // markup and CSS container queries pick the window, which is the one the hook computes afterwards; so the first
+  // paint is already the final one. `joinsAt[i]` is the column count from which day `i` shows.
+  const joinsAt = appearAtCount(planningDays, diaHoy);
+  const showDayNav = measured ? hasDayOverflow : planningDays.length > 1;
+  const dayNavClasses = !measured && showDayNav ? DAY_WINDOW_CLASSES[planningDays.length] : undefined;
 
   return (
     <div
-      ref={containerRef}
       data-tour="calendar-grid"
       // FRESCO-1421: while a dish is held the cursor reads "grabbing" over the whole grid, not only over the handle it started on.
       className={cn('relative', draggingTipo !== null && 'cursor-grabbing [&_*]:cursor-grabbing')}
     >
-      {/* FRESCO-516: shares the grid's day-header row instead of its own row
+      {/* FRESCO-1429: the size container is only the arrows and the grid, not this whole wrapper. A size container
+          applies layout containment, which makes it the containing block of `fixed` descendants, and the "Deshacer"
+          notice (`MarkUndoSnackbar`, `fixed`) must keep sticking to the viewport. */}
+      <div ref={containerRef} className="@container relative">
+        {/* FRESCO-516: shares the grid's day-header row instead of its own row
           above it — that row used to be nearly empty (buttons right-aligned,
           nothing to their left), reading as a band of dead white space above
           the actual grid. Absolutely positioned against this `relative`
@@ -150,39 +161,39 @@ export function CalendarGrid({
           in a column that is 176-360 px wide), hiding its name whenever the column
           was under ~230 px. Two 44 px arrows are ~96 px, so a day name fits beside
           them; the name for assistive technology and the hover text stay. */}
-      {hasDayOverflow && (
-        <div
-          role="group"
-          aria-label="Navegar por días"
-          title="Navegar por días"
-          data-testid="calendar_day_nav"
-          className="absolute right-0 top-0 z-10 flex items-center gap-1 rounded-md border border-border bg-background p-0.5"
-        >
-          <button
-            type="button"
-            onClick={() => setStartIndex(startIndex - 1)}
-            disabled={!canGoPrevDay}
-            aria-label="Día anterior"
-            data-testid="calendar_day_nav_prev"
-            className="grid size-11 place-items-center rounded-sm text-primary transition-[background-color,transform] duration-(--duration-quick) ease-(--ease-smooth-out) hover:bg-neutral-200 active:scale-(--scale-medium) motion-reduce:transition-none disabled:opacity-40 disabled:hover:bg-transparent"
+        {showDayNav && (
+          <div
+            role="group"
+            aria-label="Navegar por días"
+            title="Navegar por días"
+            data-testid="calendar_day_nav"
+            className={cn('absolute right-0 top-0 z-10 flex items-center gap-1 rounded-md border border-border bg-background p-0.5', dayNavClasses?.hiddenFrom)}
           >
-            <ChevronLeft className="size-5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setStartIndex(startIndex + 1)}
-            disabled={!canGoNextDay}
-            aria-label="Día siguiente"
-            data-testid="calendar_day_nav_next"
-            className="grid size-11 place-items-center rounded-sm text-primary transition-[background-color,transform] duration-(--duration-quick) ease-(--ease-smooth-out) hover:bg-neutral-200 active:scale-(--scale-medium) motion-reduce:transition-none disabled:opacity-40 disabled:hover:bg-transparent"
-          >
-            <ChevronRight className="size-5" />
-          </button>
-        </div>
-      )}
+            <button
+              type="button"
+              onClick={() => setStartIndex(startIndex - 1)}
+              disabled={!canGoPrevDay}
+              aria-label="Día anterior"
+              data-testid="calendar_day_nav_prev"
+              className="grid size-11 place-items-center rounded-sm text-primary transition-[background-color,transform] duration-(--duration-quick) ease-(--ease-smooth-out) hover:bg-neutral-200 active:scale-(--scale-medium) motion-reduce:transition-none disabled:opacity-40 disabled:hover:bg-transparent"
+            >
+              <ChevronLeft className="size-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setStartIndex(startIndex + 1)}
+              disabled={!canGoNextDay}
+              aria-label="Día siguiente"
+              data-testid="calendar_day_nav_next"
+              className="grid size-11 place-items-center rounded-sm text-primary transition-[background-color,transform] duration-(--duration-quick) ease-(--ease-smooth-out) hover:bg-neutral-200 active:scale-(--scale-medium) motion-reduce:transition-none disabled:opacity-40 disabled:hover:bg-transparent"
+            >
+              <ChevronRight className="size-5" />
+            </button>
+          </div>
+        )}
 
-      <DndContext id="calendar-grid" sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
-        {/*
+        <DndContext id="calendar-grid" sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
+          {/*
           FRESCO-159 — CSS Grid (not flex) columns, plus a meal-type label
           column shared with every day column in one grid: a flex-column
           day-stack next to an independent flex-column label-stack would
@@ -206,62 +217,75 @@ export function CalendarGrid({
           sits in column 1 like any other grid column — no sticky, no
           transform, no scroll-sync of any kind.
         */}
-        <div
-          className="grid gap-3"
-          style={{
-            gridTemplateColumns: `max-content repeat(${visibleDays.length}, minmax(0, 1fr))`,
-            gridTemplateRows: `auto repeat(${planningMeals.length}, auto)`,
-            gridAutoFlow: 'column',
-          }}
-        >
-          <div aria-hidden="true" />
-          {planningMeals.map(tipo => (
-            <p key={tipo} className="pr-3 pt-3 text-h6 uppercase text-tertiary">
-              {tipo}
-            </p>
-          ))}
+          <div
+            className="grid gap-3"
+            style={{
+            // FRESCO-1429: the label column, then however many day columns are shown, each an equal share. The day
+            // columns are implicit (`gridAutoColumns`) so the count is simply how many days are displayed, which
+            // CSS decides before the first measurement (`repeat(visibleDays.length, ...)` needed it in JavaScript).
+              gridTemplateColumns: 'max-content',
+              gridAutoColumns: 'minmax(0, 1fr)',
+              gridTemplateRows: `auto repeat(${planningMeals.length}, auto)`,
+              gridAutoFlow: 'column',
+            }}
+          >
+            <div aria-hidden="true" />
+            {planningMeals.map(tipo => (
+              <p key={tipo} className="pr-3 pt-3 text-h6 uppercase text-tertiary">
+                {tipo}
+              </p>
+            ))}
 
-          {visibleDays.map((dia) => {
-            const isToday = dia === diaHoy;
-            return (
-              <React.Fragment key={dia}>
-                <p
-                  className={cn(
+            {(measured ? visibleDays : planningDays).map((dia) => {
+              const isToday = dia === diaHoy;
+              const joinsAtCount = joinsAt[planningDays.indexOf(dia)];
+              return (
+              // `contents`: the wrapper takes no box, so the day's header and cells stay direct grid items. Before the
+              // measurement a day that is not yet in the window is hidden below the width it needs.
+                <div key={dia} className={cn('contents', !measured && joinsAtCount > 1 && DAY_WINDOW_CLASSES[joinsAtCount].hiddenBelow)}>
+                  <p
+                    className={cn(
                     // FRESCO-1014: 3rem when the day arrows are shown, so the header row is never shorter than their 44 px.
-                    'flex w-fit items-center text-label',
-                    hasDayOverflow ? 'min-h-12' : 'min-h-9',
-                    isToday && 'rounded-full bg-secondary px-3 py-1 text-on-warning',
-                  )}
-                >
-                  {DIA_LABELS[dia]}
-                </p>
-                {planningMeals.map(tipo => (
-                  <SlotCell
-                    key={tipo}
-                    dia={dia}
-                    tipo={tipo}
-                    recipe={menu[dia][tipo]}
-                    dbSlotId={slotIds[dia][tipo]}
-                    estado={estados[dia][tipo]}
-                    dropDisabled={draggingTipo !== null && draggingTipo !== tipo}
-                    pending={pendingSlots.has(slotId({ dia, tipo }))}
-                    onMark={estado => void handleMarkEstado({ dia, tipo, estado })}
-                    // FRESCO-1014: marks can be switched or taken back in the current week only (Madrid frame).
-                    canChangeMark={diaHoy !== undefined}
-                    // FRESCO-183/FRESCO-271: only the visible day window is
-                    // ever rendered now (see `useVisibleDayWindow`), so
-                    // every currently-rendered slot is by definition in the
-                    // unscrolled viewport — all of them are safe LCP
-                    // priority candidates, same order of magnitude as the
-                    // original "first 4 days" cap this replaces.
-                    priority
-                  />
-                ))}
-              </React.Fragment>
-            );
-          })}
-        </div>
-      </DndContext>
+                      'flex w-fit items-center text-label',
+                      showDayNav ? 'min-h-12' : 'min-h-9',
+                      dayNavClasses?.shortHeaderFrom,
+                      isToday && 'rounded-full bg-secondary px-3 py-1 text-on-warning',
+                    )}
+                  >
+                    {DIA_LABELS[dia]}
+                  </p>
+                  {planningMeals.map(tipo => (
+                    <SlotCell
+                      key={tipo}
+                      dia={dia}
+                      tipo={tipo}
+                      recipe={menu[dia][tipo]}
+                      dbSlotId={slotIds[dia][tipo]}
+                      estado={estados[dia][tipo]}
+                      dropDisabled={draggingTipo !== null && draggingTipo !== tipo}
+                      pending={pendingSlots.has(slotId({ dia, tipo }))}
+                      onMark={estado => void handleMarkEstado({ dia, tipo, estado })}
+                      // FRESCO-1014: marks can be switched or taken back in the current week only (Madrid frame).
+                      canChangeMark={diaHoy !== undefined}
+                      // FRESCO-183/FRESCO-271: only the visible day window is
+                      // ever rendered now (see `useVisibleDayWindow`), so
+                      // every currently-rendered slot is by definition in the
+                      // unscrolled viewport — all of them are safe LCP
+                      // priority candidates, same order of magnitude as the
+                      // original "first 4 days" cap this replaces.
+                      // FRESCO-1429: before the measurement every planned day is
+                      // in the markup, and most are hidden. Only today's (the one
+                      // that is always visible) is preloaded then; preloading all
+                      // 21 would cost a phone far more than the 3 it shows.
+                      priority={measured || joinsAtCount === 1}
+                    />
+                  ))}
+                </div>
+              );
+            })}
+          </div>
+        </DndContext>
+      </div>
 
       {errorMessage && (
         <div
