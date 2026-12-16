@@ -7,6 +7,19 @@ const MS_PER_WEEK = 7 * 24 * 60 * 60 * 1000;
 const MAX_WEEK_OFFSET = 2;
 
 /**
+ * FRESCO-1420: the arrow stays the 32 px circle FRESCO-157 settled on, drawn inside a 44 px box (the
+ * control itself, so a measurement of the element finds 44; `-m-1.5` keeps the row as wide as before).
+ * Same pattern as the mark buttons of FRESCO-1199.
+ */
+function NavCircle({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="grid size-8 place-items-center rounded-full bg-surface group-hover:bg-neutral-200">
+      {children}
+    </span>
+  );
+}
+
+/**
  * FRESCO-61 — prev/next controls for `/calendar`. `mondayIso` is the
  * Monday of `semanaIso`, already resolved by the page (via
  * `getDateFromIsoWeek`) so this component doesn't re-derive it.
@@ -52,9 +65,9 @@ export function WeekNavigation({ semanaIso, mondayIso }: { semanaIso: string, mo
               href={`/calendar?semana=${semanaAnterior}`}
               aria-label="Semana anterior"
               data-testid="week_nav_prev"
-              className="grid size-8 place-items-center rounded-full bg-surface text-primary hover:bg-neutral-200"
+              className="group -m-1.5 grid size-11 place-items-center rounded-full text-primary"
             >
-              <ChevronLeft className="size-4" />
+              <NavCircle><ChevronLeft className="size-4" /></NavCircle>
             </Link>
           )
         : (
@@ -62,9 +75,9 @@ export function WeekNavigation({ semanaIso, mondayIso }: { semanaIso: string, mo
               aria-label="Semana anterior"
               aria-disabled="true"
               data-testid="week_nav_prev"
-              className="grid size-8 place-items-center rounded-full bg-surface text-tertiary opacity-40"
+              className="-m-1.5 grid size-11 place-items-center text-tertiary opacity-40"
             >
-              <ChevronLeft className="size-4" />
+              <NavCircle><ChevronLeft className="size-4" /></NavCircle>
             </span>
           )}
       <p className="min-w-20 text-center text-label uppercase text-text" data-testid="week_nav_label">
@@ -76,9 +89,9 @@ export function WeekNavigation({ semanaIso, mondayIso }: { semanaIso: string, mo
               href={`/calendar?semana=${semanaSiguiente}`}
               aria-label="Semana siguiente"
               data-testid="week_nav_next"
-              className="grid size-8 place-items-center rounded-full bg-surface text-primary hover:bg-neutral-200"
+              className="group -m-1.5 grid size-11 place-items-center rounded-full text-primary"
             >
-              <ChevronRight className="size-4" />
+              <NavCircle><ChevronRight className="size-4" /></NavCircle>
             </Link>
           )
         : (
@@ -86,9 +99,9 @@ export function WeekNavigation({ semanaIso, mondayIso }: { semanaIso: string, mo
               aria-label="Semana siguiente"
               aria-disabled="true"
               data-testid="week_nav_next"
-              className="grid size-8 place-items-center rounded-full bg-surface text-tertiary opacity-40"
+              className="-m-1.5 grid size-11 place-items-center text-tertiary opacity-40"
             >
-              <ChevronRight className="size-4" />
+              <NavCircle><ChevronRight className="size-4" /></NavCircle>
             </span>
           )}
     </div>

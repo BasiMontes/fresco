@@ -52,6 +52,19 @@ describe('WeekNavigation', () => {
     expect(screen.getByTestId('week_nav_prev')).toHaveAttribute('href');
   });
 
+  // FRESCO-1420: every arrow, link or disabled, is a 44 px box (FRESCO-478) around the 32 px circle of FRESCO-157.
+  // happy-dom has no layout, so this pins the classes; the measurement is the browser check.
+  test.each([-2, 0, 2])('at offset %i both arrows are 44 px boxes that keep the row as wide as before', (offset) => {
+    const { semanaIso, mondayIso } = weekAt(offset);
+    renderWithProviders(<WeekNavigation semanaIso={semanaIso} mondayIso={mondayIso} />);
+    for (const id of ['week_nav_prev', 'week_nav_next']) {
+      const arrow = screen.getByTestId(id);
+      expect(arrow).toHaveClass('size-11');
+      expect(arrow).toHaveClass('-m-1.5');
+      expect(arrow.querySelector('span')).toHaveClass('size-8');
+    }
+  });
+
   test('one week from the edge both arrows are still links', () => {
     const { semanaIso, mondayIso } = weekAt(-1);
     renderWithProviders(<WeekNavigation semanaIso={semanaIso} mondayIso={mondayIso} />);

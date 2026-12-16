@@ -56,7 +56,7 @@ export function LearningBridgeCard({ plan, hasMarks }: LearningBridgeCardProps) 
       data-testid={isFree ? 'learning_free_tier_notice' : 'learning_bridge_card'}
     >
       <CardContent className="text-body-sm">
-        <div className="flex items-start justify-between gap-2">
+        <div className="flex items-start justify-between gap-3">
           <p className="text-h6 uppercase">Cómo aprenden tus menús</p>
           <button
             type="button"
@@ -64,7 +64,8 @@ export function LearningBridgeCard({ plan, hasMarks }: LearningBridgeCardProps) 
               writeLearningBridgeDismissed(true);
               router.refresh();
             }}
-            className="-m-2 shrink-0 p-2 text-tertiary hover:text-text"
+            // FRESCO-1420: 20 px glyph + 12 px padding each side = 44 px box; `-m-3` keeps the layout it had.
+            className="-m-3 shrink-0 p-3 text-tertiary hover:text-text"
             aria-label="Cerrar"
             data-testid="learning_bridge_dismiss"
           >
