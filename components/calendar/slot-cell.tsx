@@ -111,9 +111,10 @@ export function SlotCell({ dia, tipo, recipe, dbSlotId, estado, pending, dropDis
           }
         : undefined}
       className={cn(
-        'flex flex-col rounded-card border border-border bg-surface-raised shadow-sm transition-shadow',
+        'flex flex-col rounded-card border border-border bg-surface-raised shadow-sm transition-shadow duration-(--duration-quick) ease-(--ease-smooth-out) motion-reduce:transition-none',
         openRecipe && 'cursor-pointer hover:shadow-md',
-        isDragging && 'z-10 opacity-50',
+        // FRESCO-1421: held = lifted: a deeper shadow, a grabbing cursor, and it stays readable (it was opacity-50, which only dimmed it).
+        isDragging && 'z-10 cursor-grabbing opacity-90 shadow-lg hover:shadow-lg',
         isOver && 'ring-2 ring-accent-500',
         pending && 'cursor-wait opacity-70',
         estado === 'descartada' && 'opacity-60',

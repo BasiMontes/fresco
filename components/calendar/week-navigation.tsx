@@ -13,7 +13,7 @@ const MAX_WEEK_OFFSET = 2;
  */
 function NavCircle({ children }: { children: React.ReactNode }) {
   return (
-    <span className="grid size-8 place-items-center rounded-full bg-surface group-hover:bg-neutral-200">
+    <span className="grid size-8 place-items-center rounded-full bg-surface transition-[background-color,transform] duration-(--duration-quick) ease-(--ease-smooth-out) group-hover:bg-neutral-200 group-active:scale-(--scale-medium) motion-reduce:transition-none">
       {children}
     </span>
   );

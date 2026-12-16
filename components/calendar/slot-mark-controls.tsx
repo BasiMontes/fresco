@@ -59,7 +59,7 @@ function IconMarkButton({ testId, label, word, icon: Icon, tone, disabled, onPre
     >
       <span
         className={cn(
-          'inline-flex h-[34px] min-w-[34px] items-center justify-center rounded-full border border-neutral-600 bg-surface-raised transition-[background-color,padding] duration-(--duration-fast) ease-(--ease-smooth-out) motion-reduce:transition-none',
+          'inline-flex h-[34px] min-w-[34px] items-center justify-center rounded-full border border-neutral-600 bg-surface-raised transition-[background-color,padding,transform] [transition-duration:var(--duration-fast),var(--duration-fast),var(--duration-quick)] ease-(--ease-smooth-out) group-active:scale-(--scale-medium) motion-reduce:transition-none',
           'group-hover:px-2.5 group-focus-visible:px-2.5 group-focus-visible:ring-2 group-focus-visible:ring-primary group-focus-visible:ring-offset-1',
           bad ? 'group-hover:bg-error/10 group-focus-visible:bg-error/10' : 'group-hover:bg-accent-100 group-focus-visible:bg-accent-100',
         )}
