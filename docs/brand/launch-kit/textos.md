@@ -32,7 +32,7 @@ Acaba de salir, así que me ayuda mucho que lo probéis y me contéis qué os fa
 
 ## Capturas
 
-Cinco capturas de 1184 x 740 px, tomadas de la app real, sin correo. `01`, `02`, `03` y `05` se rehicieron el 16-12-2026 (FRESCO-1410) en la app local con una cuenta de pruebas del plan Free y el menú lateral contraído, así que no sale ningún correo. `04` sigue siendo del 22-10-2026, de una cuenta de pruebas con plan Pro; su saludo dice «Pro Pre», el nombre de esa cuenta de pruebas, no un dato personal.
+Cinco capturas de 1184 x 740 px, tomadas de la app real, sin correo. Las cinco se rehicieron el 16-12-2026 (FRESCO-1410) en la app local con el menú lateral contraído, así que no sale ningún correo. `01`, `02`, `03` y `05` son de una cuenta de pruebas del plan Free; `04` es de una cuenta de pruebas del plan Pro y su saludo no lleva nombre.
 
 | Fichero | Pantalla | Qué enseña | Texto alternativo |
 |---|---|---|---|
@@ -46,7 +46,7 @@ Cinco capturas de 1184 x 740 px, tomadas de la app real, sin correo. `01`, `02`,
 
 `01`, `02`, `03` y `05`: pila local de Supabase con la base reiniciada, usuarios de prueba sembrados y un menú generado desde la propia app. La base local no trae fotos de receta, así que a las recetas que salen en pantalla se les puso en local la URL de su imagen alojada en producción (`recipe-photos/<id>.jpg`); no se tocó ningún dato alojado. Se quitó el indicador de desarrollo de Next.js del navegador antes de capturar.
 
-`04`: la cuenta de pruebas Pro tenía un historial sembrado a mano: la semana `2026-W42` con 12 platos cocinados, 3 descartados y 6 pendientes (FRESCO-897). El aviso de `04` lo calculó la función `generate-meal-plan` sobre ese historial; no está maquetado.
+`04`: la misma pila local con la cuenta de pruebas Pro. Se sembró en la base local la semana anterior con 12 platos cocinados, 3 descartados y 6 pendientes, y el menú de la semana actual se generó desde la propia app con «Generar mi menú». El aviso lo calculó la función `generate-meal-plan` sobre ese historial; no está maquetado.
 
 ### Capturas que faltan y por qué
 
@@ -54,4 +54,4 @@ Cinco capturas de 1184 x 740 px, tomadas de la app real, sin correo. `01`, `02`,
 
 ### Limitación conocida
 
-En `03-biblioteca.png` una receta sale con una letra gris en lugar de imagen, porque su imagen no cargó: es el estado de reserva real de la app. `04-aprendizaje-pro.png` es anterior a la tipografía y al menú lateral actuales y habría que rehacerla con una cuenta Pro y un historial sembrado.
+En `03-biblioteca.png` una receta sale con una letra gris en lugar de imagen, porque su imagen no cargó: es el estado de reserva real de la app. Las recetas de la captura `04` son las que genera la propia app, y alguna foto no encaja del todo con el nombre del plato porque es la imagen alojada de esa receta.
