@@ -39,7 +39,7 @@ export function SlotDragHandle({ listeners, attributes, disabled }: SlotDragHand
       // FRESCO-1420: the box is 44 x 44 (the control itself, so a measurement finds 44) and the 36 px circle
       // the person sees sits inside it, at the same spot as before (`left-1 top-1` = the old `left-2 top-2`
       // minus the 4 px of the box around the circle).
-      className="group absolute left-1 top-1 size-11 cursor-grab bg-transparent hover:bg-transparent disabled:cursor-not-allowed"
+      className="group absolute left-1 top-1 size-11 cursor-grab bg-transparent active:cursor-grabbing hover:bg-transparent disabled:cursor-not-allowed"
     >
       <span className="grid size-9 place-items-center rounded-full bg-surface group-hover:bg-neutral-200">
         <GripVertical className="size-6" />

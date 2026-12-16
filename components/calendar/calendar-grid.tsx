@@ -5,6 +5,7 @@ import type { MenuGrid } from '@/lib/calendar/apply-slot-swap';
 import { DndContext } from '@dnd-kit/core';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import * as React from 'react';
+import { MarkUndoSnackbar } from '@/components/calendar/mark-undo-snackbar';
 import { SlotCell } from '@/components/calendar/slot-cell';
 import { useCalendarDragDrop } from '@/components/calendar/use-calendar-drag-drop';
 import { useSlotMarking } from '@/components/calendar/use-slot-marking';
@@ -129,7 +130,12 @@ export function CalendarGrid({
   const { visibleDays, startIndex, setStartIndex, canGoPrevDay, canGoNextDay, hasDayOverflow } = useVisibleDayWindow(planningDays, { containerRef, focusDia: diaHoy });
 
   return (
-    <div ref={containerRef} data-tour="calendar-grid" className="relative">
+    <div
+      ref={containerRef}
+      data-tour="calendar-grid"
+      // FRESCO-1421: while a dish is held the cursor reads "grabbing" over the whole grid, not only over the handle it started on.
+      className={cn('relative', draggingTipo !== null && 'cursor-grabbing [&_*]:cursor-grabbing')}
+    >
       {/* FRESCO-516: shares the grid's day-header row instead of its own row
           above it — that row used to be nearly empty (buttons right-aligned,
           nothing to their left), reading as a band of dead white space above
@@ -158,7 +164,7 @@ export function CalendarGrid({
             disabled={!canGoPrevDay}
             aria-label="Día anterior"
             data-testid="calendar_day_nav_prev"
-            className="grid size-11 place-items-center rounded-sm text-primary hover:bg-neutral-200 disabled:opacity-40 disabled:hover:bg-transparent"
+            className="grid size-11 place-items-center rounded-sm text-primary transition-[background-color,transform] duration-(--duration-quick) ease-(--ease-smooth-out) hover:bg-neutral-200 active:scale-(--scale-medium) motion-reduce:transition-none disabled:opacity-40 disabled:hover:bg-transparent"
           >
             <ChevronLeft className="size-5" />
           </button>
@@ -168,7 +174,7 @@ export function CalendarGrid({
             disabled={!canGoNextDay}
             aria-label="Día siguiente"
             data-testid="calendar_day_nav_next"
-            className="grid size-11 place-items-center rounded-sm text-primary hover:bg-neutral-200 disabled:opacity-40 disabled:hover:bg-transparent"
+            className="grid size-11 place-items-center rounded-sm text-primary transition-[background-color,transform] duration-(--duration-quick) ease-(--ease-smooth-out) hover:bg-neutral-200 active:scale-(--scale-medium) motion-reduce:transition-none disabled:opacity-40 disabled:hover:bg-transparent"
           >
             <ChevronRight className="size-5" />
           </button>
@@ -282,26 +288,7 @@ export function CalendarGrid({
         </div>
       )}
 
-      {pendingMark && (
-        <div
-          data-testid="mark_undo_snackbar"
-          role="status"
-          aria-live="polite"
-          className="fixed inset-x-4 bottom-[calc(var(--cookie-banner-inset)+max(env(safe-area-inset-bottom),0.75rem)+3.75rem)] z-30 mx-auto md:bottom-4 flex max-w-sm items-center justify-between gap-3 rounded-lg bg-primary px-4 py-2.5 text-body-sm text-on-brand shadow-lg"
-        >
-          <span>
-            {pendingMark.estado === 'cocinada' ? 'Marcado como cocinado' : pendingMark.estado === 'descartada' ? 'Marcado como descartado' : 'Marca quitada'}
-          </span>
-          <button
-            type="button"
-            data-testid="mark_undo_button"
-            onClick={handleUndoMark}
-            className="-my-1 flex min-h-11 shrink-0 items-center px-2 font-semibold underline"
-          >
-            Deshacer
-          </button>
-        </div>
-      )}
+      <MarkUndoSnackbar mark={pendingMark} onUndo={handleUndoMark} />
     </div>
   );
 }

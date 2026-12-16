@@ -24,7 +24,8 @@ const buttonVariants = cva(
   // buttons genuinely hard to read, not just visually "off". opacity-65 still
   // reads as disabled (paired with pointer-events-none + no hover) without
   // crushing the text.
-  'inline-flex items-center justify-center gap-2 rounded-full text-label font-sans transition-colors disabled:pointer-events-none disabled:opacity-65 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
+  // FRESCO-1421: a pressed button dips to --scale-medium (0.97) over --duration-quick, so the page answers the finger. Nothing nested scales with it: only the button's own box moves.
+  'inline-flex items-center justify-center gap-2 rounded-full text-label font-sans transition-[color,background-color,border-color,transform] duration-(--duration-quick) ease-(--ease-smooth-out) active:scale-(--scale-medium) motion-reduce:transition-none disabled:pointer-events-none disabled:opacity-65 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
   {
     variants: {
       variant: {

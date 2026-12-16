@@ -784,6 +784,43 @@
   }
 
   /*
+ * Toast open / close (transitions-dev --toast-* tokens, installed by FRESCO-247 and unused until now) —
+ * FRESCO-1421. Drives the calendar's "Deshacer" snackbar (`components/calendar/mark-undo-snackbar.tsx`).
+ * A `@keyframes` animation, not a `transition`: the node is mounted fresh every time a mark is made, so
+ * there is no previous frame to transition from (same reason as `.t-check` below). `.is-closing` plays
+ * the exit while the component keeps the node mounted for --toast-close.
+ */
+  .t-toast {
+    animation: t-toast-in var(--toast-open) var(--toast-ease) both;
+  }
+  .t-toast.is-closing {
+    animation: t-toast-out var(--toast-close) var(--toast-ease) both;
+    pointer-events: none;
+  }
+  @keyframes t-toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(var(--toast-distance)) scale(var(--toast-scale));
+      filter: blur(var(--toast-blur));
+    }
+  }
+  @keyframes t-toast-out {
+    to {
+      opacity: 0;
+      transform: translateY(var(--toast-distance)) scale(var(--toast-scale));
+      filter: blur(var(--toast-blur));
+    }
+  }
+
+  /* Reduced motion: it appears and goes at once, no movement (the component also skips the exit wait). */
+  @media (prefers-reduced-motion: reduce) {
+    .t-toast,
+    .t-toast.is-closing {
+      animation: none;
+    }
+  }
+
+  /*
  * Filter drawer open / close (FRESCO-273) — same open/close/close-timeout
  * lifecycle as `.t-modal` (mirrors its --modal-open-dur/--modal-close-dur/
  * --modal-ease tokens rather than defining new ones). Slides up from the

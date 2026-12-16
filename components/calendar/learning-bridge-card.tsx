@@ -65,7 +65,7 @@ export function LearningBridgeCard({ plan, hasMarks }: LearningBridgeCardProps) 
               router.refresh();
             }}
             // FRESCO-1420: 20 px glyph + 12 px padding each side = 44 px box; `-m-3` keeps the layout it had.
-            className="-m-3 shrink-0 p-3 text-tertiary hover:text-text"
+            className="-m-3 shrink-0 p-3 text-tertiary transition-[color,transform] duration-(--duration-quick) ease-(--ease-smooth-out) hover:text-text active:scale-(--scale-medium) motion-reduce:transition-none"
             aria-label="Cerrar"
             data-testid="learning_bridge_dismiss"
           >
