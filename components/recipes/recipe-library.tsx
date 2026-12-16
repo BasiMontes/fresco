@@ -4,7 +4,7 @@ import type { RecetaPropia, RecipeDieta, TipoCocina } from '@schemas';
 import type { AddToMenuRecipe } from '@/components/recipes/add-to-menu-dialog';
 import type { CatalogCard, CatalogFacets } from '@/lib/api/recipes';
 import type { MealTab, RecipeFilterState } from '@/lib/recipes/recipe-filters';
-import { BookOpen, Plus, Search, SlidersHorizontal } from 'lucide-react';
+import { BookOpen, Loader2, Plus, Search, SlidersHorizontal } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import * as React from 'react';
@@ -30,6 +30,13 @@ const MEAL_TYPE_OPTIONS: { value: MealTab, label: string }[] = MEAL_SLOTS.map(va
 
 const COCINA_FILTER_OPTIONS = COCINA_OPTIONS.map(option => ({ value: option, label: capitalize(option) }));
 const DIETA_FILTER_OPTIONS = DIETA_OPTIONS.map(option => ({ value: option, label: DIETA_LABELS[option] ?? option }));
+
+/**
+ * FRESCO-1418: how long the search box waits after the last key before it asks the server. Measured: of the ~475 ms
+ * between the last key and the new list, ~340 ms were this wait (it was 300) and the server and database together
+ * took under 100 ms. Lower means more intermediate searches while typing slowly, each one superseding the last.
+ */
+export const SEARCH_DEBOUNCE_MS = 200;
 
 /** One removable chip per active filter value — flattened across all 4 sections for the drawer's "Filtros aplicados" row. */
 function activeFilterChips(filters: RecipeFilterState): { section: keyof RecipeFilterState, value: string, label: string }[] {
@@ -143,7 +150,7 @@ export function RecipeLibrary({
       if (trimmed) { search.set('q', trimmed); }
       else { search.delete('q'); }
       navigate(search);
-    }, 300);
+    }, SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(timer);
   }, [searchInput, query, navigate]);
 
@@ -324,7 +331,20 @@ export function RecipeLibrary({
         </div>
       )}
 
-      {total > 0 && (
+      {/* FRESCO-1418: while a search or a filter is loading, the count line says so, in the same line height so nothing
+          jumps. Before, the only sign was the grid fading to 60 % opacity, with no words. */}
+      {isPending && (
+        <p
+          role="status"
+          className="mt-4 flex items-center gap-2 text-body-sm text-tertiary"
+          data-testid="recipe_library_searching"
+        >
+          <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+          Buscando…
+        </p>
+      )}
+
+      {total > 0 && !isPending && (
         <p className="mt-4 text-body-sm text-tertiary" data-testid="recipe_library_count">
           {total}
           {' '}
