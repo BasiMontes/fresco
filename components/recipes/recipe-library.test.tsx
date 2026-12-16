@@ -4,7 +4,8 @@ import type { RecipeFilterState } from '@/lib/recipes/recipe-filters';
 import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test';
 import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import { PathnameContext } from 'next/dist/shared/lib/hooks-client-context.shared-runtime';
-import { RecipeLibrary } from '@/components/recipes/recipe-library';
+import * as React from 'react';
+import { RecipeLibrary, SEARCH_DEBOUNCE_MS } from '@/components/recipes/recipe-library';
 import * as favorites from '@/lib/client-api/favorites';
 import * as mealPlan from '@/lib/client-api/meal-plan';
 import { EMPTY_FILTER_STATE } from '@/lib/recipes/recipe-filters';
@@ -188,6 +189,71 @@ describe('RecipeLibrary results', () => {
     renderLibrary({ recipes: [card('r1', 'Pasta al pesto')], favoriteRecipeIds: new Set(['r1']) });
 
     expect(screen.getByRole('button', { name: 'Quitar de favoritos' })).toBeInTheDocument();
+  });
+});
+
+/**
+ * FRESCO-1418: of the ~475 ms between the last key and the new list, ~340 ms were the wait before asking the server.
+ * The wait is shorter now, and while a search loads the page says so and the box keeps taking keys.
+ */
+describe('RecipeLibrary search latency (FRESCO-1418)', () => {
+  afterEach(() => {
+    window.history.replaceState({}, '', '/recipes');
+    pushMock.mockClear();
+  });
+
+  test('the search waits less than the 300 ms it used to', () => {
+    expect(SEARCH_DEBOUNCE_MS).toBeLessThan(300);
+  });
+
+  test('the search is sent once typing stops, within the wait plus a margin', async () => {
+    const user = setupUser();
+    renderLibrary();
+
+    await user.type(screen.getByTestId('recipe_search_input'), 'pollo');
+
+    await waitFor(() => expect(pushMock).toHaveBeenCalledTimes(1), { timeout: SEARCH_DEBOUNCE_MS + 1000 });
+    expect(pushedUrls().at(-1)?.searchParams.get('q')).toBe('pollo');
+  });
+
+  test('while a search loads the page says "Buscando…" instead of the stale count', () => {
+    const pending = spyOn(React, 'useTransition').mockReturnValue([true, async callback => callback()]);
+    try {
+      renderLibrary();
+
+      const status = screen.getByRole('status');
+      expect(status).toHaveTextContent('Buscando…');
+      expect(status).toHaveAttribute('data-testid', 'recipe_library_searching');
+      expect(screen.queryByTestId('recipe_library_count')).toBeNull();
+      expect(screen.getByTestId('recipe_library_grid').className).toContain('opacity-60');
+    }
+    finally {
+      pending.mockRestore();
+    }
+  });
+
+  test('when nothing is loading the count shows and there is no "Buscando…"', () => {
+    renderLibrary({ total: 2 });
+
+    expect(screen.getByTestId('recipe_library_count')).toHaveTextContent('2 recetas encontradas');
+    expect(screen.queryByTestId('recipe_library_searching')).toBeNull();
+  });
+
+  test('typing is never blocked while a search loads: the box stays enabled and shows every key', async () => {
+    const pending = spyOn(React, 'useTransition').mockReturnValue([true, async callback => callback()]);
+    try {
+      const user = setupUser();
+      renderLibrary();
+
+      const input = screen.getByTestId('recipe_search_input');
+      await user.type(input, 'tortilla');
+
+      expect(input).not.toBeDisabled();
+      expect(input).toHaveValue('tortilla');
+    }
+    finally {
+      pending.mockRestore();
+    }
   });
 });
 
