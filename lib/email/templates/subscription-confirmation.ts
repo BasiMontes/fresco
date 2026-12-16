@@ -168,7 +168,7 @@ export function renderSubscriptionConfirmationEmailHtml(params: SubscriptionConf
 
                 <tr>
                   <td align="center" style="padding: 20px 0 24px;">
-                    <a href="${escapeHtml(manageSubscriptionUrl)}" class="cta-button body-text" target="_blank" style="background-color:#DF8C26; color:#FFFFFF; font-size:16px; font-weight:600; line-height:1; padding:16px 36px; border-radius:999px; display:inline-block; box-shadow: 0 1px 2px rgba(47,40,28,0.14);">
+                    <a href="${escapeHtml(manageSubscriptionUrl)}" class="cta-button body-text" target="_blank" style="background-color:#DF8C26; color:#201E1D; font-size:16px; font-weight:600; line-height:1; padding:16px 36px; border-radius:999px; display:inline-block; box-shadow: 0 1px 2px rgba(47,40,28,0.14);">
                       Gestionar mi suscripción
                     </a>
                   </td>
