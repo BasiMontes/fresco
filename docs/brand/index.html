@@ -1711,6 +1711,182 @@
               </ul>
             </div>
           </div>
+
+          <h3 id="modo-oscuro" style="margin-top: var(--space-4)">Modo oscuro</h3>
+          <p>
+            Misma marca, otro papel. Solo cambia el papel: de crema cálida a un verde casi negro que
+            sale del extremo oscuro de la rampa <code>accent</code>. El verde y el naranja siguen
+            siendo los de la marca, y no hay reglas de componente propias. Se activa con la cookie
+            <code>theme</code> (claro, automático, oscuro) o con <code>prefers-color-scheme</code>,
+            y cada token se define una vez como <code>light-dark()</code> en
+            <code>app/globals.css</code>.
+          </p>
+          <div class="grid cols-4">
+            <div class="swatch">
+              <div class="chip" style="background: #011101"></div>
+              <span class="name">Fondo</span><span class="hex">#011101</span>
+              <span style="font-size: 11px"
+                >El lienzo de la página, el extremo oscuro de <code>accent</code>.</span
+              >
+            </div>
+            <div class="swatch">
+              <div class="chip" style="background: #04180a"></div>
+              <span class="name">Superficie</span><span class="hex">#04180A</span>
+              <span style="font-size: 11px"
+                >Inputs y paneles hundidos. Mismo papel que en claro.</span
+              >
+            </div>
+            <div class="swatch">
+              <div class="chip" style="background: #0c2712"></div>
+              <span class="name">Superficie elevada</span><span class="hex">#0C2712</span>
+              <span style="font-size: 11px"
+                >Las tarjetas. Más claras que la página, con borde fino.</span
+              >
+            </div>
+            <div class="swatch">
+              <div class="chip" style="background: #f2e8d2"></div>
+              <span class="name">Texto</span><span class="hex">#F2E8D2</span>
+              <span style="font-size: 11px">Crema cálida en vez de blanco.</span>
+            </div>
+            <div class="swatch">
+              <div class="chip" style="background: #63b85e"></div>
+              <span class="name">Verde primario</span><span class="hex">#63B85E</span>
+              <span style="font-size: 11px"
+                >Más claro: <code>accent-700</code> invertido. Botón primario, enlaces,
+                iconos.</span
+              >
+            </div>
+            <div class="swatch">
+              <div class="chip" style="background: #df8c26"></div>
+              <span class="name">Naranja</span><span class="hex">#DF8C26</span>
+              <span style="font-size: 11px"
+                >No cambia. Su texto sigue siendo <code>#201E1D</code>.</span
+              >
+            </div>
+            <div class="swatch">
+              <div class="chip" style="background: #e06a56"></div>
+              <span class="name">Error</span><span class="hex">#E06A56</span>
+              <span style="font-size: 11px">Aclarado para que se lea sobre el fondo oscuro.</span>
+            </div>
+            <div class="swatch">
+              <div class="chip" style="background: #747e68"></div>
+              <span class="name">Borde</span><span class="hex">#747E68</span>
+              <span style="font-size: 11px"
+                >Crema al 45 % sobre la tarjeta, no el 16 % del modo claro.</span
+              >
+            </div>
+          </div>
+
+          <table style="margin-top: var(--space-3)">
+            <thead>
+              <tr>
+                <th>Primer plano</th>
+                <th>Fondo</th>
+                <th>Ratio</th>
+                <th>Verdicto</th>
+                <th>Uso</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>texto <code>#F2E8D2</code></td>
+                <td>fondo <code>#011101</code></td>
+                <td>15,9:1</td>
+                <td class="verdict-aaa">AAA</td>
+                <td>Cuerpo sobre página</td>
+              </tr>
+              <tr>
+                <td>texto <code>#F2E8D2</code></td>
+                <td>elevada <code>#0C2712</code></td>
+                <td>13,1:1</td>
+                <td class="verdict-aaa">AAA</td>
+                <td>Cuerpo sobre tarjeta</td>
+              </tr>
+              <tr>
+                <td>verde <code>#63B85E</code></td>
+                <td>fondo <code>#011101</code></td>
+                <td>7,9:1</td>
+                <td class="verdict-aaa">AAA</td>
+                <td>Enlaces, iconos, relleno del botón</td>
+              </tr>
+              <tr>
+                <td>verde <code>#63B85E</code></td>
+                <td>elevada <code>#0C2712</code></td>
+                <td>6,5:1</td>
+                <td class="verdict-aa">AA</td>
+                <td>Enlaces e iconos sobre tarjeta</td>
+              </tr>
+              <tr>
+                <td><code>on-brand</code> <code>#04180A</code></td>
+                <td>verde <code>#63B85E</code></td>
+                <td>7,5:1</td>
+                <td class="verdict-aaa">AAA</td>
+                <td>Etiqueta del botón primario (la crema daba ~2:1)</td>
+              </tr>
+              <tr>
+                <td>terciario <code>#A99A7C</code></td>
+                <td>elevada <code>#0C2712</code></td>
+                <td>5,8:1</td>
+                <td class="verdict-aa">AA</td>
+                <td>Texto terciario sobre tarjeta</td>
+              </tr>
+              <tr>
+                <td>error <code>#E06A56</code></td>
+                <td>elevada <code>#0C2712</code></td>
+                <td>4,8:1</td>
+                <td class="verdict-aa">AA</td>
+                <td>Mensajes de error sobre tarjeta</td>
+              </tr>
+              <tr>
+                <td>tinta <code>#201E1D</code></td>
+                <td>naranja <code>#DF8C26</code></td>
+                <td>6,3:1</td>
+                <td class="verdict-aa">AA</td>
+                <td>Etiqueta de la CTA, igual que en claro</td>
+              </tr>
+              <tr>
+                <td>borde de la tarjeta</td>
+                <td>fondo <code>#011101</code></td>
+                <td>3,9:1</td>
+                <td class="verdict-aa">AA (UI)</td>
+                <td>La tarjeta sola da 1,22:1; el borde lleva la separación (SC 1.4.11)</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="grid cols-2" style="margin-top: var(--space-3)">
+            <div class="dd do">
+              <h4>Sí</h4>
+              <ul>
+                <li>
+                  Usar los tokens de rol (<code>background</code>, <code>surface-raised</code>,
+                  <code>text</code>, <code>primary</code>): ya cambian solos con el tema.
+                </li>
+                <li>
+                  Las rampas <code>accent</code>, <code>accent-2</code> y <code>neutral</code> van
+                  invertidas: <code>-100</code> sigue siendo el tinte más sutil y
+                  <code>-900</code> el más fuerte, así que un par <code>bg-x-100 / text-x-800</code>
+                  sigue funcionando.
+                </li>
+                <li>
+                  Sombras más profundas hacia negro; el borde fino sigue haciendo la separación.
+                </li>
+              </ul>
+            </div>
+            <div class="dd dont">
+              <h4>No</h4>
+              <ul>
+                <li>Una variante <code>dark:</code> por componente. El cambio es de token.</li>
+                <li>
+                  Blanco puro ni negro puro: el texto es crema y el fondo es verde casi negro.
+                </li>
+                <li>
+                  Crema sobre el verde primario: en oscuro ese verde es claro, y el texto del botón
+                  pasa a <code>on-brand</code>.
+                </li>
+                <li>Otro naranja para oscuro. El de la marca ya funciona sobre el fondo.</li>
+              </ul>
+            </div>
+          </div>
         </section>
 
         <!-- ============ 5 · TIPOGRAFÍA ============ -->
@@ -2808,6 +2984,19 @@
 --text:         #201E1D;
 --border:       color-mix(in srgb, #201E1D 16%, transparent);
 --error:        #B03D2B;  /* clay red (FRESCO-293) */
+
+/* modo oscuro — solo cambian los tokens de rol */
+--background:   #011101;  /* extremo oscuro de accent */
+--surface:      #04180A;
+--surface-raised: #0C2712;  /* tarjetas */
+--text:         #F2E8D2;
+--border:       color-mix(in srgb, #F2E8D2 45%, transparent);
+--primary:      #63B85E;
+--on-brand:     #04180A;  /* etiqueta sobre el primario claro */
+--tertiary:     #A99A7C;
+--error:        #E06A56;
+--success:      #4FAE4B;
+/* --secondary (#DF8C26) no cambia */
 
 /* accent (verde) 100-900 */
 #E1E8E0 #BFCFBD #8FAB8D #547D51 #0F4E0E #0A3E09 #052D05 #031F03 #011101
