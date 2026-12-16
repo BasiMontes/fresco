@@ -29,7 +29,11 @@ const recipeMetaSchema = z.object({
 
 const recipeClasificacionSchema = z.object({
   tipo_plato: z.enum(['desayuno', 'comida', 'cena', 'snack']),
-  categoria: z.string(),
+  // FRESCO-1419: the jsonb has no constraint, so a recipe can carry a null or missing `categoria`. A strict
+  // `z.string()` made `toRecipe` drop the WHOLE recipe, and the calendar painted the slot as "Sin receta".
+  // A missing category is read as the empty string instead: the recipe stays, and every card already draws
+  // "—" for a falsy category. The type stays `string`, so nothing downstream changes.
+  categoria: z.string().nullish().transform(value => value ?? ''),
   cocina: z.string(),
   es_contundente: z.boolean(),
   es_ligero: z.boolean(),

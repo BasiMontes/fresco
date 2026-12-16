@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { renderWithProviders, screen } from '@/tests/component-render';
+import { fireEvent, renderWithProviders, screen } from '@/tests/component-render';
 import '@/tests/mocks/next-image';
 
 // `next/image` is stubbed by the shared `tests/mocks/next-image.tsx` (FRESCO-1366), which keeps `className`.
@@ -22,6 +22,37 @@ describe('RecipeCardMedia', () => {
     const img = screen.getByRole('img');
     expect(img.className).toContain('recipe-photo');
     expect(img.className).toContain('object-cover');
+    expect(screen.queryByTestId('recipe_placeholder')).toBeNull();
+  });
+
+  // FRESCO-1419: a photo whose URL fails to load used to leave the alt text spilling over the card and the controls on it.
+  test('a photo that fails to load falls back to the placeholder and keeps the overlay', () => {
+    renderWithProviders(
+      <RecipeCardMedia
+        fotoUrl="https://example.com/rota.jpg"
+        nombre="Paella"
+        categoria="arroz"
+        overlay={<button type="button">Arrastrar</button>}
+      />,
+    );
+
+    fireEvent.error(screen.getByRole('img'));
+
+    expect(screen.getByTestId('recipe_placeholder')).toBeInTheDocument();
+    expect(screen.queryByRole('img')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Arrastrar' })).toBeInTheDocument();
+  });
+
+  test('the failure belongs to that URL: the same card with another URL tries the new photo', () => {
+    const { rerender } = renderWithProviders(
+      <RecipeCardMedia fotoUrl="https://example.com/rota.jpg" nombre="Paella" categoria="arroz" />,
+    );
+    fireEvent.error(screen.getByRole('img'));
+    expect(screen.queryByRole('img')).toBeNull();
+
+    rerender(<RecipeCardMedia fotoUrl="https://example.com/buena.jpg" nombre="Paella" categoria="arroz" />);
+
+    expect(screen.getByRole('img').getAttribute('src')).toBe('https://example.com/buena.jpg');
     expect(screen.queryByTestId('recipe_placeholder')).toBeNull();
   });
 

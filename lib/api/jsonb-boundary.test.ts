@@ -88,6 +88,44 @@ describe('toRecipe (jsonb boundary)', () => {
     expect(toRecipe(live)?.clasificacion?.categoria).toBe('bowls');
   });
 
+  // FRESCO-1419: a null or missing category used to make the whole recipe fail validation, so the calendar
+  // showed the slot as "Sin receta". The recipe stays and its category reads as empty.
+  test.each([
+    ['null', null],
+    ['missing', undefined],
+  ])('keeps a recipe whose clasificacion.categoria is %s, with an empty category (FRESCO-1419)', (_name, categoria) => {
+    const noCategory = {
+      ...VALID_ROW,
+      clasificacion: {
+        tipo_plato: 'comida',
+        categoria,
+        cocina: 'casera',
+        es_contundente: false,
+        es_ligero: true,
+        es_comfort_food: false,
+        apto_tupper: true,
+        apto_congelar: false,
+      },
+    } as unknown as RecipeRow;
+
+    const recipe = toRecipe(noCategory);
+
+    expect(recipe).not.toBeNull();
+    expect(recipe?.nombre).toBe('Risotto de setas');
+    expect(recipe?.clasificacion?.categoria).toBe('');
+  });
+
+  test('still drops a recipe whose category is not text (FRESCO-1419 keeps the guard)', () => {
+    const spy = spyOn(console, 'error').mockImplementation(() => {});
+    const wrongType = {
+      ...VALID_ROW,
+      clasificacion: { tipo_plato: 'comida', categoria: 7, cocina: 'casera', es_contundente: false, es_ligero: true, es_comfort_food: false, apto_tupper: true, apto_congelar: false },
+    } as unknown as RecipeRow;
+
+    expect(toRecipe(wrongType)).toBeNull();
+    spy.mockRestore();
+  });
+
   test('drops a row with a malformed jsonb column and logs it', () => {
     const errorSpy = spyOn(console, 'error').mockImplementation(() => {});
     const broken: RecipeRow = { ...VALID_ROW, id: 'recipe-bad', meta: { raciones: 'dos' } };

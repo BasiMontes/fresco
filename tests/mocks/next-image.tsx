@@ -1,3 +1,4 @@
+import type * as React from 'react';
 import { mock } from 'bun:test';
 
 /**
@@ -12,8 +13,9 @@ import { mock } from 'bun:test';
  * `mock.module('next/image', ...)` in a test file (`next-image.test.tsx` fails if one does). The stub
  * passes through every prop that changes what an `<img>` looks like or is announced as.
  */
-export function NextImageStub({ src, alt, className, width, height, sizes }: { src: string, alt: string, className?: string, width?: number, height?: number, sizes?: string }) {
-  return <img src={src} alt={alt} className={className} width={width} height={height} sizes={sizes} />;
+export function NextImageStub({ src, alt, className, width, height, sizes, onError }: { src: string, alt: string, className?: string, width?: number, height?: number, sizes?: string, onError?: React.ReactEventHandler<HTMLImageElement> }) {
+  // FRESCO-1419: `onError` passes through because a card falls back to its placeholder when the photo fails to load.
+  return <img src={src} alt={alt} className={className} width={width} height={height} sizes={sizes} onError={onError} />;
 }
 
 void mock.module('next/image', () => ({ default: NextImageStub }));

@@ -1,6 +1,8 @@
-import type * as React from 'react';
+'use client';
 
 import Image from 'next/image';
+
+import * as React from 'react';
 import { RecipePlaceholder } from '@/components/recipe/recipe-placeholder';
 import { cn } from '@/lib/utils';
 
@@ -15,6 +17,11 @@ import { cn } from '@/lib/utils';
  * - No photo → `<RecipePlaceholder>` (category gradient + typographic
  *   initial), never a bare icon. The grade is NOT applied here — the
  *   placeholder is a designed per-category gradient.
+ * - FRESCO-1419 — a photo URL that fails to load falls back to the same
+ *   placeholder, so the broken-image alt text no longer spills over the card
+ *   and the overlay controls. The failure is remembered per URL: a card that
+ *   later gets another URL tries that one. This is a client component for
+ *   that state only; the overlay stays a plain slot.
  *
  * "Sin marco": no border, no `bg-neutral-200` box — just the image or the
  * designed placeholder. The media is full-bleed at the top of the card, so
@@ -63,9 +70,12 @@ export function RecipeCardMedia({
   className,
   'data-testid': dataTestId,
 }: RecipeCardMediaProps) {
+  const [failedUrl, setFailedUrl] = React.useState<string | null>(null);
+  const showPhoto = Boolean(fotoUrl) && failedUrl !== fotoUrl;
+
   return (
     <div data-testid={dataTestId} className={cn('relative aspect-4/3 w-full shrink-0 overflow-hidden rounded-t-card', className)}>
-      {fotoUrl
+      {showPhoto && fotoUrl
         ? (
             <Image
               src={fotoUrl}
@@ -74,6 +84,9 @@ export function RecipeCardMedia({
               sizes={sizes ?? DEFAULT_SIZES}
               priority={priority}
               className="recipe-photo object-cover"
+              // `next/image` replays an error that happened before hydration once `onError` is set
+              // (node_modules/next/dist/client/image-component.js), so a server-rendered card falls back too.
+              onError={() => setFailedUrl(fotoUrl)}
             />
           )
         : (

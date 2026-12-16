@@ -46,6 +46,17 @@ describe('SlotContent', () => {
     expect(screen.getByText('lácteos')).toBeInTheDocument();
   });
 
+  // FRESCO-1419: a recipe with no category (read as the empty string at the jsonb boundary) keeps its title and a neutral
+  // dash in the kicker; it is never drawn as an empty slot.
+  test('a recipe with no category shows its title and a neutral dash, not "Sin receta"', () => {
+    const recipe = { nombre: 'Risotto de setas', clasificacion: { categoria: '' }, dieta: {} } as unknown as Recipe;
+    renderWithProviders(<SlotContent dia="lunes" tipo="comida" recipe={recipe} estado="pendiente" />);
+
+    expect(screen.getByRole('heading', { name: 'Risotto de setas', level: 2 })).toBeInTheDocument();
+    expect(screen.getByText('—')).toBeInTheDocument();
+    expect(screen.queryByText('Sin receta')).toBeNull();
+  });
+
   test('an open empty slot keeps reading "Sin receta"', () => {
     renderWithProviders(<SlotContent dia="lunes" tipo="comida" recipe={null} estado="pendiente" />);
 
