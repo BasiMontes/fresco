@@ -13,7 +13,7 @@ export interface MercadonaMatch {
 }
 
 /** When the dataset snapshot these prices come from was published (FRESCO-1177): the age rules read it. */
-export const MERCADONA_CATALOG_FECHA = '2026-12-07T08:16:57.000Z';
+export const MERCADONA_CATALOG_FECHA = '2026-12-14T14:37:29.000Z';
 
 /** Real Mercadona pack size + price, keyed by the same normalized canonical key as RETAIL_PACK_OVERRIDE. */
 export const MERCADONA_CATALOG_MATCH: Record<string, MercadonaMatch> = {
@@ -28,7 +28,7 @@ export const MERCADONA_CATALOG_MATCH: Record<string, MercadonaMatch> = {
   "bacon": {"envaseVenta":{"cantidad":260,"unidad":"g"},"precioMercadona":{"precioReferencia":7.5,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/16252/bacon-hacendado-cintas"},
   "boniato": {"envaseVenta":{"cantidad":225,"unidad":"g"},"precioMercadona":{"precioReferencia":10.445,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/18490/6-pasteles-boniato-bolsa"},
   "bonito": {"envaseVenta":{"cantidad":222,"unidad":"g"},"precioMercadona":{"precioReferencia":21.918,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/18116/bonito-norte-aceite-oliva-hacendado-pack-2"},
-  "brocoli": {"envaseVenta":{"cantidad":470,"unidad":"g"},"precioMercadona":{"precioReferencia":2.7,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/69580/brocoli-pieza"},
+  "brocoli": {"envaseVenta":{"cantidad":450,"unidad":"g"},"precioMercadona":{"precioReferencia":2.7,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/69580/brocoli-pieza"},
   "calabaza": {"envaseVenta":{"cantidad":560,"unidad":"g"},"precioMercadona":{"precioReferencia":4,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/3527/calabaza-cacahuete-cortada-trozos-bandeja"},
   "caldo": {"envaseVenta":{"cantidad":1000,"unidad":"ml"},"precioMercadona":{"precioReferencia":0.7,"formatoReferencia":"L"},"shareUrl":"https://tienda.mercadona.es/product/7313/caldo-pollo-hacendado-brick"},
   "caldo de pollo": {"envaseVenta":{"cantidad":1000,"unidad":"ml"},"precioMercadona":{"precioReferencia":0.7,"formatoReferencia":"L"},"shareUrl":"https://tienda.mercadona.es/product/7313/caldo-pollo-hacendado-brick"},
@@ -39,13 +39,13 @@ export const MERCADONA_CATALOG_MATCH: Record<string, MercadonaMatch> = {
   "cilantro": {"envaseVenta":{"cantidad":20,"unidad":"g"},"precioMercadona":{"precioReferencia":6.25,"formatoReferencia":"100 g"},"shareUrl":"https://tienda.mercadona.es/product/69690/cilantro-bandeja"},
   "coco rallado": {"envaseVenta":{"cantidad":150,"unidad":"g"},"precioMercadona":{"precioReferencia":10,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/18682/coco-rallado-hacendado-paquete"},
   "coles de bruselas": {"envaseVenta":{"cantidad":500,"unidad":"g"},"precioMercadona":{"precioReferencia":5,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/69379/coles-bruselas-paquete"},
-  "coliflor": {"envaseVenta":{"cantidad":1090,"unidad":"g"},"precioMercadona":{"precioReferencia":2.05,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/69220/coliflor-pieza"},
+  "coliflor": {"envaseVenta":{"cantidad":1330,"unidad":"g"},"precioMercadona":{"precioReferencia":2.05,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/69220/coliflor-pieza"},
   "conejo": {"envaseVenta":{"cantidad":1210,"unidad":"g"},"precioMercadona":{"precioReferencia":9.1,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/2797/conejo-entero-pieza"},
   "cordero": {"envaseVenta":{"cantidad":500,"unidad":"g"},"precioMercadona":{"precioReferencia":19,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/4361/garretas-brazuelo-cordero-bandeja"},
   "costillas de cerdo": {"envaseVenta":{"cantidad":620,"unidad":"g"},"precioMercadona":{"precioReferencia":8,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/2811/costillas-cerdo-carnosas-tacos-bandeja"},
   "edamame": {"envaseVenta":{"cantidad":500,"unidad":"g"},"precioMercadona":{"precioReferencia":3.5,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/70740/edamame-soja-verde-hacendado-ultracongelada-paquete"},
   "eneldo": {"envaseVenta":{"cantidad":18,"unidad":"g"},"precioMercadona":{"precioReferencia":10.278,"formatoReferencia":"100 g"},"shareUrl":"https://tienda.mercadona.es/product/52739/eneldo-hacendado-bote"},
-  "esparragos": {"envaseVenta":{"cantidad":250,"unidad":"g"},"precioMercadona":{"precioReferencia":16,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/69656/esparrago-verde-fino-paquete"},
+  "esparragos": {"envaseVenta":{"cantidad":250,"unidad":"g"},"precioMercadona":{"precioReferencia":18.2,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/69656/esparrago-verde-fino-paquete"},
   "espinacas": {"envaseVenta":{"cantidad":100,"unidad":"g"},"precioMercadona":{"precioReferencia":11.5,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/69984/espinaca-baby-paquete"},
   "fresas": {"envaseVenta":{"cantidad":300,"unidad":"g"},"precioMercadona":{"precioReferencia":6.334,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/61092/fresas-enteras-hacendado-ultracongeladas-paquete"},
   "frutos rojos": {"envaseVenta":{"cantidad":300,"unidad":"g"},"precioMercadona":{"precioReferencia":6.667,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/61089/mix-frutos-rojos-hacendado-ultracongeladas-paquete"},
@@ -73,7 +73,7 @@ export const MERCADONA_CATALOG_MATCH: Record<string, MercadonaMatch> = {
   "pan rallado": {"envaseVenta":{"cantidad":750,"unidad":"g"},"precioMercadona":{"precioReferencia":1.134,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/82219/pan-rallado-hacendado-paquete"},
   "panceta": {"envaseVenta":{"cantidad":590,"unidad":"g"},"precioMercadona":{"precioReferencia":5.5,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/2815/panceta-bandeja"},
   "pasta": {"envaseVenta":{"cantidad":500,"unidad":"g"},"precioMercadona":{"precioReferencia":1.7,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/8138/pasta-penne-rigate-hacendado-paquete"},
-  "patata": {"envaseVenta":{"cantidad":250,"unidad":"g"},"precioMercadona":{"precioReferencia":1.9,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/69066/patata-pieza"},
+  "patata": {"envaseVenta":{"cantidad":240,"unidad":"g"},"precioMercadona":{"precioReferencia":1.9,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/69066/patata-pieza"},
   "pavo": {"envaseVenta":{"cantidad":570,"unidad":"g"},"precioMercadona":{"precioReferencia":7.6,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/12874/tacos-pavo-bandeja"},
   "pechuga de pavo": {"envaseVenta":{"cantidad":590,"unidad":"g"},"precioMercadona":{"precioReferencia":8.75,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/2794/filetes-pechuga-pavo-bandeja"},
   "pechuga de pollo": {"envaseVenta":{"cantidad":560,"unidad":"g"},"precioMercadona":{"precioReferencia":7.7,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/2787/filetes-pechuga-pollo-bandeja"},
@@ -82,7 +82,7 @@ export const MERCADONA_CATALOG_MATCH: Record<string, MercadonaMatch> = {
   "pimenton picante": {"envaseVenta":{"cantidad":60,"unidad":"g"},"precioMercadona":{"precioReferencia":22.5,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/34183/pimenton-picante-hacendado-bote"},
   "pollo": {"envaseVenta":{"cantidad":1900,"unidad":"g"},"precioMercadona":{"precioReferencia":3.5,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/2781/pollo-entero-bandeja"},
   "pollo troceado": {"envaseVenta":{"cantidad":900,"unidad":"g"},"precioMercadona":{"precioReferencia":4,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/2779/medio-pollo-troceado-bandeja"},
-  "queso feta": {"envaseVenta":{"cantidad":370,"unidad":"g"},"precioMercadona":{"precioReferencia":16,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/51197/queso-feta-mezcla-hacendado-dados-tarrina"},
+  "queso feta": {"envaseVenta":{"cantidad":370,"unidad":"g"},"precioMercadona":{"precioReferencia":16.667,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/51197/queso-feta-mezcla-hacendado-dados-tarrina"},
   "queso fresco": {"envaseVenta":{"cantidad":250,"unidad":"g"},"precioMercadona":{"precioReferencia":6.4,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/51191/queso-fresco-vaca-hacendado-tarrina"},
   "queso rallado": {"envaseVenta":{"cantidad":200,"unidad":"g"},"precioMercadona":{"precioReferencia":8.75,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/21581/queso-rallado-4-quesos-hacendado-paquete"},
   "quinoa": {"envaseVenta":{"cantidad":500,"unidad":"g"},"precioMercadona":{"precioReferencia":5.3,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/9430/quinoa-hacendado-paquete"},
