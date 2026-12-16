@@ -18,6 +18,23 @@ export function visibleDayCountFor(containerWidth: number): number {
   return Math.min(MAX_VISIBLE_DAYS, Math.max(1, fitting));
 }
 
+/** The narrowest container (px) in which `days` day columns fit: the inverse of `visibleDayCountFor`. */
+export function minContainerWidthFor(days: number): number {
+  return LABEL_COLUMN_PX + days * (DAY_COLUMN_PX + GRID_GAP_PX);
+}
+
+/**
+ * FRESCO-1429: the smallest number of visible columns at which each planned day is in the window. The window is
+ * `[min(focus, total - count), +count)`, so a day at or after the focus joins at `index - focus + 1` and a day
+ * before it joins only once the window has been pushed back far enough to reach it, at `total - index`. That makes
+ * the window a function of the container width alone, so CSS can pick it before any script has measured anything
+ * (`minContainerWidthFor` turns each count into a width). `focusDia` that is not planned counts as the first day.
+ */
+export function appearAtCount(planningDays: DiaSemana[], focusDia?: DiaSemana): number[] {
+  const focus = Math.max(0, focusDia ? planningDays.indexOf(focusDia) : 0);
+  return planningDays.map((_, index) => (index >= focus ? index - focus + 1 : planningDays.length - index));
+}
+
 /**
  * FRESCO-271 — replaces the FRESCO-170/FRESCO-222 approach entirely
  * instead of patching it a third time: both prior fixes tried to keep the
@@ -45,14 +62,16 @@ export function useVisibleDayWindow(
     /**
      * FRESCO-1014 (A7-UI-13): the day to open on when the viewed week is the current one (`undefined` for
      * any other week). On a phone, where one column fits, the window starts there instead of on Monday.
-     * Applied once, after the first real measurement of the container.
+     * FRESCO-1429: the window starts there from the first render (the server knows today), not after a
+     * measurement, so nothing has to correct it once the page is up.
      */
     focusDia?: DiaSemana
   },
 ) {
-  const [startIndex, setStartIndex] = React.useState(0);
+  const [startIndex, setStartIndex] = React.useState(() => Math.max(0, focusDia ? planningDays.indexOf(focusDia) : 0));
+  // False until the container has been measured. Until then the grid renders every planned day and lets CSS
+  // choose the window (`appearAtCount`), so the first paint is already the final one (FRESCO-1429).
   const [measured, setMeasured] = React.useState(false);
-  const [focused, setFocused] = React.useState(false);
   // How many day columns fit in the grid's OWN container — not the window.
   // FRESCO-786: sizing off the viewport ignored the app sidebar (256px from
   // 768px up), so at 768px two 15rem columns were asked to fit in 442px and
@@ -74,13 +93,6 @@ export function useVisibleDayWindow(
     return () => observer.disconnect();
   }, [containerRef]);
 
-  React.useEffect(() => {
-    if (!measured || focused) { return; }
-    setFocused(true);
-    const index = focusDia ? planningDays.indexOf(focusDia) : -1;
-    if (index > 0) { setStartIndex(index); }
-  }, [measured, focused, focusDia, planningDays]);
-
   // FRESCO-970: the window is always full (clamped), so day columns, which
   // stretch to fill the row, keep one width while paging; and when the whole
   // week fits there is nothing to page (`hasDayOverflow` false).
@@ -91,5 +103,5 @@ export function useVisibleDayWindow(
   const canGoNextDay = clampedStart < maxStart;
   const hasDayOverflow = maxStart > 0;
 
-  return { visibleDays, startIndex: clampedStart, setStartIndex, canGoPrevDay, canGoNextDay, hasDayOverflow };
+  return { visibleDays, startIndex: clampedStart, setStartIndex, canGoPrevDay, canGoNextDay, hasDayOverflow, measured };
 }

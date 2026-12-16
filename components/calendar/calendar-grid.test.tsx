@@ -114,6 +114,78 @@ describe('CalendarGrid — mobile (A7-UI-13)', () => {
   });
 });
 
+/**
+ * FRESCO-1429: before the grid is measured (the server render and the first paint) every planned day is in the markup
+ * and CSS container queries choose the window, so the first paint is already the final one. Today is a Wednesday
+ * here, so the days join the window in this order: Wed, Thu, Fri, Sat, Sun, Tue, Mon.
+ */
+describe('CalendarGrid — first paint (FRESCO-1429)', () => {
+  const wrapperOf = (name: string) => screen.getByText(name).parentElement as HTMLElement;
+
+  function renderBeforeMeasuring() {
+    // No ResizeObserver: nothing measures the grid, which is what the server render and the first paint look like.
+    globalThis.ResizeObserver = undefined as never;
+    renderGrid({ mondayIso: '2026-10-12', hoyIso: '2026-10-14' });
+  }
+
+  test('every planned day is in the markup', () => {
+    renderBeforeMeasuring();
+
+    for (const name of ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']) {
+      expect(screen.getByText(name)).toBeInTheDocument();
+    }
+  });
+
+  test('today always shows and each other day is hidden below the width it needs to join the window', () => {
+    renderBeforeMeasuring();
+
+    expect(wrapperOf('Miércoles').className).not.toContain('@max-');
+    expect(wrapperOf('Jueves').className).toContain('@max-[464px]:hidden');
+    expect(wrapperOf('Viernes').className).toContain('@max-[652px]:hidden');
+    expect(wrapperOf('Sábado').className).toContain('@max-[840px]:hidden');
+    expect(wrapperOf('Domingo').className).toContain('@max-[1028px]:hidden');
+    expect(wrapperOf('Martes').className).toContain('@max-[1216px]:hidden');
+    expect(wrapperOf('Lunes').className).toContain('@max-[1404px]:hidden');
+  });
+
+  test('the wrapper takes no box, so the header and cells stay direct grid items', () => {
+    renderBeforeMeasuring();
+
+    expect(wrapperOf('Jueves').className.split(' ')).toContain('contents');
+  });
+
+  test('the day arrows and the header height follow the width too, so they are right on the first paint', () => {
+    renderBeforeMeasuring();
+
+    expect(screen.getByTestId('calendar_day_nav').className).toContain('@min-[1404px]:hidden');
+    expect(screen.getByText('Miércoles').className).toContain('min-h-12');
+    expect(screen.getByText('Miércoles').className).toContain('@min-[1404px]:min-h-9');
+  });
+
+  test('the size container holds the arrows and the grid, not the whole wrapper (a size container would hold `fixed` notices)', () => {
+    renderBeforeMeasuring();
+
+    const container = screen.getByTestId('calendar_day_nav').parentElement as HTMLElement;
+
+    expect(container).toHaveClass('@container');
+    expect(container.closest('[data-tour="calendar-grid"]')).not.toBe(container);
+  });
+
+  test('once measured the window comes from the measurement and no container-query class is left', () => {
+    containerOf(1100);
+    renderGrid({ mondayIso: '2026-10-12', hoyIso: '2026-10-14' });
+
+    // 1100 px fits five columns: Wed to Sun.
+    expect(screen.queryByText('Lunes')).toBeNull();
+    expect(screen.queryByText('Martes')).toBeNull();
+    for (const name of ['Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']) {
+      expect(screen.getByText(name)).toBeInTheDocument();
+    }
+    expect(document.body.innerHTML).not.toContain('@max-[');
+    expect(document.body.innerHTML).not.toContain('@min-[');
+  });
+});
+
 describe('CalendarGrid — changing a mark (FRESCO-1014, A7-UI-15)', () => {
   const recipe = makeFixtureRecipe();
   const markedMenu = { ...menu, viernes: { ...menu.viernes, comida: recipe } } as MenuGrid;
