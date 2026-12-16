@@ -401,7 +401,7 @@
         color: var(--text);
       }
       .btn-secondary {
-        border-color: var(--border);
+        border-color: var(--neutral-600);
         color: var(--text);
       }
       .btn-ghost {
@@ -693,42 +693,19 @@
       }
 
       /* App / email / social mockups */
+      /* A real capture of the app (docs/brand/launch-kit/screenshots), not a redrawn mock. */
       .device {
-        width: 260px;
-        border-radius: 26px;
-        border: 8px solid var(--neutral-900);
+        width: 100%;
+        max-width: 360px;
+        border-radius: var(--radius-md);
+        border: 6px solid var(--neutral-900);
         background: var(--background);
         overflow: hidden;
       }
-      .device .bar {
-        background: var(--primary);
-        color: var(--background);
-        font-family: var(--font-display);
-        font-size: 13px;
-        padding: 10px 14px;
-      }
-      .device .body {
-        padding: 14px;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-      }
-      .mini-recipe {
-        background: var(--surface-raised);
-        border: 1px solid var(--border);
-        border-radius: var(--radius-lg);
-        padding: 10px 12px;
-        font-size: 12px;
-      }
-      .mini-recipe .title {
-        font-family: var(--font-body);
-        font-weight: 600;
-        font-size: 13px;
-        line-height: 1.3;
-      }
-      .mini-recipe .meta {
-        color: color-mix(in srgb, var(--text) 52%, transparent);
-        font-size: 10px;
+      .device img {
+        display: block;
+        width: 100%;
+        height: auto;
       }
 
       .email {
@@ -754,28 +731,35 @@
         margin-bottom: 8px;
       }
 
+      /* 1200 x 630, the size of the real share image (app/opengraph-image.tsx); the
+         centred logo, orange rule and tagline follow it, scaled to 30%. */
       .social {
-        width: 300px;
-        aspect-ratio: 4 / 5;
+        width: 100%;
+        max-width: 360px;
+        aspect-ratio: 1200 / 630;
         border-radius: var(--radius-md);
         background: var(--primary);
         color: var(--background);
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
-        padding: 22px;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 24px;
+        text-align: center;
       }
       .social svg {
-        height: 18px;
+        height: 44px;
       }
-      .social .big {
-        font-family: var(--font-display);
-        font-size: 26px;
-        line-height: 1.1;
+      .social .rule {
+        width: 36px;
+        height: 2px;
+        border-radius: 1px;
+        background: var(--secondary);
       }
-      .social .big em {
-        font-style: normal;
-        color: var(--secondary);
+      .social .tag {
+        font-size: 12px;
+        line-height: 1.3;
       }
 
       .favicons {
@@ -2061,8 +2045,14 @@
                 stroke-linecap="round"
                 stroke-linejoin="round"
               >
-                <path d="M6 8h12l-1 12H7L6 8z" />
-                <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+                <path
+                  d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"
+                />
+                <path
+                  d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"
+                />
+                <circle cx="18" cy="20" r="2" />
+                <circle cx="8" cy="20" r="2" />
               </svg>
               <figcaption>Lista</figcaption>
             </figure>
@@ -2227,28 +2217,52 @@
             (<code>components/recipe/recipe-card-media.tsx</code>). La utilidad
             <code>.recipe-photo</code> (<code>app/globals.css</code>) aplica el mismo filtro,
             <code>saturate(0.92) contrast(1.04) sepia(0.08) brightness(1.01)</code>, para que fotos
-            hechas con luces distintas lleguen a un tono común. El placeholder sin foto no pasa por
-            ese filtro; la muestra de abajo es solo ilustrativa — el placeholder real es un
-            degradado por categoría con una inicial.
+            hechas con luces distintas lleguen a un tono común.
           </p>
-          <div class="card" style="max-width: 220px; padding: 0; overflow: hidden">
-            <div
+          <h4 style="margin-top: var(--space-5)">
+            Recetas sin foto de stock: iconos de arcilla 3D
+          </h4>
+          <p>
+            Una receta sin foto de stock utilizable lleva un icono de arcilla 3D, no una foto
+            generada (FRESCO-1146). Mate, redondeado, de aspecto plastilina y acabado satinado, con
+            colores naturales, un solo objeto centrado que ocupa casi todo el encuadre, luz suave y
+            un fondo crema con un leve brillo verde. El prompt está en
+            <code>scripts/photo-prompt-en.ts</code>. Aún quedan algunas imágenes realistas generadas
+            con IA, que se van sustituyendo por iconos de arcilla.
+          </p>
+          <p
+            style="
+              font-size: 13px;
+              color: color-mix(in srgb, var(--text) 60%, transparent);
+              margin-top: var(--space-3);
+            "
+          >
+            El degradado por categoría con una inicial
+            (<code>components/recipe/recipe-placeholder.tsx</code>) solo aparece si la receta no
+            tiene imagen o la imagen no carga. No pasa por el filtro
+            <code>.recipe-photo</code>.
+          </p>
+          <figure style="margin: var(--space-4) 0 0">
+            <img
+              src="launch-kit/screenshots/03-biblioteca.png"
+              alt="La Biblioteca de Fresco con recetas ilustradas con iconos de arcilla 3D y alguna foto"
               style="
-                height: 110px;
-                background-image: repeating-linear-gradient(
-                  135deg,
-                  #bfcfbd 0 10px,
-                  #f0e8d8 10px 20px
-                );
-                filter: saturate(0.6) contrast(0.85) brightness(1.1);
+                width: 100%;
+                max-width: 720px;
+                border-radius: var(--radius-md);
+                border: 1px solid var(--border);
               "
-            ></div>
-            <div style="padding: 12px">
-              <div style="font-family: var(--font-body); font-weight: 600; font-size: 13px">
-                Placeholder de receta
-              </div>
-            </div>
-          </div>
+            />
+            <figcaption
+              style="
+                font-size: 12px;
+                margin-top: 8px;
+                color: color-mix(in srgb, var(--text) 60%, transparent);
+              "
+            >
+              La Biblioteca de la app: iconos de arcilla 3D en las recetas sin foto de stock.
+            </figcaption>
+          </figure>
         </section>
 
         <!-- ============ 9 · MOVIMIENTO ============ -->
@@ -2609,31 +2623,18 @@
           <p class="kicker">12 — Aplicaciones</p>
           <h2>La marca en contexto</h2>
           <p class="lede">
-            Todo lo de abajo está construido con los mismos tokens de este documento — ninguna
-            imagen externa. Es la marca aplicada, no una recreación.
+            La pantalla de app es una captura real; el resto está construido con los mismos tokens
+            de este documento, sin imágenes externas. Es la marca aplicada, no una recreación.
           </p>
 
           <div class="grid cols-3" style="align-items: start">
             <div>
               <h6 style="color: var(--accent-2-700)">Pantalla de app</h6>
               <div class="device">
-                <div class="bar">Tu menú · semana 12</div>
-                <div class="body">
-                  <div class="mini-recipe">
-                    <div class="title">Lentejas estofadas</div>
-                    <div class="meta">50 min · fácil · 2,80 €</div>
-                  </div>
-                  <div class="mini-recipe">
-                    <div class="title">Merluza al horno</div>
-                    <div class="meta">30 min · fácil · 3,40 €</div>
-                  </div>
-                  <div class="insight" style="max-width: none; padding: var(--space-3)">
-                    <div class="t" style="font-size: 15px">Evitamos 2 recetas repetidas</div>
-                  </div>
-                  <button class="btn btn-action" style="align-self: stretch">
-                    ⚡ Generar mi menú
-                  </button>
-                </div>
+                <img
+                  src="launch-kit/screenshots/01-menu-semanal.png"
+                  alt="El menú del día en la app de Fresco: desayuno, comida y cena con iconos de arcilla 3D"
+                />
               </div>
             </div>
 
@@ -2659,7 +2660,7 @@
                     Confirma tu cuenta para guardar el menú que acabas de generar y empezar a
                     planificar la semana.
                   </p>
-                  <button class="btn btn-primary">Confirmar mi cuenta</button>
+                  <button class="btn btn-action">Confirmar mi cuenta</button>
                 </div>
               </div>
             </div>
@@ -2678,10 +2679,8 @@
                   />
                   <circle cx="414" cy="89" r="6" fill="#DF8C26" />
                 </svg>
-                <div class="big">Tu semana, resuelta en <em>30 segundos</em>.</div>
-                <div style="font-size: 12px; opacity: 0.85">
-                  Menús semanales que aprenden de lo que realmente cocinas
-                </div>
+                <div class="rule"></div>
+                <div class="tag">Menús semanales que aprenden de lo que realmente cocinas</div>
               </div>
             </div>
           </div>
