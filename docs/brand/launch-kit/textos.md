@@ -32,19 +32,21 @@ Acaba de salir, así que me ayuda mucho que lo probéis y me contéis qué os fa
 
 ## Capturas
 
-Cinco capturas de 1184 x 740 px, tomadas de la app real, sin correo. Las dos últimas (22-10-2026) son de una cuenta de pruebas con plan Pro y se ocultó su tarjeta de cuenta; el saludo de `04` dice «Pro Pre», el nombre de esa cuenta de pruebas, no un dato personal.
+Cinco capturas de 1184 x 740 px, tomadas de la app real, sin correo. `01`, `02`, `03` y `05` se rehicieron el 16-12-2026 (FRESCO-1410) en la app local con una cuenta de pruebas del plan Free y el menú lateral contraído, así que no sale ningún correo. `04` sigue siendo del 22-10-2026, de una cuenta de pruebas con plan Pro; su saludo dice «Pro Pre», el nombre de esa cuenta de pruebas, no un dato personal.
 
 | Fichero | Pantalla | Qué enseña | Texto alternativo |
 |---|---|---|---|
 | `screenshots/01-menu-semanal.png` | Menú | Desayuno, comida y cena del día, recetas disponibles y gasto semanal estimado | Pantalla de menú de Fresco con las tres comidas del día y el gasto semanal estimado |
 | `screenshots/02-calendario.png` | Calendario | La semana por días y comidas, con "Cocinado" y "Descartar" en cada plato | Calendario semanal de Fresco con los platos de cada día |
-| `screenshots/03-biblioteca.png` | Biblioteca | Catálogo de recetas con buscador, filtros y etiquetas de dieta | Biblioteca de recetas de Fresco con etiquetas de dieta |
+| `screenshots/03-biblioteca.png` | Biblioteca | Catálogo de recetas con buscador, filtros y etiquetas de dieta, con iconos de arcilla 3D | Biblioteca de recetas de Fresco con iconos de arcilla 3D y etiquetas de dieta |
 | `screenshots/04-aprendizaje-pro.png` | Menú (Pro) | El aviso de aprendizaje con cifras propias: evita las recetas ya cocinadas y deja fuera las descartadas | Menú de Fresco con el aviso de que evita 12 recetas ya cocinadas y deja fuera 3 descartadas |
-| `screenshots/05-lista-compra.png` | Lista de la compra | 26 artículos pendientes por sección, con cantidad, precio estimado y el plato de origen | Lista de la compra de Fresco con artículos pendientes, cantidades y precios orientativos |
+| `screenshots/05-lista-compra.png` | Lista de la compra | Resumen de artículos pendientes y de precio total, y la comparación de la compra entre Consum y Mercadona | Lista de la compra de Fresco con el resumen de precios y la comparación entre cadenas |
 
-### Cómo se hicieron las dos últimas
+### Cómo se hicieron
 
-La cuenta de pruebas Pro tenía un historial sembrado a mano: la semana `2026-W42` con 12 platos cocinados, 3 descartados y 6 pendientes (FRESCO-897). El aviso de `04` lo calculó la función `generate-meal-plan` sobre ese historial; no está maquetado.
+`01`, `02`, `03` y `05`: pila local de Supabase con la base reiniciada, usuarios de prueba sembrados y un menú generado desde la propia app. La base local no trae fotos de receta, así que a las recetas que salen en pantalla se les puso en local la URL de su imagen alojada en producción (`recipe-photos/<id>.jpg`); no se tocó ningún dato alojado. Se quitó el indicador de desarrollo de Next.js del navegador antes de capturar.
+
+`04`: la cuenta de pruebas Pro tenía un historial sembrado a mano: la semana `2026-W42` con 12 platos cocinados, 3 descartados y 6 pendientes (FRESCO-897). El aviso de `04` lo calculó la función `generate-meal-plan` sobre ese historial; no está maquetado.
 
 ### Capturas que faltan y por qué
 
@@ -52,4 +54,4 @@ La cuenta de pruebas Pro tenía un historial sembrado a mano: la semana `2026-W4
 
 ### Limitación conocida
 
-En `01-menu-semanal.png` y en `04-aprendizaje-pro.png` el desayuno sale con una letra gris en lugar de foto, porque esa receta aún no tiene imagen en el catálogo.
+En `03-biblioteca.png` una receta sale con una letra gris en lugar de imagen, porque su imagen no cargó: es el estado de reserva real de la app. `04-aprendizaje-pro.png` es anterior a la tipografía y al menú lateral actuales y habría que rehacerla con una cuenta Pro y un historial sembrado.
