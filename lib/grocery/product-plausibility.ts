@@ -52,6 +52,10 @@ const CATEGORY_EXCLUSIONS: readonly CategoryExclusion[] = [
   { tokens: ['pechuga'], onlyFor: /^pollo$/ },
   // FRESCO-1098: a fresh fish or shellfish ingredient is not a tin, a jar or a prepared dish (a 111 g tin of mussels priced as 1 kg of fresh ones).
   // FRESCO-1434: same for `magro de cerdo`, whose Consum match was a 220 g tin listed three times for 500 g of fresh pork.
+  // FRESCO-1435: a jar of asparagus is not the fresh bunch the recipes sauté, cooked prawns are not the raw ones they sauté ("coc" is how Consum abbreviates it), and "frijoles guisados" is a stew, not the plain beans.
+  { tokens: ['frasco', 'frascos', 'conserva', 'conservas', 'lata', 'latas', 'bote', 'botes'], onlyFor: /^esparragos trigueros\b/ },
+  { tokens: ['cocidos', 'cocido', 'cocida', 'cocidas', 'coc'], onlyFor: /^langostinos\b/ },
+  { tokens: ['guisados', 'guisado', 'guisada', 'guisadas'], onlyFor: /^frijoles\b/ },
   { tokens: ['lata', 'latas', 'conserva', 'conservas', 'escabeche', 'vizcaina', 'natural', 'ahogado', 'poke', 'ensalada'], onlyFor: /^(mejillones|almejas|berberechos|bacalao|salmon|merluza|gambas|calamares|sepia|pulpo|lubina|dorada|magro de cerdo)\b/ },
   { tokens: ['kebab', 'brocheta', 'brochetas', 'rebozada', 'rebozado', 'empanada', 'empanado', 'bolonesa', 'carbonara', 'rosegones', 'jardinera', 'tarrito', 'tarritos', 'yarroz', 'empanadilla', 'empanadillas', 'burger', 'hamburguesa', 'peskitos', 'palitos', 'petalos', 'infantil', 'mickey', 'higaditos', 'sopa', 'deshidratada', 'ramen', 'harina', 'pan', 'hogaza', 'rebanado', 'tostadas'] },
 ];
