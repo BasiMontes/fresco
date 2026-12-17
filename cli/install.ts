@@ -274,6 +274,7 @@ const PROJECT_LEVEL_SKILLS: ReadonlyArray<CommunitySkill> = [
   { package: 'https://github.com/addyosmani/web-quality-skills', skill: 'seo' },
   { package: 'https://github.com/GoogleChrome/modern-web-guidance', skill: 'modern-web-guidance' },
   { package: 'https://github.com/emilkowalski/skill', skill: 'emil-design-eng' },
+  { package: 'https://github.com/emilkowalski/skills', skill: 'break-ui' },
   { package: 'https://github.com/nextlevelbuilder/ui-ux-pro-max-skill', skill: 'ui-ux-pro-max' },
   { package: 'https://github.com/pbakaus/impeccable', skill: 'impeccable' },
   { package: 'https://github.com/Leonxlnx/taste-skill', skill: 'design-taste-frontend' },
