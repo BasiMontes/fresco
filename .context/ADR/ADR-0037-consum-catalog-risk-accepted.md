@@ -95,6 +95,19 @@ The review of 2026-12-23 was held early, on 2026-12-15. The Decision stays `ries
 - **Review date.** 2027-01-16, the end of the 60-day window of FRESCO-764, or earlier if Consum answers or sends any objection. The next review is tracked by its own card with that due date.
 - **Revocation.** Unchanged: the registry line in `lib/grocery/supermarket/registry.ts` plus disabling `.github/workflows/refresh-consum-catalog.yml` (`docs/workflows/supermarket-data-withdrawal.md`).
 
+## Update 2026-12-17 (FRESCO-1425): review read, risk kept, next review dated
+
+The review set for 2027-01-16 was held early, on 2026-12-17, two days after the previous one. The Decision stays `riesgo-aceptado`. What the review read:
+
+- **Weekly refresh.** `refresh-consum-catalog.yml` ran on schedule on 2026-12-16 and failed with "A refresh PR is already open" because the PR of 2026-12-09 was still open; that is a guard of the workflow, not a block by Consum, and the PR was merged on 2026-12-17. The runs before it (2026-11-18 to 2026-12-09) all succeeded.
+- **Consum.** No reply and no objection, confirmed by the founder on 2026-12-17. FRESCO-764 stays `Aplazada`.
+- **Lawyer's opinion.** Still pending and still required BEFORE the public launch. Keeping the risk does not waive it.
+
+- **Decision.** Keep showing Consum prices and links, and keep the weekly refresh, under `riesgo-aceptado`. Scope unchanged: read catalog and price data only, shown inside Fresco, no resale, no cart.
+- **Silence is not a refusal.** FRESCO-764 says that without a reply by 2027-01-16 the request is taken as denied and the card closed. This ADR reads it the other way: silence is neither consent nor refusal, so reaching that date closes the tracking card but does not revoke the connector. Only a written no, a request to stop or a block does.
+- **Review date.** 2027-03-16, another 60 days, or earlier if Consum answers or sends any objection. The next review is tracked by FRESCO-1432 with that due date.
+- **Revocation.** Unchanged: the registry line in `lib/grocery/supermarket/registry.ts` plus disabling `.github/workflows/refresh-consum-catalog.yml` (`docs/workflows/supermarket-data-withdrawal.md`).
+
 ## Alternatives considered
 
 - **Keep Consum out of the registry and drop its prices at step 3.** Safest legally and fully reversible, but removes a price the app shows today and weakens the "real prices" promise for users near a Consum store.
