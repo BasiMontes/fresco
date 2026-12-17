@@ -51,7 +51,8 @@ const CATEGORY_EXCLUSIONS: readonly CategoryExclusion[] = [
   // FRESCO-1244: a breast product (in Consum, a cooked deli one) is not the "pollo" a recipe asks for.
   { tokens: ['pechuga'], onlyFor: /^pollo$/ },
   // FRESCO-1098: a fresh fish or shellfish ingredient is not a tin, a jar or a prepared dish (a 111 g tin of mussels priced as 1 kg of fresh ones).
-  { tokens: ['lata', 'latas', 'conserva', 'conservas', 'escabeche', 'vizcaina', 'natural', 'ahogado', 'poke', 'ensalada'], onlyFor: /^(mejillones|almejas|berberechos|bacalao|salmon|merluza|gambas|calamares|sepia|pulpo|lubina|dorada)\b/ },
+  // FRESCO-1434: same for `magro de cerdo`, whose Consum match was a 220 g tin listed three times for 500 g of fresh pork.
+  { tokens: ['lata', 'latas', 'conserva', 'conservas', 'escabeche', 'vizcaina', 'natural', 'ahogado', 'poke', 'ensalada'], onlyFor: /^(mejillones|almejas|berberechos|bacalao|salmon|merluza|gambas|calamares|sepia|pulpo|lubina|dorada|magro de cerdo)\b/ },
   { tokens: ['kebab', 'brocheta', 'brochetas', 'rebozada', 'rebozado', 'empanada', 'empanado', 'bolonesa', 'carbonara', 'rosegones', 'jardinera', 'tarrito', 'tarritos', 'yarroz', 'empanadilla', 'empanadillas', 'burger', 'hamburguesa', 'peskitos', 'palitos', 'petalos', 'infantil', 'mickey', 'higaditos', 'sopa', 'deshidratada', 'ramen', 'harina', 'pan', 'hogaza', 'rebanado', 'tostadas'] },
 ];
 
