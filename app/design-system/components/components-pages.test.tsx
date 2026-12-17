@@ -1,22 +1,14 @@
 import { describe, expect, mock, test } from 'bun:test';
+import { notFound } from 'next/navigation';
 import { COMPONENT_APIS, EXAMPLE_SOURCES } from '@/components/design-system/generated';
 import { DesignSystemNav } from '@/components/design-system/nav';
 import { REGISTRY, registrySlugs } from '@/components/design-system/registry';
 import { renderWithProviders, screen } from '@/tests/component-render';
-import { navState, redirectMock, routerMock } from '@/tests/mocks/next-navigation';
+import '@/tests/mocks/next-navigation';
 
 // Shiki makes CodeBlock an async Server Component, which the client test renderer cannot mount.
 void mock.module('@/components/qa/code-block', () => ({
   CodeBlock: ({ code }: { code: string }) => <pre data-testid="code_block">{code}</pre>,
-}));
-// Other test files stub next/navigation globally; the real notFound throws, so pin that here.
-void mock.module('next/navigation', () => ({
-  useRouter: () => routerMock,
-  usePathname: () => navState.pathname,
-  useSearchParams: () => navState.searchParams,
-  useParams: () => ({}),
-  redirect: redirectMock,
-  notFound: () => { throw new Error('NEXT_NOT_FOUND'); },
 }));
 
 const { default: DesignSystemComponentPage, generateStaticParams } = await import('./[slug]/page');
@@ -60,7 +52,15 @@ describe('design-system component pages', () => {
   });
 
   test('the [slug] page calls notFound for an unknown slug', async () => {
-    await expect(DesignSystemComponentPage({ params: Promise.resolve({ slug: 'nope' }) })).rejects.toThrow('NEXT_NOT_FOUND');
+    // FRESCO-1433: the shared next/navigation mock is the only one in the run, so the throw the real notFound does is set here and put back.
+    const notFoundMock = notFound as unknown as ReturnType<typeof mock>;
+    notFoundMock.mockImplementation(() => { throw new Error('NEXT_NOT_FOUND'); });
+    try {
+      await expect(DesignSystemComponentPage({ params: Promise.resolve({ slug: 'nope' }) })).rejects.toThrow('NEXT_NOT_FOUND');
+    }
+    finally {
+      notFoundMock.mockImplementation(() => {});
+    }
   });
 
   test('nav links every registry component and the Foundation pages', () => {

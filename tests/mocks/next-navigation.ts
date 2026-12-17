@@ -7,7 +7,9 @@ import { mock } from 'bun:test';
  * logic test imports `next/navigation`, so nothing else is affected.
  *
  * Import for the side effect, then read `routerMock` to assert navigations
- * (call `.mockClear()` in a `beforeEach`).
+ * (call `.mockClear()` in a `beforeEach`). Never call `mock.module('next/navigation', ...)` in a test file
+ * (FRESCO-1433, `next-navigation.test.ts` fails if one does): set what `notFound` or `redirect` does with
+ * `mockImplementation` and put it back.
  */
 export const routerMock = {
   push: mock(() => {}),
