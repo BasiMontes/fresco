@@ -273,6 +273,17 @@ describe('buildConsumCatalogMatch — a refresh keeps the chosen product', () =>
     expect(codigo(conFresco['magro de cerdo']?.url)).toBe('9');
   });
 
+  // FRESCO-1435: the three published products the recipes do not ask for leave the catalog at the next refresh.
+  test.each([
+    { clave: 'esparragos trigueros', nombre: 'Esparragos Trigueros Frasco', gramos: 100, porcion: 200 },
+    { clave: 'langostinos', nombre: 'Langostinos Coc. Rodolfo', gramos: 500, porcion: 300 },
+    { clave: 'frijoles', nombre: 'Frijoles Negros Guisados Bote', gramos: 425, porcion: 300 },
+  ])('a published "$nombre" is not kept for $clave', ({ clave, nombre, gramos, porcion }) => {
+    const publicadoProducto = product('55', nombre, gramos);
+    const result = buildConsumCatalogMatch(new Map([[clave, [publicadoProducto]]]), { [clave]: { cantidad: porcion, unidad: 'g' } }, { anterior: { [clave]: publicado('55') }, fijados: {} });
+    expect(result[clave]).toBeUndefined();
+  });
+
   test('a pinned product wins over the published one and over the heuristic', () => {
     const match = buildConsumCatalogMatch(candidatos, porcion, { anterior: { espinacas: publicado('1') }, fijados: { espinacas: '3' } });
     expect(codigo(match.espinacas?.url)).toBe('3');

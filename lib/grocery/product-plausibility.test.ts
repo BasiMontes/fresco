@@ -312,3 +312,26 @@ describe('FRESCO-1434 — magro de cerdo versus the tin', () => {
     expect(esProductoPlausible('magro de cerdo en lata', 'Magro de cerdo lata')).toBe(true);
   });
 });
+
+/** FRESCO-1435 — three Consum matches that were a preserved or prepared product for an ingredient the recipes sauté or cook from plain. */
+describe('FRESCO-1435 — asparagus, prawns and beans versus the preserved product', () => {
+  test.each([
+    { ingrediente: 'esparragos trigueros', producto: 'Esparragos trigueros frasco', plausible: false },
+    { ingrediente: 'esparragos trigueros', producto: 'Espárragos trigueros en conserva', plausible: false },
+    { ingrediente: 'esparragos trigueros', producto: 'Espárragos trigueros manojo', plausible: true },
+    { ingrediente: 'esparragos trigueros', producto: 'Espárragos trigueros bandeja', plausible: true },
+    { ingrediente: 'langostinos', producto: 'Langostinos Coc. Rodolfo', plausible: false },
+    { ingrediente: 'langostinos', producto: 'Langostinos cocidos', plausible: false },
+    { ingrediente: 'langostinos', producto: 'Langostinos crudos congelados', plausible: true },
+    { ingrediente: 'frijoles', producto: 'Frijoles negros guisados bote', plausible: false },
+    { ingrediente: 'frijoles', producto: 'Frijoles negros cocidos bote', plausible: true },
+    { ingrediente: 'frijoles', producto: 'Frijoles negros paquete', plausible: true },
+  ])('$ingrediente: "$producto" plausible=$plausible', ({ ingrediente, producto, plausible }) => {
+    expect(esProductoPlausible(ingrediente, producto)).toBe(plausible);
+  });
+
+  test('another asparagus or bean ingredient is not touched by these rules', () => {
+    expect(esProductoPlausible('esparragos', 'Espárragos blancos frasco')).toBe(true);
+    expect(esProductoPlausible('garbanzos cocidos', 'Garbanzos cocidos frasco')).toBe(true);
+  });
+});
