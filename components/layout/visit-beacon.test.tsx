@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, setSystemTime, test } from 'bun:test';
 import { StrictMode } from 'react';
 import { renderWithProviders } from '@/tests/component-render';
+import { navState } from '@/tests/mocks/next-navigation';
 import { VisitBeacon } from './visit-beacon';
 
 /**
@@ -15,6 +16,7 @@ interface Call { url: string, method: string | undefined }
 let calls: Call[];
 let respondOk: boolean;
 let rejectNetwork: boolean;
+let status: number;
 const originalFetch = globalThis.fetch;
 const visibilityDescriptor = Object.getOwnPropertyDescriptor(document, 'visibilityState');
 
@@ -22,9 +24,9 @@ function setVisibility(value: DocumentVisibilityState) {
   Object.defineProperty(document, 'visibilityState', { value, configurable: true });
 }
 
+// Enough microtask turns for the fetch promise chain (then, catch, forget) to settle.
 async function flush() {
-  await Promise.resolve();
-  await Promise.resolve();
+  for (let turn = 0; turn < 8; turn += 1) { await Promise.resolve(); }
 }
 
 async function becomeVisible() {
@@ -37,12 +39,14 @@ beforeEach(() => {
   calls = [];
   respondOk = true;
   rejectNetwork = false;
+  status = 500;
+  navState.pathname = '/menu';
   setSystemTime(new Date('2026-12-17T10:00:00Z'));
   setVisibility('visible');
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     calls.push({ url: String(input), method: init?.method });
     if (rejectNetwork) { throw new TypeError('offline'); }
-    return new Response(null, { status: respondOk ? 204 : 500 });
+    return new Response(null, { status: respondOk ? 204 : status });
   }) as typeof fetch;
 });
 
@@ -114,6 +118,48 @@ describe('VisitBeacon', () => {
     await becomeVisible();
 
     expect(calls).toHaveLength(2);
+  });
+
+  // The layout that mounts the beacon stays mounted while the person moves around the app, and the proxy
+  // cannot see those navigations (Next 16 strips the App Router headers), so a route change is what reports
+  // the new notice day to a tab that has been visible since before it began.
+  test('reports the new notice day when the person navigates inside a tab that stayed visible', async () => {
+    const { rerender } = renderWithProviders(<VisitBeacon />);
+    await flush();
+    expect(calls).toHaveLength(1);
+
+    setSystemTime(new Date('2026-12-17T18:30:00Z'));
+    navState.pathname = '/calendar';
+    rerender(<VisitBeacon />);
+    await flush();
+
+    expect(calls).toHaveLength(2);
+  });
+
+  test('a navigation on the same notice day does not report again', async () => {
+    const { rerender } = renderWithProviders(<VisitBeacon />);
+    await flush();
+
+    navState.pathname = '/calendar';
+    rerender(<VisitBeacon />);
+    await flush();
+    navState.pathname = '/shopping-list';
+    rerender(<VisitBeacon />);
+    await flush();
+
+    expect(calls).toHaveLength(1);
+  });
+
+  test('an expired session (401) is not retried on every visible moment', async () => {
+    respondOk = false;
+    status = 401;
+    renderWithProviders(<VisitBeacon />);
+    await flush();
+
+    await becomeVisible();
+    await becomeVisible();
+
+    expect(calls).toHaveLength(1);
   });
 
   test('reports once under React Strict Mode, which mounts the effect twice in development', async () => {

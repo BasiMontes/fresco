@@ -11,13 +11,19 @@ import { NextRequest } from 'next/server';
 
 let session: { access_token: string } | null;
 let rpcError: { message: string } | null;
+let rpcThrows: boolean;
 let rpcCalls: string[];
 
 const client = {
   auth: { getSession: async () => ({ data: { session } }) },
   rpc: (name: string) => {
     rpcCalls.push(name);
-    return { abortSignal: async () => ({ error: rpcError }) };
+    return {
+      abortSignal: async () => {
+        if (rpcThrows) { throw new Error('aborted'); }
+        return { error: rpcError };
+      },
+    };
   },
 };
 
@@ -46,6 +52,7 @@ let warn: ReturnType<typeof spyOn>;
 beforeEach(() => {
   session = { access_token: tokenFor('user_1') };
   rpcError = null;
+  rpcThrows = false;
   rpcCalls = [];
   setSystemTime(NOW);
   warn = spyOn(console, 'warn').mockImplementation(() => undefined);
@@ -99,5 +106,20 @@ describe('POST /api/visit', () => {
 
     expect(res.status).toBe(500);
     expect(res.cookies.get('fresco_visit')).toBeUndefined();
+  });
+
+  test('a write that throws or times out answers 500 and leaves no cookie', async () => {
+    rpcThrows = true;
+    const res = await POST(req());
+
+    expect(res.status).toBe(500);
+    expect(res.cookies.get('fresco_visit')).toBeUndefined();
+  });
+
+  test('a failed write is logged with the route as its source, not the proxy', async () => {
+    rpcError = { message: 'boom' };
+    await POST(req());
+
+    expect(warn).toHaveBeenCalledWith('[/api/visit] record_visit failed', 'boom');
   });
 });

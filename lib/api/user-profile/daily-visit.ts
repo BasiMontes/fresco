@@ -87,11 +87,13 @@ export function subjectOf(accessToken: string | undefined): string | undefined {
  * set, or null when there is nothing to set: no session, already recorded, or the write failed (the next
  * page tries again). Never throws: a failed write must not break the page.
  */
-export async function recordDailyVisit({ record, userId, cookieValue, now = new Date() }: {
+export async function recordDailyVisit({ record, userId, cookieValue, now = new Date(), source = 'proxy' }: {
   record: () => PromiseLike<{ error: { message: string } | null }>
   userId: string | undefined
   cookieValue: string | undefined
   now?: Date
+  /** Who is recording, for the log line of a failed write. */
+  source?: string
 }): Promise<DailyVisitCookie | null> {
   if (!userId) {
     return null;
@@ -105,12 +107,12 @@ export async function recordDailyVisit({ record, userId, cookieValue, now = new 
   try {
     const { error } = await record();
     if (error) {
-      console.warn('[proxy] record_visit failed', error.message);
+      console.warn(`[${source}] record_visit failed`, error.message);
       return null;
     }
   }
   catch (error) {
-    console.warn('[proxy] record_visit failed', error instanceof Error ? error.message : String(error));
+    console.warn(`[${source}] record_visit failed`, error instanceof Error ? error.message : String(error));
     return null;
   }
 

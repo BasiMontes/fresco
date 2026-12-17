@@ -44,6 +44,7 @@ export async function POST(request: NextRequest) {
     record: () => supabase.rpc('record_visit').abortSignal(AbortSignal.timeout(RECORD_VISIT_TIMEOUT_MS)),
     userId,
     cookieValue,
+    source: '/api/visit',
   });
   if (!visit) {
     return NextResponse.json({ error: 'No se pudo registrar tu visita.' }, { status: 500 });
