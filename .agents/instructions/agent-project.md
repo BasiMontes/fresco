@@ -2,7 +2,7 @@
 id: project
 title: "Project instructions"
 load_when: "anything specific to this project: its own rules, conventions, exceptions and its reading of shared doctrine"
-triggers: ["bit[aá]cora", "feature[- ]?map", "git:promote", "promot(e|ion)", "promoci[oó]n", "\\bhandoff\\b", "\\brelevo\\b"]
+triggers: ["bit[aá]cora", "feature[- ]?map", "git:promote", "promot(e|ion)", "promoci[oó]n", "\\bhandoff\\b", "\\brelevo\\b", "\\bbreak-ui\\b"]
 paths: [".context/bitacora.md"]
 ---
 
@@ -62,6 +62,17 @@ Decided by the owner on 2026-11-17 after the `modern-web-guidance` skill asked f
 - Use **Baseline Newly available** features only behind feature detection, and make sure the page still works when they are missing.
 - No polyfills. If a feature cannot degrade gracefully, redesign the interaction or leave the feature out.
 - A feature that is not Baseline at all is not used in shipped UI.
+
+## `break-ui`: worst-case data skill, with the owner's conditions
+
+The `break-ui` skill (stress-tests a screen with the worst realistic data and reports each break with its fix) was adopted by the owner in FRESCO-1390 and installed in FRESCO-1431. It is a third-party skill committed as a pinned copy in `.agents/skills/break-ui/`, listed in `cli/install.ts`; `git log -- .agents/skills/break-ui` names the upstream commit it was taken from. Nothing in this section edits that copy, so an update is a reviewed diff of those two files.
+
+<!-- binds-in-section: project-owned conditions the owner set when adopting break-ui (FRESCO-1390); the skill's own SKILL.md is third-party and must stay byte-identical to its pin -->
+
+- **Never `bunx skills add` it over the repository.** Its package also ships skills we already hold (`emil-design-eng`), and the command would overwrite our copies. An update is a manual copy of `SKILL.md` and `CATALOG.md` at a named upstream commit, through a PR.
+- **The data toggle is development-only.** The "Demo data / Worst case" switch lives under a route protected by the app's own login and is never reachable in production. It enters through a PR like any other code.
+- **Local stack only, no hosted writes.** A run uses the local Supabase stack (why local is the place for authenticated checks: `.agents/skills/sprint-development/references/live-ui-validation.md` §3.6) and never writes to the hosted database. Reading a hosted row to know a real limit goes through the read-only Supabase MCP.
+- **Report first, fix on request.** The skill stops after its report; each fix worth making gets its own card (FRESCO-1390 scope rule), never a "while I'm here" edit.
 
 ## Session log: `bitacora.md`
 
