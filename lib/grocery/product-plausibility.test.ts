@@ -296,3 +296,19 @@ describe('FRESCO-1098 — fresh seafood versus tins and whole cuts', () => {
     expect(fueraDeRango).toEqual([]);
   });
 });
+
+/** FRESCO-1434 — fresh pork for a stew is not the tinned product: 3 tins of 220 g were listed for 500 g. */
+describe('FRESCO-1434 — magro de cerdo versus the tin', () => {
+  test.each([
+    { producto: 'Magro de cerdo lata', plausible: false },
+    { producto: 'Magro de cerdo en conserva', plausible: false },
+    { producto: 'Magro de cerdo bandeja', plausible: true },
+    { producto: 'Magro de cerdo en tacos', plausible: true },
+  ])('"$producto" plausible=$plausible', ({ producto, plausible }) => {
+    expect(esProductoPlausible('magro de cerdo', producto)).toBe(plausible);
+  });
+
+  test('a recipe that names the tin itself is not blocked', () => {
+    expect(esProductoPlausible('magro de cerdo en lata', 'Magro de cerdo lata')).toBe(true);
+  });
+});

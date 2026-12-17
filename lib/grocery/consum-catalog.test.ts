@@ -262,6 +262,17 @@ describe('buildConsumCatalogMatch — a refresh keeps the chosen product', () =>
     expect(codigo(match.uvas?.url)).toBe('8');
   });
 
+  // FRESCO-1434: the 220 g tin stood for 500 g of fresh pork and the list asked for three of them.
+  test('a published tin is not kept for magro de cerdo, and with no fresh product the ingredient has no price', () => {
+    const lata = product('7220700', 'Magro de Cerdo Lata', 220);
+    const sinFresco = buildConsumCatalogMatch(new Map([['magro de cerdo', [lata]]]), { 'magro de cerdo': { cantidad: 500, unidad: 'g' } }, { anterior: { 'magro de cerdo': publicado('7220700') }, fijados: {} });
+    expect(sinFresco['magro de cerdo']).toBeUndefined();
+
+    const fresco = product('9', 'Magro de Cerdo Bandeja', 500);
+    const conFresco = buildConsumCatalogMatch(new Map([['magro de cerdo', [lata, fresco]]]), { 'magro de cerdo': { cantidad: 500, unidad: 'g' } }, { anterior: { 'magro de cerdo': publicado('7220700') }, fijados: {} });
+    expect(codigo(conFresco['magro de cerdo']?.url)).toBe('9');
+  });
+
   test('a pinned product wins over the published one and over the heuristic', () => {
     const match = buildConsumCatalogMatch(candidatos, porcion, { anterior: { espinacas: publicado('1') }, fijados: { espinacas: '3' } });
     expect(codigo(match.espinacas?.url)).toBe('3');
