@@ -118,12 +118,15 @@ describe('proxy — daily visit for the Monday email', () => {
     expect(cookie?.httpOnly).toBe(true);
   });
 
-  it('an App Router navigation inside an open tab is a visit too', async () => {
+  // FRESCO-1436: Next 16 removes `rsc` before the proxy runs, so a navigation inside an open tab looks like any
+  // other fetch here and is not counted; `POST /api/visit` (VisitBeacon) records it from the page.
+  it('a navigation inside an open tab is not a visit for the proxy, whatever headers it carries', async () => {
     currentSession = sessionOf('user-1');
 
     await proxy(requestTo('/calendar', { rsc: '1', accept: '*/*' }));
+    await proxy(requestTo('/calendar', { 'sec-fetch-dest': 'empty', 'sec-fetch-mode': 'cors', 'accept': '*/*' }));
 
-    expect(rpcCalls).toEqual(['record_visit']);
+    expect(rpcCalls).toEqual([]);
   });
 
   it('what the browser fetches on its own when the push arrives is not a visit, nor are prefetches or API calls', async () => {

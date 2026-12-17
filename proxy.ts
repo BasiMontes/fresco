@@ -1,7 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse } from 'next/server';
-import { DAILY_VISIT_COOKIE, isPageVisit, RECORD_VISIT_TIMEOUT_MS, recordDailyVisit, subjectOf } from '@/lib/api/user-profile/daily-visit';
+import { DAILY_VISIT_COOKIE, dailyVisitCookieOptions, isPageVisit, RECORD_VISIT_TIMEOUT_MS, recordDailyVisit, subjectOf } from '@/lib/api/user-profile/daily-visit';
 import { isAdminUser } from '@/lib/auth/is-admin';
 import { clientEnv } from '@/lib/env';
 import { ingestRewrite } from '@/lib/posthog/ingest-proxy';
@@ -106,13 +106,7 @@ export async function proxy(request: NextRequest) {
       })
     : null;
   if (visit) {
-    response.cookies.set(visit.name, visit.value, {
-      expires: visit.expires,
-      path: '/',
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: request.nextUrl.protocol === 'https:',
-    });
+    response.cookies.set(visit.name, visit.value, dailyVisitCookieOptions(visit, request.nextUrl.protocol === 'https:'));
   }
 
   // FRESCO-840: real 404 for a signed-in non-admin on /admin/*. The page's own

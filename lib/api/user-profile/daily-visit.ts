@@ -3,6 +3,8 @@
  *
  * The proxy calls `record_visit()` (SECURITY INVOKER: it writes the row of `auth.uid()`) at most once per
  * device and notice day, and remembers it in a cookie so the other requests of that day skip the database.
+ * The proxy only sees page loads; a person who moves around an open tab is recorded by `POST /api/visit`
+ * (FRESCO-1436), which goes through the same function and the same cookie.
  * A notice day runs from 18:00 UTC to 18:00 UTC, so the Sunday push opens one; the database stores the day
  * with its own `notice_day_start`, and this copy of the rule only decides when the cookie expires. It has to
  * expire when the next notice day starts, not at midnight: otherwise a Sunday afternoon visit would hide the
@@ -18,10 +20,20 @@ export const RECORD_VISIT_TIMEOUT_MS = 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const NOTICE_DAY_START_HOUR_UTC = 18;
 
-interface DailyVisitCookie {
+export interface DailyVisitCookie {
   name: string
   value: string
   expires: Date
+}
+
+/** The attributes of the day cookie, shared by the proxy and `POST /api/visit` so both write the same one. */
+export function dailyVisitCookieOptions(visit: DailyVisitCookie, secure: boolean) {
+  return { expires: visit.expires, path: '/', httpOnly: true, sameSite: 'lax' as const, secure };
+}
+
+/** What the day cookie holds for `userId` at `at`: the account and the start of the notice day. */
+export function dailyVisitValue(userId: string, at: Date): string {
+  return `${userId}.${noticeDayStart(at).getTime()}`;
 }
 
 /** Start of the notice day that contains `at`: 18:00 UTC of that day, or of the day before when `at` is earlier. */
@@ -31,18 +43,18 @@ export function noticeDayStart(at: Date): Date {
 }
 
 /**
- * True for a page the person opened: a document navigation, or an App Router navigation inside an open tab.
- * Everything else carries the session cookie too and is not a visit: the notification icon and the service
- * worker update check that the browser fetches on its own when the Sunday push arrives, assets, API calls,
- * and link prefetches. Counting those would mark everyone who got the push as back, and nobody would get
- * the Monday email.
+ * True for a page the person opened by loading it: a document navigation. Everything else carries the session
+ * cookie too and is not a visit: the notification icon and the service worker update check that the browser
+ * fetches on its own when the Sunday push arrives, assets, API calls, and link prefetches. Counting those would
+ * mark everyone who got the push as back, and nobody would get the Monday email.
+ *
+ * FRESCO-1436: this cannot see a navigation inside an open tab. Next 16 deletes `rsc` and the prefetch headers
+ * from the request before `proxy.ts` runs, so such a navigation arrives as a plain fetch, the same as a
+ * prefetch. The page reports those itself (`VisitBeacon` -> `POST /api/visit`).
  */
 export function isPageVisit(headers: Headers): boolean {
   if (headers.has('service-worker')) {
     return false;
-  }
-  if (headers.get('rsc') === '1') {
-    return !headers.has('next-router-prefetch') && !headers.has('next-router-segment-prefetch');
   }
   const destination = headers.get('sec-fetch-dest');
   if (destination) {
@@ -75,17 +87,19 @@ export function subjectOf(accessToken: string | undefined): string | undefined {
  * set, or null when there is nothing to set: no session, already recorded, or the write failed (the next
  * page tries again). Never throws: a failed write must not break the page.
  */
-export async function recordDailyVisit({ record, userId, cookieValue, now = new Date() }: {
+export async function recordDailyVisit({ record, userId, cookieValue, now = new Date(), source = 'proxy' }: {
   record: () => PromiseLike<{ error: { message: string } | null }>
   userId: string | undefined
   cookieValue: string | undefined
   now?: Date
+  /** Who is recording, for the log line of a failed write. */
+  source?: string
 }): Promise<DailyVisitCookie | null> {
   if (!userId) {
     return null;
   }
   const dayStart = noticeDayStart(now);
-  const value = `${userId}.${dayStart.getTime()}`;
+  const value = dailyVisitValue(userId, now);
   if (cookieValue === value) {
     return null;
   }
@@ -93,12 +107,12 @@ export async function recordDailyVisit({ record, userId, cookieValue, now = new 
   try {
     const { error } = await record();
     if (error) {
-      console.warn('[proxy] record_visit failed', error.message);
+      console.warn(`[${source}] record_visit failed`, error.message);
       return null;
     }
   }
   catch (error) {
-    console.warn('[proxy] record_visit failed', error instanceof Error ? error.message : String(error));
+    console.warn(`[${source}] record_visit failed`, error instanceof Error ? error.message : String(error));
     return null;
   }
 

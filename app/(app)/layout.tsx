@@ -2,6 +2,7 @@ import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { AppShell } from '@/components/layout/app-shell';
 import { ServiceWorkerRegistrar } from '@/components/layout/service-worker-registrar';
+import { VisitBeacon } from '@/components/layout/visit-beacon';
 import { ReconsentDialog } from '@/components/legal/reconsent-dialog';
 import { FirstVisitTour } from '@/components/onboarding/first-visit-tour/first-visit-tour';
 import { getHasSeenTour, getUserNombre, getUserPlan, hasUserProfile } from '@/lib/api/user-profile';
@@ -96,6 +97,8 @@ export default async function AppGroupLayout({ children }: { children: React.Rea
     <>
       {/* FRESCO-979: offline screen for every signed-in user. */}
       <ServiceWorkerRegistrar />
+      {/* FRESCO-1436: a guest has no notice emails to hold back, so only a registered account reports. */}
+      {!user.is_anonymous && <VisitBeacon />}
       {missingConsents.length > 0 && <ReconsentDialog missing={missingConsents} />}
       {/* FRESCO-1197: first-visit tour. Mounted for every registered account so Configuración can replay it; it
           opens by itself only when `shouldAutoStartTour` says so. A guest never gets it. */}
