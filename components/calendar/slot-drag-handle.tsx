@@ -1,6 +1,8 @@
 import type { DraggableAttributes, DraggableSyntheticListeners } from '@dnd-kit/core';
 import { GripVertical } from 'lucide-react';
+import { DAY_WINDOW_CLASSES } from '@/components/calendar/day-window-classes';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 interface SlotDragHandleProps {
   listeners: DraggableSyntheticListeners
@@ -39,7 +41,12 @@ export function SlotDragHandle({ listeners, attributes, disabled }: SlotDragHand
       // FRESCO-1420: the box is 44 x 44 (the control itself, so a measurement finds 44) and the 36 px circle
       // the person sees sits inside it, at the same spot as before (`left-1 top-1` = the old `left-2 top-2`
       // minus the 4 px of the box around the circle).
-      className="group absolute left-1 top-1 size-11 cursor-grab bg-transparent active:cursor-grabbing hover:bg-transparent disabled:cursor-not-allowed"
+      // FRESCO-1430: with one day on screen the only valid drop target (the same meal on another day) is off
+      // screen, so the handle goes with the second column: the same container width that shows a second day shows it.
+      className={cn(
+        'group absolute left-1 top-1 size-11 cursor-grab bg-transparent active:cursor-grabbing hover:bg-transparent disabled:cursor-not-allowed',
+        DAY_WINDOW_CLASSES[2].hiddenBelow,
+      )}
     >
       <span className="grid size-9 place-items-center rounded-full bg-surface group-hover:bg-neutral-200">
         <GripVertical className="size-6" />
