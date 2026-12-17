@@ -27,10 +27,12 @@ describe('isPageVisit', () => {
     expect(visit({ 'sec-fetch-dest': 'iframe', 'sec-fetch-mode': 'navigate' })).toBe(false);
   });
 
-  it('an App Router navigation is a visit, its prefetches are not', () => {
-    expect(visit({ 'rsc': '1', 'sec-fetch-dest': 'empty' })).toBe(true);
-    expect(visit({ 'rsc': '1', 'next-router-prefetch': '1' })).toBe(false);
-    expect(visit({ 'rsc': '1', 'next-router-segment-prefetch': '/_tree' })).toBe(false);
+  // FRESCO-1436: Next 16 deletes `rsc` and the prefetch headers before `proxy.ts` runs, so an App Router
+  // navigation reaches the proxy as a plain fetch. It cannot be told apart from a prefetch there, and is
+  // not counted here: `POST /api/visit` (the VisitBeacon) records it from the page instead.
+  it('an App Router fetch is not a visit for the proxy, with or without the headers Next removes', () => {
+    expect(visit({ 'sec-fetch-dest': 'empty', 'sec-fetch-mode': 'cors', 'accept': '*/*' })).toBe(false);
+    expect(visit({ 'rsc': '1', 'sec-fetch-dest': 'empty' })).toBe(false);
   });
 
   it('a fetch from the page is not a visit', () => {
