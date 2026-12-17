@@ -101,6 +101,13 @@ describe('CalendarPage with a plan', () => {
     expect(screen.queryByTestId('calendar_empty_state')).toBeNull();
   });
 
+  test('the drag sentence is its own container and goes with the second column (FRESCO-1430)', async () => {
+    await renderPage();
+    const sentence = screen.getByText('Arrastra cualquier plato para reorganizar tu semana.');
+    expect(sentence).toHaveClass('@max-[464px]:hidden');
+    expect(sentence.parentElement).toHaveClass('@container');
+  });
+
   test('a free user sees the learning notice', async () => {
     await renderPage();
     expect(screen.getByTestId('learning_free_tier_notice')).toBeInTheDocument();

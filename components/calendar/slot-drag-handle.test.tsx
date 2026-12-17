@@ -1,5 +1,6 @@
 import type { DraggableAttributes } from '@dnd-kit/core';
 import { describe, expect, test } from 'bun:test';
+import { DAY_WINDOW_CLASSES } from '@/components/calendar/day-window-classes';
 import { renderWithProviders, screen } from '@/tests/component-render';
 import { SlotDragHandle } from './slot-drag-handle';
 
@@ -26,6 +27,14 @@ describe('SlotDragHandle', () => {
     const handle = screen.getByRole('button', { name: 'Arrastrar para reordenar' });
     expect(handle).toHaveClass('left-1');
     expect(handle).toHaveClass('top-1');
+  });
+
+  test('it is hidden while the container shows one day, from the same width that shows the second column (FRESCO-1430)', () => {
+    renderWithProviders(<SlotDragHandle listeners={undefined} attributes={attributes} disabled={false} />);
+
+    const handle = screen.getByRole('button', { name: 'Arrastrar para reordenar' });
+    expect(handle).toHaveClass(DAY_WINDOW_CLASSES[2].hiddenBelow);
+    expect(DAY_WINDOW_CLASSES[2].hiddenBelow).toBe('@max-[464px]:hidden');
   });
 
   test('it does not take over touch scrolling (FRESCO-170)', () => {

@@ -6,6 +6,7 @@ import { History } from 'lucide-react';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { CalendarGrid } from '@/components/calendar/calendar-grid';
+import { DAY_WINDOW_CLASSES } from '@/components/calendar/day-window-classes';
 import { DeleteWeekButton } from '@/components/calendar/delete-week-button';
 import { GenerateWeekButton } from '@/components/calendar/generate-week-button';
 import { LearningBridgeCard, LearningBridgeReopenLink } from '@/components/calendar/learning-bridge-card';
@@ -170,8 +171,13 @@ export default async function CalendarPage({
             <DeleteWeekButton mealPlanId={plan.mealPlanId} platos={platosPlanificados} />
           </div>
         </div>
-        <p className="mt-1 text-body-md text-tertiary">
-          Arrastra cualquier plato para reorganizar tu semana.
+        {/*
+          FRESCO-1430: the sentence promises a drag that needs a second day to land on. This paragraph is its own
+          container (inline size only) as wide as the grid, so the same two-day width that shows a second column
+          (`DAY_WINDOW_CLASSES[2]`) shows the sentence, and the first paint is already the final one.
+        */}
+        <p className="@container mt-1 text-body-md text-tertiary">
+          <span className={DAY_WINDOW_CLASSES[2].hiddenBelow}>Arrastra cualquier plato para reorganizar tu semana.</span>
           {learningBridgeEligible && learningBridgeDismissed && (
             <>
               {' '}

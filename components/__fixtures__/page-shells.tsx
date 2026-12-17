@@ -1,6 +1,7 @@
 import { History } from 'lucide-react';
 import Link from 'next/link';
 import { CalendarGrid } from '@/components/calendar/calendar-grid';
+import { DAY_WINDOW_CLASSES } from '@/components/calendar/day-window-classes';
 import { DeleteWeekButton } from '@/components/calendar/delete-week-button';
 import { WeekNavigation } from '@/components/calendar/week-navigation';
 import { AvailableRecipesCard } from '@/components/menu/available-recipes-card';
@@ -105,7 +106,9 @@ export function CalendarPageFixture() {
             <DeleteWeekButton mealPlanId="fixture-meal-plan" platos={21} />
           </div>
         </div>
-        <p className="mt-1 text-body-md text-tertiary">Arrastra cualquier plato para reorganizar tu semana.</p>
+        <p className="@container mt-1 text-body-md text-tertiary">
+          <span className={DAY_WINDOW_CLASSES[2].hiddenBelow}>Arrastra cualquier plato para reorganizar tu semana.</span>
+        </p>
         <Link
           href="/historial"
           className="-my-1.5 mt-1 inline-flex items-center gap-1 py-1.5 text-body-sm text-primary hover:underline"
