@@ -45,52 +45,57 @@ const LEARNS = {
 // to save bytes (`next/image` never upscales and the capture is 1040px wide).
 const MENU_CAPTURE = {
   src: '/brand/menu-example-clay.webp',
-  width: 1040,
-  height: 780,
+  width: 1058,
+  height: 704,
   alt: 'Captura de la pantalla de menú de Fresco con una comida y una cena: merluza al horno con patatas y ensalada César con pollo, cada una con su tiempo y etiqueta',
 } as const;
 
 export function HowItWorks() {
   return (
-    <section id="como-funciona" className="mx-auto max-w-5xl px-4 py-16 md:px-8 md:py-24">
-      <h2 className="mb-2 text-h2 text-text">Un domingo sin agobios.</h2>
-      <p className="max-w-lg text-body-md text-tertiary">
-        Menos de 2 minutos la primera vez. 30 segundos cada semana siguiente.
-      </p>
-      <div className="mt-12 grid gap-12 min-[900px]:grid-cols-[7fr_5fr] min-[900px]:items-start min-[900px]:gap-16">
-        <div>
-          {/* FRESCO-1450: the three steps arrive in order; the learning card is a fourth beat, after them. */}
-          <Reveal stagger>
-            <ol className="border-b border-border">
-              {STEPS.map((step, index) => (
-                <li key={step.title} {...staggerItem(index)} className="border-t border-border py-6">
-                  <h3 className="text-h3 text-text">{step.title}</h3>
-                  <p className="mt-2 max-w-md text-body-md text-tertiary">{step.description}</p>
-                </li>
-              ))}
-            </ol>
-            <Card variant="insight" {...staggerItem(STEPS.length)} className="mt-6 rounded-md p-6">
-              <h3 className="text-h3">{LEARNS.title}</h3>
-              <p className="mt-2 max-w-md text-body-md">{LEARNS.description}</p>
-            </Card>
-          </Reveal>
+    // FRESCO-1452: a soft `accent-100` band between the dark video and the dark pain section (mockup `landing-depth`).
+    <section id="como-funciona" className="border-y border-border bg-accent-100">
+      <div className="mx-auto max-w-5xl px-4 py-16 md:px-8 md:py-24">
+        <h2 className="mb-2 text-h2 text-text">Un domingo sin agobios.</h2>
+        <p className="max-w-lg text-body-md text-tertiary">
+          Menos de 2 minutos la primera vez. 30 segundos cada semana siguiente.
+        </p>
+        <div className="mt-12 grid gap-12 min-[900px]:grid-cols-[7fr_5fr] min-[900px]:items-start min-[900px]:gap-16">
+          <div>
+            {/* FRESCO-1450: the three steps arrive in order; the learning card is a fourth beat, after them. */}
+            <Reveal stagger>
+              <ol className="border-b border-border">
+                {STEPS.map((step, index) => (
+                  <li key={step.title} {...staggerItem(index)} className="border-t border-border py-6">
+                    <h3 className="text-h3 text-text">{step.title}</h3>
+                    <p className="mt-2 max-w-md text-body-md text-tertiary">{step.description}</p>
+                  </li>
+                ))}
+              </ol>
+              {/* FRESCO-1452: on the `accent-100` band the `insight` fill would disappear, so the learning card is a
+                raised card with a hairline (spec 4.1 "Depth"). */}
+              <Card {...staggerItem(STEPS.length)} className="mt-6 rounded-md p-6">
+                <h3 className="text-h3">{LEARNS.title}</h3>
+                <p className="mt-2 max-w-md text-body-md">{LEARNS.description}</p>
+              </Card>
+            </Reveal>
+          </div>
+          <figure className="min-[900px]:sticky min-[900px]:top-24">
+            {/* FRESCO-1450: `Reveal` sits inside the figure so the sticky element itself is not wrapped. */}
+            <Reveal>
+              <Image
+                src={MENU_CAPTURE.src}
+                alt={MENU_CAPTURE.alt}
+                width={MENU_CAPTURE.width}
+                height={MENU_CAPTURE.height}
+                sizes="(max-width: 767px) calc(100vw - 35.2px), (max-width: 899px) calc(100vw - 70.4px), 368px"
+                className="h-auto w-full rounded-sm border border-border"
+              />
+              <figcaption className="mt-2 text-body-sm text-tertiary">
+                Menú de ejemplo, tal como lo ves en Fresco.
+              </figcaption>
+            </Reveal>
+          </figure>
         </div>
-        <figure className="min-[900px]:sticky min-[900px]:top-24">
-          {/* FRESCO-1450: `Reveal` sits inside the figure so the sticky element itself is not wrapped. */}
-          <Reveal>
-            <Image
-              src={MENU_CAPTURE.src}
-              alt={MENU_CAPTURE.alt}
-              width={MENU_CAPTURE.width}
-              height={MENU_CAPTURE.height}
-              sizes="(max-width: 767px) calc(100vw - 35.2px), (max-width: 899px) calc(100vw - 70.4px), 368px"
-              className="h-auto w-full rounded-sm border border-border"
-            />
-            <figcaption className="mt-2 text-body-sm text-tertiary">
-              Menú de ejemplo, tal como lo ves en Fresco.
-            </figcaption>
-          </Reveal>
-        </figure>
       </div>
     </section>
   );

@@ -37,46 +37,51 @@ const TRANSCRIPT_SCENES = [
  */
 export function BrandVideo() {
   return (
-    <section className="mx-auto max-w-5xl px-4 py-16 md:px-8">
-      <video
-        className="aspect-video w-full rounded-sm border border-border bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-        controls
-        playsInline
-        preload="none"
-        poster="/video/fresco-brand-poster.webp"
-        aria-label="Vídeo de presentación de Fresco"
-      >
-        <source src="/video/fresco-brand.mp4" type="video/mp4" />
-        <track kind="captions" src="/video/fresco-brand.es.vtt" srcLang="es" label="Español" />
-      </video>
-      <details className="group mt-4 border-b border-border">
-        <summary className="flex min-h-[44px] cursor-pointer list-none items-start justify-between gap-4 rounded-sm py-2 text-label text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden">
-          Transcripción del vídeo
-          <PlusMark className="transition-transform group-open:rotate-45 group-open:text-primary" />
-        </summary>
-        <div className="pb-4 text-body-sm text-tertiary">
-          <p>El vídeo dura 21 segundos, no tiene voz y lleva música instrumental. Esto es lo que muestra, en orden:</p>
-          <ol className="mt-3 list-decimal space-y-2 pl-5">
-            {TRANSCRIPT_SCENES.map(scene => (
-              <li key={scene}>{scene}</li>
-            ))}
-          </ol>
-          <p className="mt-3">
-            Música: &quot;I Got a Stick Arr Bryan Teoh&quot; Kevin MacLeod (incompetech.com)
-            {' '}
-            Licensed under Creative Commons: By Attribution 4.0 License (
-            <a
-              href="https://creativecommons.org/licenses/by/4.0/"
-              className="text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              creativecommons.org/licenses/by/4.0
-            </a>
-            ).
-          </p>
-        </div>
-      </details>
+    // FRESCO-1452: the video sits on a `primary` band, so the page alternates dark and light instead of two creams
+    // in a row (mockup `landing-depth`, spec 4.1 "Depth"). Hairlines use the accent ramp, as in `PainPoints`: on
+    // `primary` the `border` token would be invisible. The focus ring flips to `background` for the same reason.
+    <section className="bg-primary">
+      <div className="mx-auto max-w-5xl px-4 py-16 md:px-8">
+        <video
+          className="aspect-video w-full rounded-sm border border-accent-400 bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+          controls
+          playsInline
+          preload="none"
+          poster="/video/fresco-brand-poster.webp"
+          aria-label="Vídeo de presentación de Fresco"
+        >
+          <source src="/video/fresco-brand.mp4" type="video/mp4" />
+          <track kind="captions" src="/video/fresco-brand.es.vtt" srcLang="es" label="Español" />
+        </video>
+        <details className="group mt-4 border-b border-accent-400">
+          <summary className="flex min-h-[44px] cursor-pointer list-none items-start justify-between gap-4 rounded-sm py-2 text-label text-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background focus-visible:ring-offset-2 focus-visible:ring-offset-primary [&::-webkit-details-marker]:hidden">
+            Transcripción del vídeo
+            <PlusMark className="transition-transform group-open:rotate-45" />
+          </summary>
+          <div className="pb-4 text-body-sm text-accent-200">
+            <p>El vídeo dura 21 segundos, no tiene voz y lleva música instrumental. Esto es lo que muestra, en orden:</p>
+            <ol className="mt-3 list-decimal space-y-2 pl-5">
+              {TRANSCRIPT_SCENES.map(scene => (
+                <li key={scene}>{scene}</li>
+              ))}
+            </ol>
+            <p className="mt-3">
+              Música: &quot;I Got a Stick Arr Bryan Teoh&quot; Kevin MacLeod (incompetech.com)
+              {' '}
+              Licensed under Creative Commons: By Attribution 4.0 License (
+              <a
+                href="https://creativecommons.org/licenses/by/4.0/"
+                className="text-background underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                creativecommons.org/licenses/by/4.0
+              </a>
+              ).
+            </p>
+          </div>
+        </details>
+      </div>
     </section>
   );
 }
