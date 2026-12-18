@@ -23,9 +23,12 @@ export function PainPoints() {
   return (
     <section className="border-y border-border bg-primary">
       <div className="mx-auto max-w-5xl px-4 py-16 md:px-8 md:py-24">
-        <h2 className="text-h2 tracking-tight text-background">
-          ¿Cuántas veces has acabado comiendo lo que sea?
-        </h2>
+        {/* FRESCO-1452: the title enters before its rows. */}
+        <Reveal>
+          <h2 className="text-h2 tracking-tight text-background">
+            ¿Cuántas veces has acabado comiendo lo que sea?
+          </h2>
+        </Reveal>
         {/* FRESCO-1450: the three moments arrive in the order they happen in a week, not as one block. */}
         <Reveal stagger>
           <ul className="mt-12 border-b border-accent-400">

@@ -55,10 +55,13 @@ export function HowItWorks() {
     // FRESCO-1452: a soft `accent-100` band between the dark video and the dark pain section (mockup `landing-depth`).
     <section id="como-funciona" className="border-y border-border bg-accent-100">
       <div className="mx-auto max-w-5xl px-4 py-16 md:px-8 md:py-24">
-        <h2 className="mb-2 text-h2 text-text">Un domingo sin agobios.</h2>
-        <p className="max-w-lg text-body-md text-tertiary">
-          Menos de 2 minutos la primera vez. 30 segundos cada semana siguiente.
-        </p>
+        {/* FRESCO-1452: the title and its lead enter together, before the steps. */}
+        <Reveal>
+          <h2 className="mb-2 text-h2 text-text">Un domingo sin agobios.</h2>
+          <p className="max-w-lg text-body-md text-tertiary">
+            Menos de 2 minutos la primera vez. 30 segundos cada semana siguiente.
+          </p>
+        </Reveal>
         <div className="mt-12 grid gap-12 min-[900px]:grid-cols-[7fr_5fr] min-[900px]:items-start min-[900px]:gap-16">
           <div>
             {/* FRESCO-1450: the three steps arrive in order; the learning card is a fourth beat, after them. */}

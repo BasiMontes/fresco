@@ -51,7 +51,10 @@ export function Pricing({ prices }: { prices: ProPrices | null }) {
   return (
     <section id="pricing" className="bg-primary">
       <div className="mx-auto max-w-5xl px-4 py-16 md:px-8 md:py-24">
-        <h2 className="mb-12 text-h2 text-background">Sin letra pequeña. Sin trampa.</h2>
+        {/* FRESCO-1452: the title enters before the plans. */}
+        <Reveal>
+          <h2 className="mb-12 text-h2 text-background">Sin letra pequeña. Sin trampa.</h2>
+        </Reveal>
         {/* FRESCO-1134: the Pro plan is the wide column (5fr / 7fr), not a second equal tower. */}
         {/* FRESCO-1450: Free settles in, then Pro, so the eye reads the plans in the order they are offered. */}
         <Reveal stagger>

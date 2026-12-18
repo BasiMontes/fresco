@@ -615,6 +615,9 @@
     --raw-color-border: color-mix(in srgb, #201e1d 16%, transparent);
     --raw-color-neutral-200: #f0e8d8;
     --raw-color-accent-200: #bfcfbd;
+    /* FRESCO-1452: the footer wordmark is `accent-700` on `primary`; the ramp flips in dark mode (#63b85e), which
+       would turn the tone-on-tone mark into a bright one. The sidebar does not use this token. */
+    --raw-color-accent-700: #052d05;
   }
 }
 
@@ -1452,6 +1455,66 @@
     [data-reveal],
     [data-reveal][data-reveal-stagger] [data-stagger-item] {
       opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
+
+  /*
+   * FRESCO-1452 (mockup `landing-depth`): two pieces that are drawn, not just settled in.
+   *
+   * `.timeline-line` is the line of the Pro timeline (`LearnsPro`): vertical on a phone, horizontal from `md`. It is
+   * a pseudo-element instead of a border so it can be scaled; with no motion, or in print, it is simply there.
+   * Under `no-preference` it grows from its start when the block reaches the viewport (`[data-revealed]` on the
+   * `Reveal` around it), and the four nodes follow through the usual stagger.
+   *
+   * `.footer-wordmark` is the brand wordmark behind the footer links: the SVG asset used as a mask over a flat
+   * `accent-700` (pinned light in `[data-brand-ground]`), cropped to the 420:112 box that holds the letters.
+   */
+  .timeline-line {
+    position: relative;
+  }
+  .timeline-line::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--color-neutral-500);
+    transform-origin: top;
+  }
+  @media (min-width: 768px) {
+    .timeline-line::before {
+      right: 0;
+      bottom: auto;
+      width: auto;
+      height: 1px;
+      transform-origin: left;
+    }
+  }
+  .footer-wordmark {
+    aspect-ratio: 420 / 112;
+    background-color: var(--color-accent-700);
+    -webkit-mask: url('/brand/logo-negativo.svg') top / 100% auto no-repeat;
+    mask: url('/brand/logo-negativo.svg') top / 100% auto no-repeat;
+  }
+  /* `[data-reveal]` only exists after mount, so the server-rendered line, and a client without JS, is fully drawn. */
+  @media (prefers-reduced-motion: no-preference) {
+    .timeline-line::before {
+      transition: transform var(--duration-slow) var(--ease-smooth-out);
+    }
+    [data-reveal]:not([data-revealed]) .timeline-line::before {
+      transform: scaleY(0);
+    }
+    @media (min-width: 768px) {
+      [data-reveal]:not([data-revealed]) .timeline-line::before {
+        transform: scaleX(0);
+      }
+    }
+  }
+  @media print {
+    .timeline-line::before {
       transform: none;
       transition: none;
     }
