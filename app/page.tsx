@@ -56,8 +56,10 @@ export default async function GuestLandingPage() {
             reveal of FRESCO-446 is gone. FRESCO-1450 brought back entries
             only where they follow the content: the Pro timeline nodes
             (`LearnsPro`), the pain points, the steps and the two plans in
-            order (`Reveal stagger`), plus the menu capture and the closing
-            that settle once. No uniform fade on every section; all of it
+            order (`Reveal stagger`), plus the menu capture that settles once.
+            FRESCO-1452 (mockup `landing-depth`) adds the section titles, the
+            FAQ rows, the line of the Pro timeline and the closing piece by
+            piece, all with the same `Reveal`. No uniform fade on every section; all of it
             is disabled under prefers-reduced-motion. */}
         <Hero />
         <BrandVideo />

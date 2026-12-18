@@ -1,8 +1,8 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useCookieConsent } from '@/components/legal/cookie-consent-context';
+import { Reveal } from '@/components/ui/reveal';
 
 // FRESCO-493: real hrefs to the indexable `/legal/*` + `/sobre-nosotros`
 // routes — these used to be `onClick` triggers for `LegalModal` with no
@@ -31,16 +31,20 @@ export function SiteFooter() {
   const { openSettings } = useCookieConsent();
 
   return (
-    <footer data-brand-ground className="bg-primary px-4 py-10 md:px-8">
-      <div className="mx-auto max-w-5xl">
-        <div className="flex flex-wrap items-center justify-between gap-5">
-          {/*
-            The white "negativo" mark is a static asset, not a themed text
-            color — it reads correctly on `bg-primary` in both light and dark
-            mode without depending on a `light-dark()` token pairing.
-          */}
-          <Image src="/brand/logo-negativo.svg" alt="Fresco" width={100} height={30} />
-          <div className="flex flex-wrap gap-5">
+    <footer data-brand-ground className="overflow-clip bg-primary">
+      {/*
+        FRESCO-1452: the wordmark closes the page. It is the background of the footer, tone on tone (`accent-700` on
+        `primary`, pinned in `[data-brand-ground]` so dark mode keeps it dark), and the links and the copyright sit in
+        front of it. From `md` it shares one grid cell with the links, so it sets the height of the footer unless the links need
+        more room (larger text); below `md` it sits behind the stacked links. It is decoration (`aria-hidden`); the brand name stays in the copyright line. It replaces the
+        small logo that used to sit beside the links.
+      */}
+      <div className="relative mx-auto max-w-5xl px-4 pt-8 md:grid md:px-8">
+        <Reveal className="absolute inset-x-0 bottom-0 md:static md:col-start-1 md:row-start-1">
+          <div aria-hidden="true" className="footer-wordmark" />
+        </Reveal>
+        <div className="relative z-10 flex flex-col justify-between gap-6 pb-4 md:col-start-1 md:row-start-1">
+          <div className="flex flex-wrap gap-x-6">
             {FOOTER_LINKS.map(({ label, href }) => (
               <Link
                 key={label}
@@ -60,20 +64,20 @@ export function SiteFooter() {
               Configurar cookies
             </button>
           </div>
+          {/*
+            FRESCO-445: was `text-accent-500` (#0F4E0E) on `bg-primary`
+            (#0F4E0E) — a 1:1 contrast, the copyright line rendered invisible.
+            `text-accent-200` matches the legal-links treatment right above and
+            clears AA (~6:1); FRESCO-478 bumped this line to text-body-sm (13px).
+          */}
+          <p className="text-body-sm text-accent-200">
+            ©
+            {' '}
+            {new Date().getFullYear()}
+            {' '}
+            Fresco · Hecho con cariño (y muchas lentejas)
+          </p>
         </div>
-        {/*
-          FRESCO-445: was `text-accent-500` (#0F4E0E) on `bg-primary`
-          (#0F4E0E) — a 1:1 contrast, the copyright line rendered invisible.
-          `text-accent-200` matches the legal-links treatment right above and
-          clears AA (~6:1); FRESCO-478 bumped this line to text-body-sm (13px).
-        */}
-        <p className="mt-5 border-t border-accent-600 pt-5 text-body-sm text-accent-200">
-          ©
-          {' '}
-          {new Date().getFullYear()}
-          {' '}
-          Fresco · Hecho con cariño (y muchas lentejas)
-        </p>
       </div>
     </footer>
   );

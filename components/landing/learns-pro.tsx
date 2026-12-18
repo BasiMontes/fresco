@@ -1,5 +1,6 @@
 import { Card } from '@/components/ui/card';
 import { Reveal } from '@/components/ui/reveal';
+import { staggerItem } from '@/components/ui/stagger-item';
 import { cn } from '@/lib/utils';
 
 // FRESCO-791: every line below is a claim the Pro engine really backs;
@@ -37,31 +38,35 @@ export const TIMELINE = [
 /**
  * FRESCO-1134: a timeline, because the weeks are a real sequence, instead of four equal cards.
  * One line with four nodes from `md` up, a vertical line below it. Only the nodes settle in
- * (`Reveal`, disabled under prefers-reduced-motion); the page-wide reveal is gone. The Semana 8+
+ * (`Reveal`, disabled under prefers-reduced-motion); the page-wide reveal is gone. FRESCO-1452: the line
+ * itself draws first (`.timeline-line`, globals.css) and the nodes follow in order (`Reveal stagger`). The Semana 8+
  * node keeps the `insight` card: it is the "Fresco explains what it learned" moment.
  */
 export function LearnsPro() {
   return (
     <section className="border-y border-border bg-surface">
       <div className="mx-auto max-w-5xl px-4 py-16 md:px-8 md:py-24">
-        <span className="mb-4 inline-block rounded-full bg-accent-100 px-3 py-1 text-h6 uppercase text-primary">
-          Solo en Pro
-        </span>
-        <h2 className="mb-2 text-h2 text-text">Aprende de lo que cocinas.</h2>
-        <p className="max-w-lg text-body-md text-tertiary">
-          Fresco usa lo que marcas como cocinado o descartado para afinar tus menús.
-        </p>
-        <ol className="mt-12 border-l border-neutral-500 pl-[26px] md:grid md:grid-cols-4 md:gap-6 md:border-l-0 md:border-t md:pl-0">
-          {TIMELINE.map(item => (
-            <li key={item.week} className="relative pb-8 last:pb-0 md:pb-0 md:pt-6">
-              <span
-                aria-hidden="true"
-                className={cn(
-                  'absolute -left-[32px] top-[6px] size-[11px] rounded-full border-2 border-primary md:-top-[6px] md:left-0',
-                  item.highlighted ? 'bg-primary' : 'bg-surface',
-                )}
-              />
-              <Reveal>
+        {/* FRESCO-1452: the title block enters first, then the line draws and the nodes follow in order. */}
+        <Reveal>
+          <span className="mb-4 inline-block rounded-full bg-accent-100 px-3 py-1 text-h6 uppercase text-primary">
+            Solo en Pro
+          </span>
+          <h2 className="mb-2 text-h2 text-text">Aprende de lo que cocinas.</h2>
+          <p className="max-w-lg text-body-md text-tertiary">
+            Fresco usa lo que marcas como cocinado o descartado para afinar tus menús.
+          </p>
+        </Reveal>
+        <Reveal stagger>
+          <ol className="timeline-line mt-12 pl-[26px] md:grid md:grid-cols-4 md:gap-6 md:pl-0">
+            {TIMELINE.map((item, index) => (
+              <li key={item.week} {...staggerItem(index)} className="relative pb-8 last:pb-0 md:pb-0 md:pt-6">
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'absolute -left-[31px] top-[6px] size-[11px] rounded-full border-2 border-primary md:-top-[5px] md:left-0',
+                    item.highlighted ? 'bg-primary' : 'bg-surface',
+                  )}
+                />
                 {item.highlighted
                   ? (
                       <Card variant="insight" className="rounded-md p-4">
@@ -69,10 +74,10 @@ export function LearnsPro() {
                       </Card>
                     )
                   : <TimelineEntry item={item} />}
-              </Reveal>
-            </li>
-          ))}
-        </ol>
+              </li>
+            ))}
+          </ol>
+        </Reveal>
       </div>
     </section>
   );

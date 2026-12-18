@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { renderWithProviders, screen, setupUser } from '@/tests/component-render';
 import { Faq } from './faq';
+import { FAQS } from './faq-data';
 
 /**
  * FRESCO-409 — the landing FAQ is a single-open accordion: opening one
@@ -57,5 +58,29 @@ describe('Faq', () => {
 
     expect(screen.queryByText(/El plan Free es gratis para siempre/)).toBeNull();
     expect(button).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('FRESCO-1452: two independent columns that keep the reading order', () => {
+    renderWithProviders(<Faq />);
+
+    // DOM order is focus order: reading the buttons top to bottom, left column then right column, gives the
+    // questions as they are written, so a keyboard user never jumps between columns.
+    const buttons = screen.getAllByRole('button');
+    expect(buttons.map(button => button.textContent)).toEqual(FAQS.map(faq => faq.question));
+
+    expect(document.querySelectorAll('#faq [data-reveal-stagger]')).toHaveLength(2);
+  });
+
+  test('FRESCO-1452: opening an answer keeps ids and aria-controls paired across columns', async () => {
+    const user = setupUser();
+    renderWithProviders(<Faq />);
+    const lastQuestion = FAQS[FAQS.length - 1].question;
+    const button = screen.getByRole('button', { name: lastQuestion });
+
+    await user.click(button);
+
+    const id = button.getAttribute('aria-controls');
+    expect(id).toBe(`faq-answer-${FAQS.length - 1}`);
+    expect(document.getElementById(id!)).toBeInTheDocument();
   });
 });
