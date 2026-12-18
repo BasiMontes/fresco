@@ -106,9 +106,23 @@ The email quota is editable because custom SMTP is on. Its real ceiling is Gmail
 
 **Watching it.** `otp_failed` now also fires when a send is refused by a rate limit, with `reason: over_email_send_rate_limit` and `stage: send | resend`. A PostHog alert on that count (hourly, any value above 0) emails the owner. Before this change only a failed verification fired `otp_failed`, so the alert could not have triggered.
 
+## Update 2026-12-18 (FRESCO-1444): the notice emails share the same Gmail account
+
+> Added, not an amendment: the decision above stands. It was written for the sign-up code; this records that the same account now also carries the notice emails, and what watches the shared volume.
+
+**What changed.** Epic FRESCO-1389 (event notices, 2026-12) made the Gmail account of Fresco the sender of three notice emails as well: the Monday plan (`app/api/cron/monday-plan-email`, FRESCO-1393), the inactive-user one (`app/api/cron/inactive-user-email`, FRESCO-1394) and the shopping-list one (`app/api/cron/shopping-list-email`, FRESCO-1397). The subscription confirmation and the waitlist mail in `lib/email/resend.ts` already went through `sendViaGmailSmtp` too. So the sign-up code, the Auth emails, the subscription confirmation and the three notices all draw on one Gmail sender, until the domain of FRESCO-886 exists. The epic recorded the choice in its description ("Remitente: la cuenta Gmail de Fresco (unos 500 envíos al día, según Google) hasta que se compre el dominio"); this update is where an ADR reader finds it.
+
+**What limits the notices today.** `claim_notice_email` allows at most one notice email per recipient in 7 notice days, and `lib/email/notice-email-pass.ts` stops and reports once when Gmail rejects every send (failures counted by kind, never one event per person). Nothing in the code caps the notices of one day or keeps a share of the day for the sign-up code. Apart from the 60-second `maxDuration` of each cron route, no count caps a pass: it sends to the eligible recipients of that run, so on a notice day the volume is the number of eligible recipients, not that number divided by 7.
+
+**Decision (owner, 2026-12-18): keep it as it is and watch it; no daily ceiling yet.** The audit finding (FRESCO-1444, audit 15 F7) is INFO because audit 15 recorded a single registered account on 2026-12-17, so a pass cannot come near the figure Google gives. A ceiling that reserves part of the day for Auth is code in a mail path with no user who needs it. It is built when the trigger below fires, and a test then has to prove that the notice pass stops before using the share reserved for Auth.
+
+The figure of about 500 a day is the one Google gives and the epic cites; it is not read from the account and it is not in the Auth panel, so it is a reference to check, not a measured limit.
+
 ## Reopen triggers
 
 Revisit this decision — write the follow-up ADR — when **any** of:
+
+- **Notice volume (FRESCO-1444).** The recipients eligible for a notice email in one pass reach **about half of the daily figure of the Gmail account (about 250)**; or a notice pass reports Gmail rejections; or `otp_failed` fires with `over_email_send_rate_limit` on a day a pass ran. The follow-up is a daily ceiling in `lib/email/notice-email-pass.ts` that reserves a share for Auth, or the domain of FRESCO-886 with an authenticated provider, whichever comes first.
 
 - `otp_verified` / `otp_sent` drops **below 80%** over a rolling window of
   ≥ 50 real (non-test) `otp_sent` events.
