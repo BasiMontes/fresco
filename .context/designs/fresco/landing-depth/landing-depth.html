@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fresco | Landing con profundidad (mockup FRESCO-1452)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+/* Frozen tokens, copied from DESIGN.md v2. The ONLY value outside the contract is --display-xl (divergence to ratify). */
+:root {
+  --primary:#0F4E0E; --primary-hover:#0A3E09; --secondary:#DF8C26;
+  --tertiary:#6F5F43; --background:#FAF3E3; --surface:#F1E3C6; --raised:#FBF6EC;
+  --text:#201E1D; --border:color-mix(in srgb,#201E1D 16%,transparent);
+  --accent-100:#E1E8E0; --accent-200:#BFCFBD; --accent-600:#0A3E09; --accent-700:#052D05; --accent-800:#031F03;
+  --accent-2-700:#8A5513; --neutral-500:#A39372;
+  --on-dark-border:color-mix(in srgb,#FAF3E3 22%,transparent);
+  --r-sm:6px; --r-md:12px; --r-image:16px; --r-card:20px; --r-full:999px;
+  --s-1:4.4px; --s-2:8.8px; --s-3:13.2px; --s-4:17.6px; --s-6:26.4px; --s-8:35.2px; --s-12:52.8px; --s-16:70.4px; --s-24:105.6px;
+  --ease-out:cubic-bezier(0.23,1,0.32,1); --quick:150ms; --fast:250ms; --medium:350ms;
+  --display:'Young Serif',Georgia,serif; --sans:'Figtree',system-ui,sans-serif;
+  /* PROPOSED token, not in DESIGN.md: hero-only display size. Scale contrast is the cheapest cure for a flat page. */
+  --display-xl:clamp(52px,11vw,112px);
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--background);color:var(--text);font:400 15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+img,video,svg{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--primary);outline-offset:3px;border-radius:var(--r-sm)}
+.dark :focus-visible{outline-color:var(--background)}
+.wrap{max-width:1024px;margin:0 auto;padding:0 16px}
+@media(min-width:768px){.wrap{padding:0 32px}}
+h1,h2{font-family:var(--display);font-weight:400;text-wrap:balance}
+h1{font-size:44px;line-height:1.04;letter-spacing:-.025em}
+h2{font-size:clamp(28px,4vw,32px);line-height:1.08;letter-spacing:-.02em}
+h3{font:600 18px/1.3 var(--sans);letter-spacing:-.005em}
+.lead{max-width:34rem;color:var(--tertiary)}
+.section{padding-block:var(--s-16)}
+@media(min-width:768px){.section{padding-block:var(--s-24)}}
+
+/* Buttons: pills, 44px target, 150ms press feedback */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 var(--s-6);border-radius:var(--r-full);border:1px solid transparent;font:600 14px/1.2 var(--sans);text-decoration:none;cursor:pointer;transition:background-color var(--quick) var(--ease-out),transform var(--quick) var(--ease-out)}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--primary);color:var(--background)}
+.btn-primary:hover{background:var(--primary-hover)}
+.btn-action{background:var(--secondary);color:var(--text)}
+.btn-action:hover{background:#c97c1f}
+.btn-secondary{border-color:var(--border);color:var(--text);background:transparent}
+.btn-ghost{color:var(--primary)}
+.btn-sm{padding:0 var(--s-4)}
+
+/* Nav (unchanged) */
+header{position:sticky;top:0;z-index:20;background:var(--background);border-bottom:1px solid var(--border)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:var(--s-4);padding:var(--s-3) 0}
+.nav nav{display:none;gap:var(--s-8)}
+.nav nav a{display:inline-flex;min-height:44px;align-items:center;color:var(--tertiary);font:600 14px var(--sans);text-decoration:none}
+.nav nav a:hover{color:var(--text)}
+.nav-actions{display:flex;align-items:center;gap:var(--s-2)}
+.nav-actions .ghost-login{display:none}
+.burger{min-width:44px;min-height:44px;border:1px solid var(--border);border-radius:var(--r-sm);background:transparent;display:grid;place-content:center;gap:5px;cursor:pointer}
+.burger span{display:block;width:18px;height:2px;background:var(--text);border-radius:2px}
+@media(min-width:640px){.nav-actions .ghost-login{display:inline-flex}}
+@media(min-width:1024px){.nav nav{display:flex}.burger{display:none}}
+
+/* ============ PIECE 1: hero scale, overlap and parallax ============ */
+.hero{overflow:clip;padding-block:var(--s-12) var(--s-16)}
+.hero-grid{display:grid;gap:var(--s-8)}
+.hero-copy{position:relative;z-index:2}
+.hero h1{font-size:var(--display-xl);line-height:.98;letter-spacing:-.03em}
+.hero h1 em{font-style:normal;color:var(--accent-2-700)}
+.hero .what{margin-top:var(--s-6);max-width:28rem;font-weight:600}
+.hero .pain{margin-top:var(--s-4);max-width:28rem;color:var(--tertiary)}
+.hero .pain strong{color:var(--text);font-weight:600}
+.hero-cta{margin-top:var(--s-8);display:flex;flex-direction:column;gap:var(--s-3);max-width:24rem}
+.h1-wrap{position:relative;font-size:var(--display-xl)}
+.hero-photos{display:flex;gap:var(--s-3);height:420px;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 8%,#000 92%,transparent)}
+.hero-photos .col{display:flex;flex-direction:column;gap:var(--s-3)}
+.hero-photos .col:first-child{width:54%}.hero-photos .col:last-child{width:46%;padding-top:var(--s-12)}
+.hero-photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--r-sm)}
+@media(min-width:768px){
+  .hero{padding-block:var(--s-16) var(--s-24)}
+  .hero-grid{grid-template-columns:repeat(12,1fr);gap:0 var(--s-6);align-items:start}
+  .hero-copy{grid-column:1 / span 9;grid-row:1}
+  .hero-photos{grid-column:8 / span 5;grid-row:1;height:600px;margin-top:var(--s-12);margin-left:var(--s-12)}
+}
+
+/* Parallax: the copy rises a little faster than the page, the plates lag. CSS only, no JS, no layout work. */
+@media(prefers-reduced-motion:no-preference){
+  @supports (animation-timeline: scroll()){
+    .hero-copy{animation:rise linear both;animation-timeline:scroll(root);animation-range:0 80svh}
+    .hero-photos{animation:lag linear both;animation-timeline:scroll(root);animation-range:0 80svh}
+    @keyframes rise{to{transform:translateY(-10svh)}}
+    @keyframes lag{to{transform:translateY(12svh)}}
+  }
+}
+
+/* ============ PIECE 5: hover on the hero tiles (pointer devices only) ============ */
+@media(hover:hover) and (pointer:fine){
+  .hero-photos img{transition:transform 200ms var(--ease-out)}
+  .hero-photos img:hover{transform:rotate(-1.5deg) scale(1.04)}
+}
+
+/* ============ PIECE 2: the seal over the headline ============ */
+.seal-anchor{position:absolute;top:-.1em;right:0;z-index:3;pointer-events:none}
+.seal{display:grid;place-content:center;gap:0;width:92px;height:92px;border-radius:50%;background:var(--primary);color:var(--background);text-align:center;transform:rotate(-9deg)}
+.seal small{font:600 12px/1.2 var(--sans)}
+.seal b{font:400 34px/1 var(--display);letter-spacing:-.02em}
+@media(min-width:768px){
+  .seal-anchor{top:-.12em;left:4.15em;right:auto}
+  .seal{width:128px;height:128px}
+  .seal b{font-size:48px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .seal{animation:seal-in var(--medium) var(--ease-out) 250ms both}
+  @keyframes seal-in{from{opacity:0;transform:rotate(-16deg) scale(.92)}to{opacity:1;transform:rotate(-9deg) scale(1)}}
+}
+
+/* Video (unchanged) */
+.video-band{padding-block:var(--s-16)}
+.video-section{padding-block:0}
+.video-section video{width:100%;aspect-ratio:16/9;border:1px solid var(--on-dark-border);border-radius:var(--r-md);background:var(--raised)}
+.video-section details{margin-top:var(--s-4);border-bottom:1px solid var(--on-dark-border)}
+.video-section summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font:600 14px var(--sans)}
+
+/* ============ PIECE 3: colour bands. Walkthrough moves onto the sage tint (accent-100) ============ */
+.band-sage{background:var(--accent-100);border-block:1px solid var(--border)}
+.walk{display:grid;gap:var(--s-12);margin-top:var(--s-12)}
+.steps{list-style:none;padding:0}
+.steps li{padding:var(--s-6) 0;border-top:1px solid var(--border)}
+.steps li:last-child{border-bottom:1px solid var(--border)}
+.steps p{margin-top:var(--s-2);max-width:30rem;color:var(--tertiary)}
+.steps .learns{margin-top:var(--s-6);padding:var(--s-6);border:1px solid var(--border);border-radius:var(--r-card);background:var(--raised);color:var(--text)}
+.walk figure img{width:100%;height:auto;border-radius:var(--r-sm);border:1px solid var(--border)}
+.walk figcaption{margin-top:var(--s-2);font-size:13px;color:var(--tertiary)}
+@media(min-width:900px){.walk{grid-template-columns:7fr 5fr;gap:var(--s-16);align-items:start}.walk figure{position:sticky;top:96px}}
+
+/* Dark bands (unchanged) */
+.dark{background:var(--primary);color:var(--background)}
+.pain-rows{margin-top:var(--s-12);list-style:none;padding:0}
+.pain-rows li{display:grid;gap:var(--s-2);padding:var(--s-6) 0;border-top:1px solid var(--on-dark-border)}
+.pain-rows li:last-child{border-bottom:1px solid var(--on-dark-border)}
+.pain-rows strong{font:600 22px/1.25 var(--sans);letter-spacing:-.01em}
+.pain-rows span{color:var(--accent-100);max-width:30rem}
+@media(min-width:768px){.pain-rows li{grid-template-columns:5fr 7fr;gap:var(--s-8);align-items:baseline}}
+
+/* Pro timeline (unchanged) */
+.pro{background:var(--surface);border-block:1px solid var(--border)}
+.pill{display:inline-block;margin-bottom:var(--s-4);padding:var(--s-1) var(--s-3);border-radius:var(--r-full);background:var(--accent-100);color:var(--primary);font:600 12px/1.2 var(--sans);letter-spacing:.08em;text-transform:uppercase}
+.timeline{list-style:none;padding:0 0 0 var(--s-6);margin-top:var(--s-12);position:relative}
+.timeline::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:1px;background:var(--neutral-500)}
+.timeline li{position:relative;padding:0 0 var(--s-8)}
+.timeline li:last-child{padding-bottom:0}
+.timeline li::before{content:"";position:absolute;left:calc(-1 * var(--s-6));top:6px;width:11px;height:11px;border-radius:50%;background:var(--surface);border:2px solid var(--primary)}
+.timeline li.now::before{background:var(--primary)}
+.timeline small{display:block;font:600 12px/1.2 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--tertiary);margin-bottom:var(--s-1)}
+.timeline p{margin-top:var(--s-1);color:var(--tertiary);max-width:20rem}
+.timeline li.now div{padding:var(--s-4);border-radius:var(--r-card);background:var(--accent-100);color:var(--accent-800)}
+.timeline li.now small,.timeline li.now p{color:var(--accent-800)}
+@media(min-width:768px){
+  .timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-6);padding:var(--s-8) 0 0}
+  .timeline::before{left:0;right:0;top:calc(var(--s-8) + 5px);bottom:auto;width:auto;height:1px}
+  .timeline li{padding:var(--s-6) 0 0}
+  .timeline li::before{left:0;top:0}
+  .timeline li div{margin-top:var(--s-1)}
+}
+
+/* Pricing (unchanged: the Pro plan is the wide one) */
+.plans{display:grid;gap:var(--s-4);margin-top:var(--s-12)}
+.plan{display:flex;flex-direction:column;padding:var(--s-8);border-radius:var(--r-card);color:var(--text)}
+.plan.free{background:var(--raised);border:1px solid var(--border)}
+.plan.pro{background:var(--background);border:2px solid var(--secondary)}
+.plan h3{display:flex;align-items:center;min-height:24px;font:600 12px/1.2 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--tertiary)}
+.plan.pro h3{color:var(--primary)}
+.price{margin:var(--s-2) 0 var(--s-1);font:400 44px/1.04 var(--display);letter-spacing:-.025em}
+.price small{font:400 15px var(--sans);color:var(--tertiary);letter-spacing:0}
+.plan .sub{color:var(--tertiary);margin-bottom:var(--s-6)}
+.plan ul{list-style:none;padding:0;flex:1}
+.plan li{padding:var(--s-3) 0;border-top:1px solid var(--border)}
+.plan li:last-child{border-bottom:1px solid var(--border)}
+.plan .btn{margin-top:var(--s-6)}
+.badge{display:inline-block;margin-left:var(--s-2);padding:2px var(--s-3);border-radius:var(--r-full);background:var(--secondary);color:var(--text);font:600 12px/1.4 var(--sans);letter-spacing:.08em;text-transform:uppercase}
+@media(min-width:900px){.plans{grid-template-columns:5fr 7fr;align-items:stretch}}
+
+/* FAQ (unchanged) */
+.faq{display:grid;gap:0 var(--s-12);margin-top:var(--s-8);align-items:start}
+.faq-col{display:flex;flex-direction:column}
+.faq details{border-bottom:1px solid var(--border)}
+.faq summary{display:flex;min-height:44px;align-items:center;justify-content:space-between;gap:var(--s-4);padding:var(--s-3) 0;cursor:pointer;list-style:none;font:600 14px/1.3 var(--sans)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:400 22px/1 var(--sans);color:var(--neutral-500);transition:transform var(--quick) var(--ease-out)}
+.faq details[open] summary::after{transform:rotate(45deg);color:var(--primary)}
+.faq p{padding-bottom:var(--s-4);color:var(--tertiary);font-size:13px}
+@media(max-width:767px){.faq-col{display:contents}.faq details{order:var(--n)}}
+@media(min-width:768px){.faq{grid-template-columns:1fr 1fr}}
+/* Each column flows on its own, so opening one answer never stretches its neighbour. */
+:root{interpolate-size:allow-keywords}
+@media(prefers-reduced-motion:no-preference){
+  @supports selector(::details-content){
+    .faq details::details-content{block-size:0;overflow:clip;transition:block-size var(--fast) var(--ease-out),content-visibility var(--fast) allow-discrete}
+    .faq details[open]::details-content{block-size:auto}
+  }
+  .faq details[open] p{animation:answer-in var(--fast) var(--ease-out) both}
+  @keyframes answer-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+}
+
+/* Final CTA (unchanged) */
+.final{background:var(--surface);border-top:1px solid var(--border);text-align:center;padding:var(--s-24) 0}
+.final p{margin:var(--s-3) auto 0;max-width:28rem;color:var(--tertiary)}
+.final .hero-cta{margin:var(--s-8) auto 0}
+.final small{display:block;margin-top:var(--s-4);font-size:13px;color:var(--tertiary)}
+
+/* ============ PIECE 4: the wordmark closes the page (replaces the small footer logo) ============ */
+footer{overflow:clip}
+.foot-stage{position:relative;padding-top:var(--s-8)}
+.wordmark{position:absolute;inset:auto 0 0 0;color:var(--accent-700);line-height:0;aspect-ratio:420/112;overflow:hidden}
+.wordmark svg{width:100%;height:auto}
+.foot-front{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:space-between;gap:var(--s-6);padding-bottom:var(--s-4)}
+.foot-front nav{display:flex;flex-wrap:wrap;gap:0 var(--s-6)}
+.foot-front a{display:inline-flex;min-height:44px;align-items:center;font-size:13px;color:var(--accent-200)}
+.foot-front .legal{font-size:13px;color:var(--accent-200)}
+.foot-logo{display:none;width:100px}
+/* From tablet up the wordmark sets the height of the footer and the links sit in front of it. */
+@media(min-width:768px){
+  .wordmark{position:relative;inset:auto}
+  .foot-front{position:absolute;inset:var(--s-8) 32px 0 32px;padding-bottom:var(--s-4)}
+}
+
+
+/* ============ PIECE 6: entries after the video, played once when the block reaches the viewport ============
+   Same mechanism as the live `Reveal` (IntersectionObserver adds .in), so it is the same thing that ships.
+   Titles rise first, items of a block settle one after another (--i x 70 ms), the Pro timeline draws its line and then
+   lights its dots, the wordmark rises into place. Transform and opacity only. Without JS or with reduced motion: static. */
+@media(prefers-reduced-motion:no-preference){
+  .js .rv{opacity:0;transform:translateY(var(--s-6));transition:opacity 500ms var(--ease-out),transform 500ms var(--ease-out);transition-delay:calc(var(--i,0) * 70ms)}
+  .js .rv-t{transform:translateY(var(--s-8));transition-duration:600ms}
+  .js .rv.in{opacity:1;transform:none}
+  .js .timeline::before{transform-origin:top;transform:scale(1,0);transition:transform 1000ms var(--ease-out) 100ms}
+  .js .timeline.in::before{transform:none}
+  @media(min-width:768px){.js .timeline::before{transform-origin:left;transform:scale(0,1)}.js .timeline.in::before{transform:none}}
+  .js .timeline li::before{opacity:0;transform:scale(.5);transition:opacity 300ms var(--ease-out),transform 300ms var(--ease-out);transition-delay:calc(200ms + var(--i,0) * 220ms)}
+  .js .timeline.in li::before{opacity:1;transform:none}
+  .js .wordmark svg{transform:translateY(28%);transition:transform 900ms var(--ease-out)}
+  .js .wordmark.in svg{transform:none}
+}
+body:has(#p-enter:not(:checked)) .rv,body:has(#p-enter:not(:checked)) .timeline::before,body:has(#p-enter:not(:checked)) .timeline li::before,body:has(#p-enter:not(:checked)) .wordmark svg{opacity:1!important;transform:none!important;transition:none!important}
+
+/* ============ Mockup-only panel: switch each piece on or off ============ */
+.mock-note{background:var(--accent-2-700);color:var(--background);text-align:center;font:600 12px/1.4 var(--sans);padding:var(--s-2) var(--s-4)}
+.mock-panel{position:fixed;left:var(--s-3);bottom:var(--s-3);z-index:50;display:grid;gap:0;padding:var(--s-2) var(--s-3);border:1px solid var(--border);border-radius:var(--r-md);background:var(--raised);color:var(--text);font:600 12px/1.3 var(--sans)}
+.mock-panel legend{padding:0 var(--s-1);color:var(--tertiary)}
+.mock-panel label{display:flex;align-items:center;gap:var(--s-2);min-height:32px;cursor:pointer}
+.mock-panel input{width:16px;height:16px;accent-color:var(--primary)}
+@media(max-width:767px){.mock-panel{position:static;margin:var(--s-4) 16px}}
+body:has(#p-scale:not(:checked)){--display-xl:44px}
+body:has(#p-scale:not(:checked)) .seal-anchor{top:-.1em;right:0;left:auto}
+body:has(#p-seal:not(:checked)) .seal-anchor{display:none}
+body:has(#p-bands:not(:checked)) .band-sage{background:var(--background);border-block:0}
+body:has(#p-bands:not(:checked)) .steps .learns{background:var(--accent-100);border:0;color:var(--accent-800)}
+body:has(#p-bands:not(:checked)) .steps .learns p{color:var(--accent-800)}
+body:has(#p-word:not(:checked)) .wordmark{display:none}
+body:has(#p-word:not(:checked)) .foot-logo{display:block}
+body:has(#p-word:not(:checked)) .foot-front{position:static;inset:auto;padding-bottom:var(--s-8)}
+body:has(#p-motion:not(:checked)) .hero-copy,body:has(#p-motion:not(:checked)) .hero-photos{animation:none}
+body:has(#p-hover:not(:checked)) .hero-photos img:hover{transform:none}
+</style>
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<div class="mock-note">Mockup FRESCO-1452, no es la web real. Nuevo: titular grande con parallax, sello, banda verde suave, wordmark final, hover y entradas al hacer scroll tras el vídeo. Sin cambios: textos, precios, orden y planes.</div>
+
+<fieldset class="mock-panel" aria-label="Piezas del mockup">
+  <legend>Piezas del mockup</legend>
+  <label><input type="checkbox" id="p-scale" checked> Titular grande</label>
+  <label><input type="checkbox" id="p-motion" checked> Parallax del hero</label>
+  <label><input type="checkbox" id="p-seal" checked> Sello sobre el titular</label>
+  <label><input type="checkbox" id="p-bands" checked> Banda verde suave</label>
+  <label><input type="checkbox" id="p-word" checked> Wordmark final</label>
+  <label><input type="checkbox" id="p-hover" checked> Hover en las imágenes</label>
+  <label><input type="checkbox" id="p-enter" checked> Entradas tras el vídeo</label>
+</fieldset>
+
+<header>
+  <div class="wrap nav">
+    <a href="#" aria-label="Fresco, inicio" style="display:inline-flex;min-height:44px;align-items:center"><img src="../../../../public/brand/logo-base.svg" alt="Fresco" width="100" height="30"></a>
+    <nav aria-label="Principal"><a href="#como-funciona">¿Cómo funciona?</a><a href="#pricing">Precios</a><a href="#faq">FAQ</a></nav>
+    <div class="nav-actions">
+      <a class="btn btn-ghost btn-sm ghost-login" href="#">Ya tengo cuenta</a>
+      <a class="btn btn-primary btn-sm" href="#">Empezar gratis</a>
+      <button class="burger" aria-label="Abrir menú"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="h1">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <div class="h1-wrap">
+          <h1 id="h1">Deja de improvisar en el <em>súper.</em></h1>
+          <div class="seal-anchor" aria-hidden="true"><div class="seal"><small>Tu menú en</small><b>30</b><small>segundos</small></div></div>
+        </div>
+        <p class="what">Fresco es el planificador de menús semanales que genera tu menú de lunes a domingo y la lista de la compra en 30 segundos.</p>
+        <p class="pain">Cada semana la misma historia: <strong>no sabes qué cocinar, compras de más y acabas tirando comida.</strong></p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#">Generar mi primer menú</a>
+          <a class="btn btn-secondary" href="#como-funciona">¿Cómo funciona?</a>
+        </div>
+      </div>
+      <div class="hero-photos" aria-hidden="true">
+        <div class="col">
+          <img src="../../../../public/landing/hero/espaguetis-tomate-albahaca.jpg" alt="">
+          <img src="../../../../public/landing/hero/batido-cacao-platano.jpg" alt="">
+          <img src="../../../../public/landing/hero/ensalada-brocoli-almendras.jpg" alt="">
+          <img src="../../../../public/landing/hero/huevos-poche-esparragos.jpg" alt="">
+        </div>
+        <div class="col">
+          <img src="../../../../public/landing/hero/marmitako-bonito.jpg" alt="">
+          <img src="../../../../public/landing/hero/torrijas-caseras.jpg" alt="">
+          <img src="../../../../public/landing/hero/tacos-pescado-repollo.jpg" alt="">
+          <img src="../../../../public/landing/hero/sandwich-pollo-aguacate.jpg" alt="">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dark video-band" aria-label="Vídeo de presentación"><div class="wrap video-section">
+    <video controls playsinline preload="none" poster="../../../../public/video/fresco-brand-poster.webp" aria-label="Vídeo de presentación de Fresco">
+      <source src="../../../../public/video/fresco-brand.mp4" type="video/mp4">
+    </video>
+    <details>
+      <summary>Transcripción del vídeo</summary>
+      <p style="padding-bottom:var(--s-4);color:var(--accent-200);font-size:13px">El vídeo dura 21 segundos, no tiene voz y lleva música instrumental. La transcripción completa se mantiene como hoy.</p>
+    </details>
+  </div></section>
+
+  <section class="band-sage section" id="como-funciona" aria-labelledby="h-how">
+    <div class="wrap">
+      <h2 id="h-how" class="rv rv-t">Un domingo sin agobios.</h2>
+      <p class="lead rv" style="margin-top:var(--s-2);--i:1">Menos de 2 minutos la primera vez. 30 segundos cada semana siguiente.</p>
+      <div class="walk">
+        <ol class="steps">
+          <li class="rv" style="--i:0"><h3>Cuéntanos cómo coméis</h3><p>Alergias, lo que no os gusta, cuántos sois, cuánto tiempo tenéis. Una sola vez.</p></li>
+          <li class="rv" style="--i:1"><h3>Tu menú listo en 30 segundos</h3><p>21 platos de lunes a domingo, ajustados a vosotros y sin comidas ni cenas repetidas en la misma semana. Cambia lo que no te convenza con un toque.</p></li>
+          <li class="rv" style="--i:2"><h3>Lista de la compra ya hecha</h3><p>Ingredientes agrupados por pasillos. Marca lo que ya tienes. Ve al súper con la cabeza despejada.</p></li>
+          <li class="learns rv" style="--i:3"><h3>Cada semana mejora contigo</h3><p>Marca lo que cocinas y lo que descartas, con un toque. En Pro, Fresco lo usa para afinar tus menús cada semana.</p></li>
+        </ol>
+        <figure class="rv" style="--i:2">
+          <img src="menu-example-clay-even.webp" alt="Captura de la pantalla de menú de Fresco con una comida y una cena" loading="lazy">
+          <figcaption>Menú de ejemplo, tal como lo ves en Fresco.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="dark section" aria-labelledby="h-pain">
+    <div class="wrap">
+      <h2 id="h-pain" class="rv rv-t">¿Cuántas veces has acabado comiendo lo que sea?</h2>
+      <ul class="pain-rows">
+        <li class="rv" style="--i:0"><strong>El domingo por la tarde.</strong><span>Mirando el techo intentando recordar qué había en la nevera.</span></li>
+        <li class="rv" style="--i:1"><strong>El súper sin lista.</strong><span>Sales con el doble de lo que necesitas y olvidas la mitad de lo que ibas a buscar.</span></li>
+        <li class="rv" style="--i:2"><strong>El miércoles a las 8pm.</strong><span>Nevera medio vacía, cansancio máximo y la pregunta de siempre: ¿qué hacemos de cenar?</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="pro section" aria-labelledby="h-pro">
+    <div class="wrap">
+      <span class="pill">Solo en Pro</span>
+      <h2 id="h-pro" class="rv rv-t">Aprende de lo que cocinas.</h2>
+      <p class="lead rv" style="margin-top:var(--s-2);--i:1">Fresco usa lo que marcas como cocinado o descartado para afinar tus menús.</p>
+      <ol class="timeline">
+        <li class="rv" style="--i:0"><div><small>Semana 1</small><h3>Tu primer menú</h3><p>Generado desde tu perfil. Personalizado desde el primer día.</p></div></li>
+        <li class="rv" style="--i:1"><div><small>Semana 2</small><h3>Marca lo que cocinas</h3><p>Marca lo que cocinas y lo que descartas. La semana siguiente esas recetas no vuelven.</p></div></li>
+        <li class="rv" style="--i:2"><div><small>Semana 4</small><h3>Te acierta más</h3><p>Las recetas que cocinas con frecuencia ganan peso en tu menú y las que descartas, lo pierden.</p></div></li>
+        <li class="now rv" style="--i:3"><div><small>Semana 8+</small><h3>Te explica el porqué</h3><p>Cada menú trae una nota con lo que Fresco ha tenido en cuenta de lo que cocinas.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="dark section" id="pricing" aria-labelledby="h-price">
+    <div class="wrap">
+      <h2 id="h-price" class="rv rv-t">Sin letra pequeña. Sin trampa.</h2>
+      <div class="plans">
+        <div class="plan free rv" style="--i:0">
+          <h3>Free</h3>
+          <p class="price">0 €<small> /mes</small></p>
+          <p class="sub">Para probar sin compromiso. Sin tarjeta.</p>
+          <ul><li>Menú semanal completo</li><li>Lista de la compra automática</li><li>Filtros de dieta y alergias</li><li>Cambia cualquier receta y regenera el slot</li></ul>
+          <a class="btn btn-primary" href="#">Empezar gratis</a>
+        </div>
+        <div class="plan pro rv" style="--i:1">
+          <h3>Pro<span class="badge">Más elegido</span></h3>
+          <p class="price">4,99 €<small> /mes</small></p>
+          <p class="sub">Fresco aprende de ti. Cada semana mejor que la anterior.</p>
+          <ul><li>Aprende de lo que cocinas y lo que descartas</li><li>No repite las recetas que cocinaste o descartaste hace poco</li><li>Te explica por qué eligió cada receta</li></ul>
+          <a class="btn btn-action" href="#">Empezar 7 días gratis</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="faq" aria-labelledby="h-faq">
+    <h2 id="h-faq" class="rv rv-t">Preguntas frecuentes</h2>
+    <div class="faq">
+      <div class="faq-col">
+        <details class="rv" style="--i:0;--n:0"><summary>¿Necesito tarjeta para el plan Free?</summary><p>No. El plan Free es gratis para siempre, sin tarjeta. Solo necesitas un email.</p></details>
+        <details class="rv" style="--i:1;--n:2"><summary>¿Puedo cambiar recetas del menú?</summary><p>Sí. Puedes cambiar cualquier receta con un toque y regenerar solo ese slot sin tocar el resto.</p></details>
+        <details class="rv" style="--i:2;--n:4"><summary>¿Puedo cancelar cuando quiera?</summary><p>Sí, en cualquier momento desde tu perfil. Sin llamadas, sin formularios, sin excusas.</p></details>
+      </div>
+      <div class="faq-col">
+        <details class="rv" style="--i:0;--n:1"><summary>¿Qué pasa con mis alergias?</summary><p>Excluimos de tus menús las recetas que contienen los alérgenos que declares, entre los 14 de declaración obligatoria de la UE. Aun así, lee siempre la etiqueta de los productos que compres: la información de las recetas puede tener errores.</p></details>
+        <details class="rv" style="--i:1;--n:3"><summary>¿Funciona si somos veganos o celíacos?</summary><p>Sí, es uno de los casos más habituales. El sistema filtra por dieta antes de generar cualquier menú. Revisa siempre la etiqueta de los productos que compres.</p></details>
+        <details class="rv" style="--i:2;--n:5"><summary>¿Las fotos de las recetas son reales?</summary><p>Algunas de las fotos de las recetas son ilustraciones generadas con inteligencia artificial, no fotografías reales del plato. Sirven para que te hagas una idea de la receta, y el resultado al cocinarla puede variar.</p></details>
+      </div>
+    </div>
+    <p style="margin-top:var(--s-4);font-size:13px;color:var(--tertiary)">En la web real siguen las 11 preguntas actuales, sin cambios.</p>
+  </section>
+
+  <section class="final">
+    <div class="wrap">
+      <h2 class="rv rv-t" style="font-size:44px;line-height:1.04;letter-spacing:-.025em">El próximo domingo<br>sin agobios.</h2>
+      <p class="rv" style="--i:1">Empieza gratis ahora mismo. Si te convence, sigue por 4,99 € al mes.</p>
+      <div class="hero-cta rv" style="--i:2"><a class="btn btn-primary" href="#">Generar mi primer menú</a></div>
+      <small class="rv" style="--i:3">7 días de Pro gratis · Sin tarjeta la primera vez · Cancela cuando quieras</small>
+    </div>
+  </section>
+</main>
+
+<footer class="dark">
+  <div class="wrap foot-stage">
+    <div class="wordmark" aria-hidden="true"><svg focusable="false" viewBox="0 0 420 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M32 64C32 81.673 46.327 96 64 96V128C28.654 128 0 99.346 0 64H32ZM96 64C96 81.673 110.327 96 128 96V128C92.654 128 64 99.346 64 64H96ZM32 0C32 17.673 46.327 32 64 32V64C28.654 64 0 35.346 0 0H32ZM96 0C96 17.673 110.327 32 128 32V64C92.654 64 64 35.346 64 0H96Z" fill="currentColor"/>
+<path d="M191.92 71.88H171.12V95H158.16V35.8H195.84V47.8H171.12V60.2H191.92V71.88ZM228.301 55V66.6H224.381C216.861 66.6 213.101 70.28 213.101 77.64V95H200.781V55.08H212.381L213.021 61C214.887 56.6267 218.407 54.44 223.581 54.44C225.181 54.44 226.754 54.6267 228.301 55ZM251.919 96.04C245.892 96.04 240.932 94.0667 237.039 90.12C233.145 86.12 231.199 81.0533 231.199 74.92C231.199 68.68 233.092 63.5867 236.879 59.64C240.719 55.6933 245.652 53.72 251.679 53.72C257.972 53.72 262.932 55.64 266.559 59.48C270.239 63.32 272.079 68.4933 272.079 75V78.12L243.039 78.28C243.732 83.4533 246.772 86.04 252.159 86.04C254.505 86.04 256.452 85.64 257.999 84.84C259.545 84.04 260.532 82.92 260.959 81.48H272.239C271.492 85.9067 269.279 89.4533 265.599 92.12C261.972 94.7333 257.412 96.04 251.919 96.04ZM251.759 63.72C246.959 63.72 244.105 66.04 243.199 70.68H259.839C259.839 68.5467 259.092 66.8667 257.599 65.64C256.159 64.36 254.212 63.72 251.759 63.72ZM276.494 82.36H288.174C288.334 85.3467 290.334 86.84 294.174 86.84C297.908 86.84 299.774 85.6933 299.774 83.4C299.774 81.8533 298.574 80.8133 296.174 80.28L288.814 78.68C285.028 77.88 282.254 76.5733 280.494 74.76C278.734 72.8933 277.854 70.2533 277.854 66.84C277.854 62.7867 279.401 59.5867 282.494 57.24C285.641 54.8933 289.668 53.72 294.574 53.72C299.214 53.72 303.001 54.9733 305.934 57.48C308.868 59.9867 310.334 63.24 310.334 67.24H298.654C298.654 65.8533 298.228 64.76 297.374 63.96C296.574 63.1067 295.454 62.68 294.014 62.68C292.628 62.68 291.508 63.0267 290.654 63.72C289.854 64.36 289.454 65.2133 289.454 66.28C289.454 67.9867 290.894 69.16 293.774 69.8L301.214 71.4C304.628 72.1467 307.161 73.3733 308.814 75.08C310.521 76.7867 311.374 79.1867 311.374 82.28C311.374 86.4933 309.748 89.8533 306.494 92.36C303.241 94.8133 298.974 96.04 293.694 96.04C288.468 96.04 284.281 94.7867 281.134 92.28C278.041 89.72 276.494 86.4133 276.494 82.36ZM315.652 74.84C315.652 68.6533 317.572 63.5867 321.412 59.64C325.252 55.6933 330.159 53.72 336.132 53.72C342.052 53.72 346.852 55.24 350.532 58.28C354.212 61.32 356.239 65.4533 356.612 70.68H344.212C343.359 66.7333 340.825 64.76 336.612 64.76C333.999 64.76 331.919 65.6667 330.372 67.48C328.825 69.2933 328.052 71.7467 328.052 74.84C328.052 78.04 328.772 80.5467 330.212 82.36C331.705 84.12 333.785 85 336.452 85C340.825 85 343.412 83.0267 344.212 79.08H356.612C356.185 84.1467 354.105 88.2533 350.372 91.4C346.692 94.4933 342.052 96.04 336.452 96.04C330.159 96.04 325.119 94.12 321.332 90.28C317.545 86.3867 315.652 81.24 315.652 74.84ZM367.359 90.2C363.252 86.3067 361.199 81.2133 361.199 74.92C361.199 68.6267 363.252 63.5333 367.359 59.64C371.519 55.7467 376.825 53.8 383.279 53.8C389.679 53.8 394.932 55.7467 399.039 59.64C403.199 63.5333 405.279 68.6267 405.279 74.92C405.279 81.16 403.199 86.2267 399.039 90.12C394.932 94.0133 389.679 95.96 383.279 95.96C376.825 95.96 371.519 94.04 367.359 90.2ZM373.599 74.84C373.599 77.88 374.479 80.3333 376.239 82.2C378.052 84.0133 380.399 84.92 383.279 84.92C386.105 84.92 388.399 84.0133 390.159 82.2C391.972 80.3333 392.879 77.88 392.879 74.84C392.879 71.8533 391.972 69.4533 390.159 67.64C388.399 65.7733 386.105 64.84 383.279 64.84C380.399 64.84 378.052 65.7733 376.239 67.64C374.479 69.4533 373.599 71.8533 373.599 74.84Z" fill="currentColor"/>
+<circle cx="414" cy="89" r="6" fill="currentColor"/>
+</svg></div>
+    <div class="foot-front">
+      <img class="foot-logo" src="../../../../public/brand/logo-negativo.svg" alt="Fresco" width="100" height="30">
+      <nav aria-label="Legal"><a href="#">Privacidad</a><a href="#">Términos</a><a href="#">Política de Cookies</a><a href="#">Contacto</a><a href="#">Sobre nosotros</a><a href="#">Configurar cookies</a></nav>
+      <p class="legal">© 2026 Fresco · Hecho con cariño (y muchas lentejas)</p>
+    </div>
+  </div>
+</footer>
+<script>
+(function () {
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, { threshold: 0.15, rootMargin: "0px 0px -6% 0px" });
+  document.querySelectorAll(".rv, .timeline, .wordmark").forEach(function (el) { io.observe(el); });
+})();
+</script>
+</body>
+</html>

@@ -54,6 +54,11 @@
   --text-h1--line-height: 1.04;
   --text-h1--letter-spacing: -0.025em;
   --text-h1--font-weight: 400;
+  /* FRESCO-1452 (divergence 5-AM): hero headline only, above the scale. */
+  --text-display-xl: clamp(52px, 11vw, 112px);
+  --text-display-xl--line-height: 0.98;
+  --text-display-xl--letter-spacing: -0.03em;
+  --text-display-xl--font-weight: 400;
   --text-h2: 32px;
   --text-h2--line-height: 1.08;
   --text-h2--letter-spacing: -0.02em;
@@ -1490,6 +1495,62 @@
     }
     .hero-marquee-col-b {
       animation: fresco-hero-marquee-down 80s linear infinite;
+    }
+  }
+
+  /*
+ * Hero depth (FRESCO-1452, mockup `landing-depth` ratified 2026-12-18, spec 4.1 "Depth", divergences 5-AM and 5-AN).
+ * Three independent pieces, each only under `prefers-reduced-motion: no-preference`:
+ *  - the seal settles in once (the rotation it ends on is the element's own `rotate`);
+ *  - parallax: the copy rises a little faster than the page and the plates lag, driven by the root scroll
+ *    timeline (CSS only, no scroll listener). Browsers without `animation-timeline` keep the static layout;
+ *  - on a real pointer a plate tilts and grows a little. The image moves inside its own clipped frame, so the
+ *    marquee column mask never cuts a corner.
+ */
+  @keyframes fresco-hero-seal-in {
+    from {
+      opacity: 0;
+      rotate: -16deg;
+      scale: 0.92;
+    }
+  }
+  @keyframes fresco-hero-rise {
+    to {
+      transform: translateY(-10svh);
+    }
+  }
+  @keyframes fresco-hero-lag {
+    to {
+      transform: translateY(12svh);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-seal {
+      animation: fresco-hero-seal-in var(--duration-slow) var(--ease-smooth-out) 250ms both;
+    }
+    @supports (animation-timeline: scroll()) {
+      .hero-rise {
+        animation: fresco-hero-rise linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 80svh;
+      }
+      /* The plates sit under the copy on a phone and only lag beside it, from `md` (the hero's bottom padding
+         is sized for that lag, see `hero.tsx`). */
+      @media (min-width: 768px) {
+        .hero-lag {
+          animation: fresco-hero-lag linear both;
+          animation-timeline: scroll(root);
+          animation-range: 0 80svh;
+        }
+      }
+    }
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .hero-plate-img {
+      transition: transform var(--duration-quick) var(--ease-smooth-out);
+    }
+    .hero-plate:hover .hero-plate-img {
+      transform: rotate(-1.5deg) scale(1.04);
     }
   }
 

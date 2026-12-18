@@ -117,8 +117,8 @@ describe('BrandVideo — transcription (FRESCO-1044)', () => {
   test('sits after the video inside the same section', () => {
     const { container } = renderWithProviders(<BrandVideo />);
 
-    const video = container.querySelector('section > video');
-    const details = container.querySelector('section > details');
+    const video = container.querySelector('section > div > video');
+    const details = container.querySelector('section > div > details');
     expect(video).not.toBeNull();
     expect(details).not.toBeNull();
     expect((video as Node).compareDocumentPosition(details as Node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

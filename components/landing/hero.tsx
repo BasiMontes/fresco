@@ -54,14 +54,15 @@ function HeroIllustrationFrame({
   return (
     // FRESCO-1138: media corners are the crisp `sm` (6px); callouts are `md` and the plan cards keep
     // `card`, so the radius says what a box is instead of rounding every box the same.
-    <div className={`relative overflow-hidden rounded-sm ${className ?? ''}`}>
+    // FRESCO-1452: `hero-plate` / `hero-plate-img` carry the hover (a small tilt and zoom of the image inside its frame).
+    <div className={`hero-plate relative overflow-hidden rounded-sm ${className ?? ''}`}>
       <Image
         src={illustration.src}
         alt=""
 
         fill
         sizes="(max-width: 768px) 45vw, (max-width: 1200px) 22vw, 240px"
-        className="object-cover"
+        className="hero-plate-img object-cover"
         preload={priority}
         fetchPriority={priority ? 'high' : undefined}
       />
@@ -118,7 +119,11 @@ function HeroMarqueeColumn({
 
 function HeroIllustrationComposition() {
   return (
-    <div className="mt-8 md:mt-0">
+    // FRESCO-1452: from `md` the plates sit in columns 8-12 and lag behind the page on scroll (`hero-lag`, `md` only).
+    // The lag moves the caption too, so the hero keeps a bottom padding at least as tall as the lag (13svh vs 12svh):
+    // `overflow-clip` on the section would otherwise cut the caption the FLUX terms require. The copy stops at column 8
+    // so its box never sits over the plates and swallows their hover.
+    <div className="hero-lag mt-8 md:col-span-5 md:col-start-8 md:row-start-1 md:ml-12 md:mt-12">
       {/* The columns are decorative; the caption below sits outside the edge fade and is read. */}
       <div className="flex h-[440px] gap-3 md:h-[520px] md:gap-4" aria-hidden="true">
         {/* Anchor column. The top tile is the composition's likely LCP element
@@ -143,61 +148,71 @@ function HeroIllustrationComposition() {
 
 export function Hero() {
   return (
-    <section className="mx-auto max-w-5xl px-4 py-12 md:grid md:grid-cols-2 md:items-center md:gap-16 md:px-8 md:py-20">
-      <div>
-        <div className="mb-6 flex items-center gap-2">
-          <span className="h-0.5 w-6 rounded-full bg-accent-2-700" />
-          <span className="text-h6 uppercase text-accent-2-700">Tu menú semanal, listo en 30 segundos</span>
-        </div>
+    // FRESCO-1452: `overflow-clip` so the parallax never pushes the plates over the next section.
+    <section className="overflow-clip">
+      <div className="mx-auto max-w-5xl px-4 py-12 md:grid md:grid-cols-12 md:items-start md:gap-x-6 md:px-8 md:pb-[max(6rem,13svh)] md:pt-16">
+        <div className="hero-rise relative z-10 md:col-span-8 md:col-start-1 md:row-start-1">
+          {/* FRESCO-1452: the headline is set at `display-xl` (divergence 5-AM) and carries a decorative seal that
+            repeats the claim already in the paragraph below (divergence 5-AN), replacing the small eyebrow that said
+            the same. The wrapper takes the headline's size so the seal's em offsets follow it. */}
+          <div className="relative text-display-xl">
+            <h1 className="text-display-xl text-primary">
+              Deja de improvisar en el
+              {' '}
+              <span className="text-accent-2-700">súper.</span>
+            </h1>
+            <div aria-hidden="true" className="pointer-events-none absolute right-0 top-[-0.1em] z-10 md:left-[4.15em] md:right-auto md:top-[-0.12em]">
+              <div className="hero-seal -rotate-[9deg] grid size-20 place-content-center rounded-full bg-primary text-center tracking-normal text-background md:size-24 lg:size-32">
+                <small className="text-caption font-semibold leading-tight">Tu menú en</small>
+                <b className="font-heading text-h2 font-normal leading-none md:text-[40px] lg:text-[48px]">30</b>
+                <small className="text-caption font-semibold leading-tight">segundos</small>
+              </div>
+            </div>
+          </div>
 
-        <h1 className="text-h1 text-primary">
-          Deja de improvisar en el
-          {' '}
-          <span className="text-accent-2-700">súper.</span>
-        </h1>
-
-        {/* FRESCO-475: self-contained "qué es Fresco" sentence right below
+          {/* FRESCO-475: self-contained "qué es Fresco" sentence right below
             the h1, carrying the primary target keyword literally — extractable
             on its own by search snippets/AI summaries without depending on the
             rest of the page. The emotional h1 above is left untouched. */}
-        <p className="mt-3 max-w-md text-body-md font-semibold text-text">
-          Fresco es el planificador de menús semanales que genera tu menú de lunes a domingo y la lista de la compra en 30 segundos.
-        </p>
+          <p className="mt-3 max-w-md text-body-md font-semibold text-text">
+            Fresco es el planificador de menús semanales que genera tu menú de lunes a domingo y la lista de la compra en 30 segundos.
+          </p>
 
-        {/* FRESCO-475: trimmed the trailing "Fresco te da el menú..." sentence
+          {/* FRESCO-475: trimmed the trailing "Fresco te da el menú..." sentence
             — it now duplicates the subtitle above almost verbatim. */}
-        <p className="mt-4 max-w-md text-body-md text-tertiary">
-          Cada semana la misma historia:
-          {' '}
-          <strong className="font-semibold text-text">
-            no sabes qué cocinar, compras de más y acabas tirando comida.
-          </strong>
-        </p>
+          <p className="mt-4 max-w-md text-body-md text-tertiary">
+            Cada semana la misma historia:
+            {' '}
+            <strong className="font-semibold text-text">
+              no sabes qué cocinar, compras de más y acabas tirando comida.
+            </strong>
+          </p>
 
-        <div className="mt-8 flex max-w-sm flex-col gap-3">
-          <LandingCtaLink location="hero" className={buttonVariants({ size: 'lg' })}>
-            Generar mi primer menú
-          </LandingCtaLink>
-          <a href="#como-funciona" className={buttonVariants({ variant: 'secondary', size: 'lg' })}>
-            ¿Cómo funciona?
-          </a>
-        </div>
+          <div className="mt-8 flex max-w-sm flex-col gap-3">
+            <LandingCtaLink location="hero" className={buttonVariants({ size: 'lg' })}>
+              Generar mi primer menú
+            </LandingCtaLink>
+            <a href="#como-funciona" className={buttonVariants({ variant: 'secondary', size: 'lg' })}>
+              ¿Cómo funciona?
+            </a>
+          </div>
 
-        {/* FRESCO-1138: the two decorative icons (Lucide clock and leaf in a circle) are gone; the two
+          {/* FRESCO-1138: the two decorative icons (Lucide clock and leaf in a circle) are gone; the two
             benefits read as plain text under a hairline. */}
-        <div className="mt-7 flex flex-col gap-3 border-t border-border pt-7 sm:flex-row sm:gap-8">
-          <p className="text-body-sm text-tertiary">
-            <strong className="block text-body-sm font-bold text-text">Menos tiempo decidiendo</strong>
-            qué cocinar cada semana
-          </p>
-          <p className="text-body-sm text-tertiary">
-            <strong className="block text-body-sm font-bold text-text">Menos comida tirada</strong>
-            compras justo lo que necesitas
-          </p>
+          <div className="mt-7 flex flex-col gap-3 border-t border-border pt-7 sm:flex-row sm:gap-8">
+            <p className="text-body-sm text-tertiary">
+              <strong className="block text-body-sm font-bold text-text">Menos tiempo decidiendo</strong>
+              qué cocinar cada semana
+            </p>
+            <p className="text-body-sm text-tertiary">
+              <strong className="block text-body-sm font-bold text-text">Menos comida tirada</strong>
+              compras justo lo que necesitas
+            </p>
+          </div>
         </div>
-      </div>
 
-      <HeroIllustrationComposition />
+        <HeroIllustrationComposition />
+      </div>
     </section>
   );
 }

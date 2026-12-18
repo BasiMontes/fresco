@@ -48,6 +48,7 @@ export const COLOR_TOKENS = [
 
 export const TYPE_STEPS = [
   { step: 'h1', size: '44px', lineHeight: '1.04', letterSpacing: '-0.025em', fontWeight: '400' },
+  { step: 'display-xl', size: 'clamp(52px, 11vw, 112px)', lineHeight: '0.98', letterSpacing: '-0.03em', fontWeight: '400' },
   { step: 'h2', size: '32px', lineHeight: '1.08', letterSpacing: '-0.02em', fontWeight: '400' },
   { step: 'display-light', size: '28px', lineHeight: '1.15', letterSpacing: '-0.015em', fontWeight: '300' },
   { step: 'h3', size: '22px', lineHeight: '1.25', letterSpacing: '-0.01em', fontWeight: '600' },
