@@ -2845,6 +2845,16 @@ Característica: Flujo completo de usuario en Fresco
     Y pulsa el botón "Darme de baja" de la página
     Entonces ve "Este enlace no es válido. Puedes desactivar los avisos desde tu perfil."
 
+  # Visita diaria (FRESCO-1439): la fecha que deciden los correos del lunes y del quinto día
+  # Automatizado: tests/steps/visita-diaria.steps.ts (FRESCO-1439)
+  # Corre contra el runtime real de Next: el Chrome de Playwright manda `sec-fetch-dest: empty` incluso en cargas
+  # completas, así que el proxy no la cuenta y solo la baliza del cliente puede escribirla.
+  @avisos-correo @visita-diaria @automatizado
+  Escenario: La primera visita del día queda registrada aunque Laura solo navegue dentro de la app
+    Dado que Laura inicia sesión y aún no tiene ninguna visita registrada
+    Cuando pasa a otra página desde la navegación sin recargar
+    Entonces su visita del día queda registrada
+
   # ==========================================================================
   # Notas de infraestructura (no son Gherkin ejecutable, pero son causística
   # real encontrada en pruebas en vivo — checklist para no repetir)
