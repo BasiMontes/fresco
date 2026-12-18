@@ -1409,15 +1409,43 @@
       opacity: 1;
       transform: none;
     }
+    /* FRESCO-1450: a `Reveal stagger` leaves its wrapper in place and moves its `data-stagger-item` descendants
+       one after another. Same duration, distance and easing as the block reveal above; the only addition is the
+       delay, `--duration-stagger` x 3 per position (`--i`, set inline on each item), so three rows read as a
+       sequence instead of arriving together. Declared after the block rule and at higher specificity. */
+    [data-reveal][data-reveal-stagger] {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+    [data-reveal][data-reveal-stagger] [data-stagger-item] {
+      opacity: 0;
+      transform: translateY(var(--distance-medium));
+      transition:
+        opacity var(--duration-slow) var(--ease-smooth-out)
+          calc(var(--duration-stagger) * 3 * var(--i, 0)),
+        transform var(--duration-slow) var(--ease-smooth-out)
+          calc(var(--duration-stagger) * 3 * var(--i, 0));
+    }
+    [data-reveal][data-reveal-stagger][data-revealed] [data-stagger-item] {
+      opacity: 1;
+      transform: none;
+    }
     [data-insight-enter] {
       animation: fresco-insight-enter var(--duration-fast) var(--ease-smooth-out) both;
+    }
+    /* FRESCO-1450: the landing FAQ answer rises in when its question opens (closing stays instant). Same
+       keyframe as the insight card, at the quick end of the scale. */
+    [data-answer-enter] {
+      animation: fresco-insight-enter var(--duration-quick) var(--ease-smooth-out) both;
     }
   }
   /* FRESCO-940 (audit UX-09): a printout or a PDF export never scrolls, so
      sections that had not been reached would print blank. Same specificity as
      the rule above, declared after it, so it wins. */
   @media print {
-    [data-reveal] {
+    [data-reveal],
+    [data-reveal][data-reveal-stagger] [data-stagger-item] {
       opacity: 1;
       transform: none;
       transition: none;

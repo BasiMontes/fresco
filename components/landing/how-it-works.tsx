@@ -1,6 +1,8 @@
 import Image from 'next/image';
 
 import { Card } from '@/components/ui/card';
+import { Reveal } from '@/components/ui/reveal';
+import { staggerItem } from '@/components/ui/stagger-item';
 
 // FRESCO-1134: the walkthrough is a vertical list of steps beside one catalogue photo instead of a
 // grid of four equal cards (Anti Web Slop counts equal-card grids and numbered step circles). The
@@ -57,31 +59,37 @@ export function HowItWorks() {
       </p>
       <div className="mt-12 grid gap-12 min-[900px]:grid-cols-[7fr_5fr] min-[900px]:items-start min-[900px]:gap-16">
         <div>
-          <ol className="border-b border-border">
-            {STEPS.map(step => (
-              <li key={step.title} className="border-t border-border py-6">
-                <h3 className="text-h3 text-text">{step.title}</h3>
-                <p className="mt-2 max-w-md text-body-md text-tertiary">{step.description}</p>
-              </li>
-            ))}
-          </ol>
-          <Card variant="insight" className="mt-6 rounded-md p-6">
-            <h3 className="text-h3">{LEARNS.title}</h3>
-            <p className="mt-2 max-w-md text-body-md">{LEARNS.description}</p>
-          </Card>
+          {/* FRESCO-1450: the three steps arrive in order; the learning card is a fourth beat, after them. */}
+          <Reveal stagger>
+            <ol className="border-b border-border">
+              {STEPS.map((step, index) => (
+                <li key={step.title} {...staggerItem(index)} className="border-t border-border py-6">
+                  <h3 className="text-h3 text-text">{step.title}</h3>
+                  <p className="mt-2 max-w-md text-body-md text-tertiary">{step.description}</p>
+                </li>
+              ))}
+            </ol>
+            <Card variant="insight" {...staggerItem(STEPS.length)} className="mt-6 rounded-md p-6">
+              <h3 className="text-h3">{LEARNS.title}</h3>
+              <p className="mt-2 max-w-md text-body-md">{LEARNS.description}</p>
+            </Card>
+          </Reveal>
         </div>
         <figure className="min-[900px]:sticky min-[900px]:top-24">
-          <Image
-            src={MENU_CAPTURE.src}
-            alt={MENU_CAPTURE.alt}
-            width={MENU_CAPTURE.width}
-            height={MENU_CAPTURE.height}
-            sizes="(max-width: 767px) calc(100vw - 35.2px), (max-width: 899px) calc(100vw - 70.4px), 368px"
-            className="h-auto w-full rounded-sm border border-border"
-          />
-          <figcaption className="mt-2 text-body-sm text-tertiary">
-            Menú de ejemplo, tal como lo ves en Fresco.
-          </figcaption>
+          {/* FRESCO-1450: `Reveal` sits inside the figure so the sticky element itself is not wrapped. */}
+          <Reveal>
+            <Image
+              src={MENU_CAPTURE.src}
+              alt={MENU_CAPTURE.alt}
+              width={MENU_CAPTURE.width}
+              height={MENU_CAPTURE.height}
+              sizes="(max-width: 767px) calc(100vw - 35.2px), (max-width: 899px) calc(100vw - 70.4px), 368px"
+              className="h-auto w-full rounded-sm border border-border"
+            />
+            <figcaption className="mt-2 text-body-sm text-tertiary">
+              Menú de ejemplo, tal como lo ves en Fresco.
+            </figcaption>
+          </Reveal>
         </figure>
       </div>
     </section>

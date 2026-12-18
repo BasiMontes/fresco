@@ -106,6 +106,19 @@ describe('Reveal', () => {
       expect(wrapper).not.toHaveAttribute('data-revealed');
     });
 
+    test('FRESCO-1450: `stagger` marks the wrapper so its items settle in turn, and a plain Reveal does not', () => {
+      const { unmount } = renderWithProviders(<Reveal stagger><p>contenido</p></Reveal>);
+      const wrapper = screen.getByText('contenido').parentElement as HTMLElement;
+      expect(wrapper).toHaveAttribute('data-reveal-stagger');
+
+      fireIntersection(true);
+      expect(wrapper).toHaveAttribute('data-revealed');
+      unmount();
+
+      renderWithProviders(<Reveal><p>otro</p></Reveal>);
+      expect(screen.getByText('otro').parentElement).not.toHaveAttribute('data-reveal-stagger');
+    });
+
     test('reveals once the section intersects the viewport', () => {
       renderWithProviders(<Reveal><p>contenido</p></Reveal>);
       const wrapper = screen.getByText('contenido').parentElement as HTMLElement;

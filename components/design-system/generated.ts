@@ -255,6 +255,7 @@ export const COMPONENT_APIS = {
       { name: 'children', type: 'ReactNode', optional: false },
       { name: 'className', type: 'string', optional: true },
       { name: 'threshold', type: 'number', optional: true },
+      { name: 'stagger', type: 'boolean', optional: true },
     ],
     variants: [],
   },

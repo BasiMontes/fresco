@@ -12,6 +12,7 @@ const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const EXEMPT: Record<string, string> = {
   'css-duration.ts': 'internal helper, not a component',
   'use-list-enter-animation.ts': 'hook, not a component',
+  'stagger-item.ts': 'props helper for Reveal stagger, not a component',
 };
 
 // Recursive and any script extension, like the generator's own scan: a component in a folder or a `.jsx` file must not slip through.
