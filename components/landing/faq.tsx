@@ -29,7 +29,8 @@ export function Faq() {
                 <PlusMark className={cn('transition-transform', isOpen && 'rotate-45 text-primary')} />
               </button>
               {isOpen && (
-                <p id={`faq-answer-${index}`} className="mt-2 text-body-sm text-tertiary">
+                // FRESCO-1450: the answer rises in when its question opens (`[data-answer-enter]`, quick end of the scale).
+                <p id={`faq-answer-${index}`} data-answer-enter className="mt-2 text-body-sm text-tertiary">
                   {faq.answer}
                 </p>
               )}

@@ -8,6 +8,12 @@ interface RevealProps {
   className?: string
   /** Viewport intersection ratio that triggers the reveal. Default 0.15. */
   threshold?: number
+  /**
+   * FRESCO-1450 — enter in sequence instead of as one block. The wrapper itself stays put and each descendant
+   * marked `data-stagger-item` settles in turn, `--duration-stagger` times 3 times its `--i` after the one before.
+   * Use it where the order means something (steps, a day's moments, two plans), never as a decoration.
+   */
+  stagger?: boolean
 }
 
 /**
@@ -32,7 +38,7 @@ interface RevealProps {
  * section is at least mostly on screen, or already scrolled past). Both are
  * removed once the section is revealed.
  */
-export function Reveal({ children, className, threshold = 0.15 }: RevealProps) {
+export function Reveal({ children, className, threshold = 0.15, stagger = false }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
   const [revealed, setRevealed] = useState(false);
@@ -116,6 +122,7 @@ export function Reveal({ children, className, threshold = 0.15 }: RevealProps) {
       ref={ref}
       className={className}
       data-reveal={mounted ? '' : undefined}
+      data-reveal-stagger={stagger ? '' : undefined}
       data-revealed={revealed ? '' : undefined}
     >
       {children}
