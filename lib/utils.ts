@@ -14,6 +14,7 @@ export const THEME_FONT_SIZES = [
   'h4',
   'h5',
   'h6',
+  'display-xl',
   'display-light',
   'body-md',
   'body-sm',

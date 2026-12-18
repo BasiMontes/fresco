@@ -149,7 +149,7 @@ export function Hero() {
     // FRESCO-1452: `overflow-clip` so the parallax never pushes the plates over the next section.
     <section className="overflow-clip">
       <div className="mx-auto max-w-5xl px-4 py-12 md:grid md:grid-cols-12 md:items-start md:gap-x-6 md:px-8 md:pb-24 md:pt-16">
-        <div className="hero-rise relative z-10 md:col-span-9 md:row-start-1">
+        <div className="hero-rise relative z-10 md:col-span-9 md:col-start-1 md:row-start-1">
           {/* FRESCO-1452: the headline is set at `display-xl` (divergence 5-AM) and carries a decorative seal that
             repeats the claim already in the paragraph below (divergence 5-AN), replacing the small eyebrow that said
             the same. The wrapper takes the headline's size so the seal's em offsets follow it. */}
@@ -160,7 +160,7 @@ export function Hero() {
               <span className="text-accent-2-700">súper.</span>
             </h1>
             <div aria-hidden="true" className="pointer-events-none absolute right-0 top-[-0.1em] z-10 md:left-[4.15em] md:right-auto md:top-[-0.12em]">
-              <div className="hero-seal -rotate-[9deg] grid size-[92px] place-content-center rounded-full bg-primary text-center text-background md:size-32">
+              <div className="hero-seal -rotate-[9deg] grid size-20 place-content-center rounded-full bg-primary text-center tracking-normal text-background md:size-32">
                 <small className="text-caption font-semibold leading-tight">Tu menú en</small>
                 <b className="font-heading text-h2 font-normal leading-none md:text-[48px]">30</b>
                 <small className="text-caption font-semibold leading-tight">segundos</small>
