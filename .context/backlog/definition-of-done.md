@@ -119,6 +119,22 @@ A weakness with no effect the user can see (a slower recovery nobody notices, a 
 Origin: FRESCO-1283 and FRESCO-1284 were opened as `Tarea`, and FRESCO-1283 was closed on "code on `main`, deploy
 success" without the re-run its own plan listed.
 
+## A defect the user sees is an `Error`, also before public use (decision 2026-12-18, audit 15 F5, FRESCO-1442)
+
+A defect a user can see in the app is opened as `Error`, not `Tarea`: a wrong or false message, a field that accepts
+a value it cannot save, a broken photo, a touch target or a contrast below the accessibility limit, a notice that
+promises something untrue, a product matched to the wrong ingredient. That holds while the app is still unreleased:
+the type decides which checks apply (severity, `error_type`, root cause and evidence, the capture row above, the
+parent and link checks of `bun run jira:closure-evidence`), and none of them looks at a `Tarea`. A change with no
+effect the user can see (a refactor, a log line, a script) stays a `Tarea`.
+
+The decision is **forward only**, like the traceability one above: audit 15 found eight such defects typed `Tarea` in
+the window of 2026-12-02 to 2026-12-17 (FRESCO-1387, 1414, 1416, 1419, 1420, 1426, 1434, 1435); the six already
+`Finalizada` stay as they are, and only the two still open (FRESCO-1434 and 1435) were retyped. Retyping a closed card
+means filling severity and root cause for a fix nobody measured at the time. A card retyped from `Tarea` needs the
+Jira bulk-move API (a team-managed project cannot change the type by edit) and `error_type` and `root_cause` set
+afterwards by REST.
+
 ## Where this plugs in
 
 - **`bug-fix-workflow.md`** — Phase 3 (reproduction-or-rejection gate) and Phase 7
