@@ -63,6 +63,15 @@ over the same window, the defects (`Error`) resolved with no epic or no link, sa
 of the two is missing, and exits 1 while there is any. Run it after a batch of closures,
 next to the closing-comment check; it must print 0 for both.
 
+The same run also lists, over the same window, the defects of `error_type` visual resolved with nothing
+attached (FRESCO-1443, audit 15 finding F6): the screenshot the Defect row asks for for a screen defect. It
+checks that a file is attached, not that it is the right one, and not that the comment says it shows the
+corrected state when the original was not captured: those stay a review call. And it lists the epics still open
+whose children are all `Finalizada` or `Rechazos` (FRESCO-1440, audit 15 finding F3), over every open epic and not
+only the window, because an epic stays forgotten after the window closes. An epic in `Aplazada` is a decision
+already taken and is not listed; a child in `Aplazada` keeps its epic out, since that work was set aside, not
+finished.
+
 The same run lists the defects resolved in the window with no Root Cause (`root_cause`, FRESCO-1354,
 audits 12 and 13 finding F6) and exits 1 while there is any: FRESCO-1300, 1302 and 1337 had closed
 without one because nothing measured it. It is forward only too. A wider window (`--days 90`) still lists

@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'bun:test';
-import { exitCodeFor, extractClosingCriteriaQuery, findClosedWithoutEvidence, findDefectsWithoutRootCause, findDefectsWithoutTraceability, parseDays, readRootCauseFieldId } from './check-closure-evidence';
+import { exitCodeFor, extractClosingCriteriaQuery, findClosedWithoutEvidence, findDefectsWithoutRootCause, findDefectsWithoutTraceability, findFinishedOpenEpics, findVisualDefectsWithoutAttachment, isOpenEpic, parseDays, readFieldId, readRootCauseFieldId } from './check-closure-evidence';
 
 /** FRESCO-812: the closure-evidence check keeps the ticket's metric reproducible. */
 
-const issue = (key: string, commentCount: number) => ({ key, summary: `summary ${key}`, issueType: 'Tarea', commentCount, hasParent: true, linkCount: 1, rootCause: null });
+const issue = (key: string, commentCount: number) => ({ key, summary: `summary ${key}`, issueType: 'Tarea', commentCount, hasParent: true, linkCount: 1, rootCause: null, errorType: null, attachmentCount: 0 });
 
 describe('findClosedWithoutEvidence', () => {
   test('keeps only the closed tickets with zero comments', () => {
@@ -37,7 +37,7 @@ describe('parseDays', () => {
  * link to what it regressed. The Definition of Done already asked for it; this measures it
  * the way the closure-evidence rule is measured, over the same recent window.
  */
-const defect = (key: string, extra: { hasParent?: boolean, linkCount?: number, issueType?: string, rootCause?: string | null } = {}) => ({
+const defect = (key: string, extra: { hasParent?: boolean, linkCount?: number, issueType?: string, rootCause?: string | null, errorType?: string | null, attachmentCount?: number } = {}) => ({
   key,
   summary: `summary ${key}`,
   issueType: extra.issueType ?? 'Error',
@@ -45,6 +45,8 @@ const defect = (key: string, extra: { hasParent?: boolean, linkCount?: number, i
   hasParent: extra.hasParent ?? true,
   linkCount: extra.linkCount ?? 1,
   rootCause: extra.rootCause === undefined ? 'code_error' : extra.rootCause,
+  errorType: extra.errorType === undefined ? 'functional' : extra.errorType,
+  attachmentCount: extra.attachmentCount ?? 0,
 });
 
 describe('findDefectsWithoutTraceability', () => {
@@ -138,8 +140,87 @@ describe('readRootCauseFieldId', () => {
   });
 });
 
+/**
+ * FRESCO-1443 (audit 15, finding F6): the Definition of Done asks for the screenshot of a screen defect and
+ * FRESCO-1424 closed with none attached. Only visual defects are judged; whether the attached capture is the
+ * right one stays a review call.
+ */
+describe('findVisualDefectsWithoutAttachment', () => {
+  test('flags a visual defect with nothing attached', () => {
+    expect(findVisualDefectsWithoutAttachment([defect('FRESCO-1', { errorType: 'visual', attachmentCount: 0 })]).map(i => i.key)).toEqual(['FRESCO-1']);
+  });
+
+  test('a visual defect with a capture is fine', () => {
+    expect(findVisualDefectsWithoutAttachment([defect('FRESCO-2', { errorType: 'visual', attachmentCount: 1 })])).toEqual([]);
+  });
+
+  test('reads the option without regard to case', () => {
+    expect(findVisualDefectsWithoutAttachment([defect('FRESCO-3', { errorType: 'Visual' })]).map(i => i.key)).toEqual(['FRESCO-3']);
+  });
+
+  test('never looks at other error types, which have their own evidence', () => {
+    expect(findVisualDefectsWithoutAttachment([defect('FRESCO-4', { errorType: 'data' }), defect('FRESCO-5', { errorType: null })])).toEqual([]);
+  });
+
+  test('never looks at other ticket kinds, even with the visual option set', () => {
+    expect(findVisualDefectsWithoutAttachment([defect('FRESCO-6', { issueType: 'Tarea', errorType: 'visual' })])).toEqual([]);
+  });
+});
+
+/**
+ * FRESCO-1440 (audit 15, finding F3): audits 14 and 15 each found an epic still open with every child done.
+ * `Aplazada` is deliberately not terminal: a parked child means the epic still has work set aside.
+ */
+describe('findFinishedOpenEpics', () => {
+  const epic = (key: string, childStatuses: string[]) => ({ key, summary: `summary ${key}`, childStatuses });
+
+  test('flags an open epic whose children are all finished', () => {
+    expect(findFinishedOpenEpics([epic('FRESCO-1', ['Finalizada', 'Finalizada'])]).map(e => e.key)).toEqual(['FRESCO-1']);
+  });
+
+  test('a rejected child counts as finished', () => {
+    expect(findFinishedOpenEpics([epic('FRESCO-2', ['Finalizada', 'Rechazos'])]).map(e => e.key)).toEqual(['FRESCO-2']);
+  });
+
+  test('one child still moving keeps the epic out', () => {
+    expect(findFinishedOpenEpics([epic('FRESCO-3', ['Finalizada', 'Merged']), epic('FRESCO-4', ['Listo'])])).toEqual([]);
+  });
+
+  test('a parked child keeps the epic out: its ideas are set aside, not finished', () => {
+    expect(findFinishedOpenEpics([epic('FRESCO-5', ['Finalizada', 'Aplazada'])])).toEqual([]);
+  });
+
+  test('an epic with no children says nothing about being finished', () => {
+    expect(findFinishedOpenEpics([epic('FRESCO-6', [])])).toEqual([]);
+  });
+});
+
+describe('isOpenEpic', () => {
+  test.each([['Listo'], ['WIP'], ['Merged'], [undefined]])('%s is still open', (status) => {
+    expect(isOpenEpic(status)).toBe(true);
+  });
+
+  test.each([['Finalizada'], ['Rechazos'], ['Aplazada']])('%s is already decided', (status) => {
+    expect(isOpenEpic(status)).toBe(false);
+  });
+});
+
+describe('readFieldId', () => {
+  test('takes the id of any slug of the field catalog', () => {
+    expect(readFieldId('{"error_type":{"id":"customfield_10193"}}', 'error_type')).toBe('customfield_10193');
+  });
+
+  test('reads the real catalog, so a renamed error_type slug fails here and not as a silent empty list', () => {
+    expect(readFieldId(readFileSync(new URL('../.agents/jira-fields.json', import.meta.url), 'utf8'), 'error_type')).toMatch(/^customfield_\d+$/);
+  });
+
+  test('throws when the slug is missing', () => {
+    expect(() => readFieldId('{}', 'error_type')).toThrow('slug error_type not found');
+  });
+});
+
 describe('exitCodeFor', () => {
-  const none = { withoutEvidence: [], untraceable: [], withoutCriteria: [], withoutRootCause: [] };
+  const none = { withoutEvidence: [], untraceable: [], withoutCriteria: [], withoutRootCause: [], visualWithoutAttachment: [], finishedOpenEpics: [] };
 
   test('is 0 when no list has a card', () => {
     expect(exitCodeFor(none)).toBe(0);
@@ -153,5 +234,10 @@ describe('exitCodeFor', () => {
 
   test('is 1 when a defect closed without a Root Cause', () => {
     expect(exitCodeFor({ ...none, withoutRootCause: [defect('FRESCO-1', { rootCause: null })] })).toBe(1);
+  });
+
+  test('is 1 when a visual defect closed with nothing attached, or an epic stayed open with every child done', () => {
+    expect(exitCodeFor({ ...none, visualWithoutAttachment: [defect('FRESCO-1', { errorType: 'visual' })] })).toBe(1);
+    expect(exitCodeFor({ ...none, finishedOpenEpics: [{ key: 'FRESCO-2' }] })).toBe(1);
   });
 });
