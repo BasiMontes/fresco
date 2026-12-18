@@ -164,6 +164,29 @@ Con el mismo código que el 2026-12-02, el runtime caliente vuelve a los número
 
 **Siguiente medición:** en la fila de la pasada ordinaria de auditoría (hacia el 2026-12-23), con la pila recién arrancada: una ejecución en frío y tres en caliente. Si en caliente `generar-menu` o `abrir-lista` siguen por encima de unas 3 veces el estado estable del 2026-11-24, entonces sí se busca un commit; hasta entonces no.
 
+### 2026-12-18: la medición en frío y en caliente que prometió FRESCO-1373 (FRESCO-1441)
+
+Ejecutado el 2026-12-18 (semana 2026-W51), en la semana de la pasada de auditoría 15, que es la ordinaria adelantada seis días y no una fuera de ciclo (`.context/audits/README.md`). Pila parada y arrancada de cero con `supabase start -x realtime,storage-api,imgproxy,studio,mailpit,logflare,vector` (CLI 2.109.1, 25 s, solo el aviso de versiones de servicio distintas al proyecto enlazado, sin el fallo de arranque del 2026-12-02). Después, `scripts/chaos/local.sh flows` cuatro veces seguidas, la primera justo tras el arranque, y una quinta para leer el código de salida, que fue `0`. Las cuatro salieron con los cuatro flujos en `OK`.
+
+| Flujo             | 1.ª, en frío        | 2.ª a 4.ª, en caliente              | Caliente del 2026-12-02 (noche) | 2026-11-24      |
+| ----------------- | ------------------- | ----------------------------------- | ------------------------------- | --------------- |
+| `login`           | 0,067 s             | 0,064 a 0,065 s                     | 0,119 a 0,121 s                 | 0,118 a 0,124 s |
+| `generar-menu`    | **0,642 s**         | 0,037 a 0,041 s (21 franjas)        | 0,062 a 0,066 s                 | 0,064 a 0,072 s |
+| `abrir-lista`     | **0,117 s**         | 0,028 a 0,030 s (26 a 31 productos) | 0,042 a 0,053 s                 | 0,044 a 0,050 s |
+| `marcar-producto` | 0,007 s             | 0,003 a 0,004 s                     | 0,005 s                         | 0,004 a 0,005 s |
+
+Qué dice:
+
+- **La hipótesis de FRESCO-1373 se mantiene.** La primera ejecución tras un arranque limpio es la lenta (`generar-menu` unas 16 veces su caliente, `abrir-lista` unas 4) y en caliente vuelve a su sitio, esta vez por debajo del estado estable del 2026-11-24. El umbral que dejó escrito la fila anterior (3 veces ese estado estable, unos 0,2 s en `generar-menu` y unos 0,14 s en `abrir-lista`) no se supera en caliente en ningún flujo, así que no se busca ningún commit y no hay tarjeta. El frío de `generar-menu` es el más alto de las dos mediciones en frío (0,448 s el 2026-12-02) y sigue unas 4,7 veces por debajo de su límite de 3 s.
+- **Todo es más rápido que el 2026-12-02, también `login` y `marcar-producto`**, que no pasan por lo que cambió entonces. Lo más probable es la máquina (carga, térmica, qué más estaba abierto) y no el código; no se midió. Es una razón más para comparar siempre contra la misma sesión y no contra un número de otro día.
+- **El número de productos de `abrir-lista` baja en cada ejecución** (33, 31, 29, 26), con una cuenta desechable nueva cada vez. No se sabe por qué: puede ser la generación del menú, que no es determinista, o un efecto del volumen. No toca ningún límite ni pone nada en `FAIL`, y no se ha investigado. Si la próxima fila repite una bajada así de ordenada, se mira.
+
+Escenarios no ejecutados: `rest-pause`, `db-restart`, `edge-stop`, `edge-pause` y `chaos:stripe-stall`. La tarjeta pedía solo la medición de `flows`, y su última fila (2026-12-02) los repitió sin cambios.
+
+Nuevas debilidades: ninguna, no hay tarjetas de tipo `Error`.
+
+**Siguiente medición:** en la fila de la próxima pasada ordinaria de auditoría (hacia el 2027-01-17), con la pila recién arrancada: una ejecución en frío y tres en caliente, y se anota el recuento de productos de `abrir-lista` de cada una.
+
 ---
 
 ## Escrituras con la red cortada (FRESCO-1251, fase 1)
