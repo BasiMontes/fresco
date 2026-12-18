@@ -3,7 +3,9 @@ name: lcp-budget
 # FRESCO-751. Manual only: measures the real mobile LCP of a deployed URL under
 # applied slow-4G + 4x CPU throttling, cold on every run, and fails when the
 # median exceeds the budget. See scripts/measure-lcp.ts for why this is used
-# instead of Lighthouse's simulated throttling.
+# instead of Lighthouse's simulated throttling. The run summary also shows the
+# first run next to the median (FRESCO-1445): it carries the cold start of the
+# deployment and is a notice, never a second failing condition.
 
 on:
   workflow_dispatch:
