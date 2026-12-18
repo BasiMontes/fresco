@@ -119,8 +119,10 @@ function HeroMarqueeColumn({
 
 function HeroIllustrationComposition() {
   return (
-    // FRESCO-1452: from `md` the plates sit in columns 8-12 and lag behind the page on scroll (`hero-lag`); the
-    // headline overlaps the start of this block, so it keeps its own layer above (`z-10` on the copy).
+    // FRESCO-1452: from `md` the plates sit in columns 8-12 and lag behind the page on scroll (`hero-lag`, `md` only).
+    // The lag moves the caption too, so the hero keeps a bottom padding at least as tall as the lag (13svh vs 12svh):
+    // `overflow-clip` on the section would otherwise cut the caption the FLUX terms require. The copy stops at column 8
+    // so its box never sits over the plates and swallows their hover.
     <div className="hero-lag mt-8 md:col-span-5 md:col-start-8 md:row-start-1 md:ml-12 md:mt-12">
       {/* The columns are decorative; the caption below sits outside the edge fade and is read. */}
       <div className="flex h-[440px] gap-3 md:h-[520px] md:gap-4" aria-hidden="true">
@@ -148,8 +150,8 @@ export function Hero() {
   return (
     // FRESCO-1452: `overflow-clip` so the parallax never pushes the plates over the next section.
     <section className="overflow-clip">
-      <div className="mx-auto max-w-5xl px-4 py-12 md:grid md:grid-cols-12 md:items-start md:gap-x-6 md:px-8 md:pb-24 md:pt-16">
-        <div className="hero-rise relative z-10 md:col-span-9 md:col-start-1 md:row-start-1">
+      <div className="mx-auto max-w-5xl px-4 py-12 md:grid md:grid-cols-12 md:items-start md:gap-x-6 md:px-8 md:pb-[max(6rem,13svh)] md:pt-16">
+        <div className="hero-rise relative z-10 md:col-span-8 md:col-start-1 md:row-start-1">
           {/* FRESCO-1452: the headline is set at `display-xl` (divergence 5-AM) and carries a decorative seal that
             repeats the claim already in the paragraph below (divergence 5-AN), replacing the small eyebrow that said
             the same. The wrapper takes the headline's size so the seal's em offsets follow it. */}
@@ -160,9 +162,9 @@ export function Hero() {
               <span className="text-accent-2-700">súper.</span>
             </h1>
             <div aria-hidden="true" className="pointer-events-none absolute right-0 top-[-0.1em] z-10 md:left-[4.15em] md:right-auto md:top-[-0.12em]">
-              <div className="hero-seal -rotate-[9deg] grid size-20 place-content-center rounded-full bg-primary text-center tracking-normal text-background md:size-32">
+              <div className="hero-seal -rotate-[9deg] grid size-20 place-content-center rounded-full bg-primary text-center tracking-normal text-background md:size-24 lg:size-32">
                 <small className="text-caption font-semibold leading-tight">Tu menú en</small>
-                <b className="font-heading text-h2 font-normal leading-none md:text-[48px]">30</b>
+                <b className="font-heading text-h2 font-normal leading-none md:text-[40px] lg:text-[48px]">30</b>
                 <small className="text-caption font-semibold leading-tight">segundos</small>
               </div>
             </div>

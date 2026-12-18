@@ -1534,10 +1534,14 @@
         animation-timeline: scroll(root);
         animation-range: 0 80svh;
       }
-      .hero-lag {
-        animation: fresco-hero-lag linear both;
-        animation-timeline: scroll(root);
-        animation-range: 0 80svh;
+      /* The plates sit under the copy on a phone and only lag beside it, from `md` (the hero's bottom padding
+         is sized for that lag, see `hero.tsx`). */
+      @media (min-width: 768px) {
+        .hero-lag {
+          animation: fresco-hero-lag linear both;
+          animation-timeline: scroll(root);
+          animation-range: 0 80svh;
+        }
       }
     }
   }
