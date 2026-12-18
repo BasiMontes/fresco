@@ -14,7 +14,19 @@ describe('Hero', () => {
     const heading = screen.getByRole('heading', { level: 1 });
     expect(heading).toHaveTextContent('Deja de improvisar en el súper.');
     expect(screen.getByText(/Fresco es el planificador de menús semanales/)).toBeInTheDocument();
-    expect(screen.getByText('Tu menú semanal, listo en 30 segundos')).toBeInTheDocument();
+    // FRESCO-1452: the small eyebrow that said the same is gone; the seal carries it (decoratively).
+    expect(screen.queryByText('Tu menú semanal, listo en 30 segundos')).not.toBeInTheDocument();
+  });
+
+  test('FRESCO-1452: the seal repeats the claim for the eye only, so assistive technology reads it once', () => {
+    const { container } = renderWithProviders(<Hero />);
+
+    const seal = container.querySelector('.hero-seal');
+    expect(seal).not.toBeNull();
+    expect(seal?.textContent).toBe('Tu menú en30segundos');
+    expect(seal?.closest('[aria-hidden="true"]')).not.toBeNull();
+    // The heading is still only the headline: the seal is a sibling of the h1, not inside it.
+    expect(screen.getByRole('heading', { level: 1 })).not.toContainElement(seal);
   });
 
   test('primary CTA leads to onboarding and reports the hero location', async () => {

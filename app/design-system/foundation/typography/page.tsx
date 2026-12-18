@@ -6,6 +6,7 @@ import { testIdPart } from '@/components/design-system/test-id';
 const STEP_CLASS: Record<(typeof TYPE_STEPS)[number]['step'], string> = {
   'h1': 'text-h1 font-heading',
   'h2': 'text-h2 font-heading',
+  'display-xl': 'text-display-xl font-heading',
   'display-light': 'text-display-light font-heading',
   'h3': 'text-h3',
   'h4': 'text-h4',
