@@ -63,7 +63,7 @@ export function LearnsPro() {
                 <span
                   aria-hidden="true"
                   className={cn(
-                    'absolute -left-[32px] top-[6px] size-[11px] rounded-full border-2 border-primary md:-top-[6px] md:left-0',
+                    'absolute -left-[31px] top-[6px] size-[11px] rounded-full border-2 border-primary md:-top-[5px] md:left-0',
                     item.highlighted ? 'bg-primary' : 'bg-surface',
                   )}
                 />

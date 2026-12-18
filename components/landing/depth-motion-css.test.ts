@@ -48,5 +48,9 @@ describe('landing depth motion', () => {
     expect(css).toContain('.timeline-line::before');
     // the hidden state needs [data-reveal], which exists only after mount, so server HTML shows the whole line
     expect(css).toContain('[data-reveal]:not([data-revealed]) .timeline-line::before');
+    // print: the rule that resets it carries the same selector as the hidden state, so it wins the cascade
+    const print = css.slice(css.lastIndexOf('@media print', css.indexOf('Hero photo marquee')));
+    expect(print).toContain('[data-reveal]:not([data-revealed]) .timeline-line::before');
+    expect(print).toContain('transform: none');
   });
 });

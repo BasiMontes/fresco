@@ -1512,8 +1512,17 @@
         transform: scaleX(0);
       }
     }
+    /* The line draws first and the nodes light up after it: the stagger starts 5 steps in (200 ms), then keeps its
+       usual 3-step rhythm. Same tokens as the block rule above, no new number. */
+    [data-reveal][data-reveal-stagger] .timeline-line > [data-stagger-item] {
+      transition-delay:
+        calc(var(--duration-stagger) * (5 + 3 * var(--i, 0))),
+        calc(var(--duration-stagger) * (5 + 3 * var(--i, 0)));
+    }
   }
+  /* Same weight as the hidden state above, declared after it, so a printout shows the whole line. */
   @media print {
+    [data-reveal]:not([data-revealed]) .timeline-line::before,
     .timeline-line::before {
       transform: none;
       transition: none;

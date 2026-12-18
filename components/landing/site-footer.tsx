@@ -31,19 +31,19 @@ export function SiteFooter() {
   const { openSettings } = useCookieConsent();
 
   return (
-    <footer data-brand-ground className="overflow-clip bg-primary px-4 md:px-8">
+    <footer data-brand-ground className="overflow-clip bg-primary">
       {/*
         FRESCO-1452: the wordmark closes the page. It is the background of the footer, tone on tone (`accent-700` on
         `primary`, pinned in `[data-brand-ground]` so dark mode keeps it dark), and the links and the copyright sit in
-        front of it. From `md` it sets the height of the footer and the links are laid over it; below `md` it sits behind
-        the stacked links. It is decoration (`aria-hidden`); the brand name stays in the copyright line. It replaces the
+        front of it. From `md` it shares one grid cell with the links, so it sets the height of the footer unless the links need
+        more room (larger text); below `md` it sits behind the stacked links. It is decoration (`aria-hidden`); the brand name stays in the copyright line. It replaces the
         small logo that used to sit beside the links.
       */}
-      <div className="relative mx-auto max-w-5xl pt-8">
-        <Reveal className="absolute inset-x-0 bottom-0 md:static">
+      <div className="relative mx-auto max-w-5xl px-4 pt-8 md:grid md:px-8">
+        <Reveal className="absolute inset-x-0 bottom-0 md:static md:col-start-1 md:row-start-1">
           <div aria-hidden="true" className="footer-wordmark" />
         </Reveal>
-        <div className="relative z-10 flex flex-col justify-between gap-6 pb-4 md:absolute md:inset-x-8 md:bottom-0 md:top-8">
+        <div className="relative z-10 flex flex-col justify-between gap-6 pb-4 md:col-start-1 md:row-start-1">
           <div className="flex flex-wrap gap-x-6">
             {FOOTER_LINKS.map(({ label, href }) => (
               <Link

@@ -19,7 +19,9 @@ describe('SiteFooter', () => {
     const footer = screen.getByRole('contentinfo');
     const wordmark = footer.querySelector('.footer-wordmark');
     expect(wordmark).not.toBeNull();
-    expect(wordmark?.closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(wordmark?.getAttribute('aria-hidden')).toBe('true');
+    // the links sit in a layer above it
+    expect(footer.querySelector('.z-10 [data-testid="site_footer_cookie_settings_link"]')).not.toBeNull();
     // the small logo it replaces is gone: the brand name lives in the copyright line
     expect(footer.querySelector('img')).toBeNull();
 
