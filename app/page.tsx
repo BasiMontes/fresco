@@ -53,8 +53,12 @@ export default async function GuestLandingPage() {
             matters (pain), what Pro adds (timeline), price, questions. The
             usual hero → problem → three features → pricing order is one of
             the template signals Anti Web Slop counts. The page-wide scroll
-            reveal of FRESCO-446 is gone; only the Pro timeline nodes settle
-            in (`LearnsPro`, disabled under prefers-reduced-motion). */}
+            reveal of FRESCO-446 is gone. FRESCO-1450 brought back entries
+            only where they follow the content: the Pro timeline nodes
+            (`LearnsPro`), the pain points, the steps and the two plans in
+            order (`Reveal stagger`), plus the menu capture and the closing
+            that settle once. No uniform fade on every section; all of it
+            is disabled under prefers-reduced-motion. */}
         <Hero />
         <BrandVideo />
         <HowItWorks />
