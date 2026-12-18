@@ -13,6 +13,7 @@
 //   bun scripts/measure-lcp.ts --url=http://localhost:3000 --runs=5 --budget=2500
 //   bun scripts/measure-lcp.ts --channel=chrome      # use the installed Chrome
 
+import { appendFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
 const DEFAULT_URL = 'https://fresco-pro.vercel.app/';
@@ -32,6 +33,30 @@ export function median(values: number[]): number {
   const sorted = [...values].sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
   return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
+}
+
+/**
+ * FRESCO-1445 — the markdown shown on the workflow run page. The median decides pass or fail and is built to
+ * ignore an outlier, but the first run is the one that pays the cold start of the deployment, and so the figure a
+ * person arriving for the first time sees (audit 15 F8: 2.0 to 2.45 s against a median of 0.76 s). Showing both
+ * keeps that cost visible without turning it into a second failing condition.
+ */
+export function summaryMarkdown(samples: number[], budget: number, url: string): string {
+  const share = (ms: number) => `${Math.round((ms / budget) * 100)} %`;
+  const first = samples[0];
+  const med = median(samples);
+  return [
+    `### LCP of ${url}`,
+    '',
+    '| | LCP | Share of the budget |',
+    '| --- | ---: | ---: |',
+    `| First run (includes the cold start of the deployment) | ${first} ms | ${share(first)} |`,
+    `| Median of ${samples.length} cold runs (decides pass or fail) | ${med} ms | ${share(med)} |`,
+    `| Budget | ${budget} ms | 100 % |`,
+    '',
+    `All runs: ${samples.join(', ')} ms.`,
+    '',
+  ].join('\n');
 }
 
 function arg(name: string, fallback: string): string {
@@ -92,6 +117,9 @@ if (import.meta.main) {
 
   const med = median(samples);
   console.log(`\n${url}\nmedian LCP ${med} ms (budget ${budget} ms) over ${runs} cold runs: ${samples.join(', ')}`);
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, summaryMarkdown(samples, budget, url));
+  }
   if (med > budget) {
     console.error(`::error::Median LCP ${med} ms exceeds the ${budget} ms budget.`);
     process.exit(1);
