@@ -499,6 +499,8 @@ Which would you prefer?
 | Cannot reproduce              | Request more info or close | → Need Info / Cannot Reproduce |
 | Deferred (low priority/risk)  | Document and defer         | → Deferred                     |
 
+**Type check (FRESCO-1442).** A defect the user can see is an `Error`, also before public use; a card opened as `Tarea` for such a defect is retyped before the fix starts (rule and how: `.context/backlog/definition-of-done.md`, "A defect the user sees is an `Error`"). A change with no visible effect stays a `Tarea`.
+
 **Reproduction-or-rejection gate (FRESCO-313, HALLAZGO MEDIO D).** A defect does not reach ANY terminal status (`Finalizada` / `Rechazos` / `Won't Fix` / `Duplicate`) until it carries EITHER numbered reproduction steps (in the description or a comment) OR a documented reason it cannot/should not be reproduced (env difference, WAD with the code cited, duplicate link, deferred rationale). A one-line defect with no repro and no rejection rationale is not closable — add the missing half first. This is the agent-side reinforcement of the Jira workflow validator the owner configures on the Error workflow; apply it even where the validator is not yet in place. This gate + its Phase 7 close confirmation are the **defect-specific instance** of the project-wide close policy in `.context/backlog/definition-of-done.md` (FRESCO-404): close on the metric, not the mechanism.
 
 **For "Real Bug" - Check if Hotfix needed:**
