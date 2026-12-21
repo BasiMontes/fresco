@@ -88,7 +88,7 @@ returns table (
       and d.dia = p_fecha
   )
   group by ps.id, ps.user_id, ps.endpoint, ps.p256dh, ps.auth;
-$$ language sql stable security definer set search_path = public;
+$$ language sql stable security definer set search_path = public, pg_temp;
 
 comment on function public.get_daily_meal_push_targets(text, public.dia_semana, date) is
   'FRESCO-1210: push subscriptions of people who switched the daily push on, with the names of the dishes planned for that weekday of that ISO week, skipping people who already got it on p_fecha and slots the person discarded or removed. service_role only: called exclusively by the send-daily-meal-push Edge Function, which computes the three parameters itself from the Europe/Madrid date.';
