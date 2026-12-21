@@ -175,7 +175,7 @@ export function VoiceAccessCard() {
         )}
 
         <details className="mt-3" data-testid="voice_access_steps">
-          <summary className="cursor-pointer text-body-sm font-semibold">Cómo configurar el atajo</summary>
+          <summary className="flex min-h-[44px] cursor-pointer items-center text-body-sm font-semibold">Cómo configurar el atajo</summary>
           <ol className="mt-2 list-decimal space-y-1 pl-5 text-body-sm">
             <li>Abre la app Atajos y crea un atajo nuevo.</li>
             <li>
