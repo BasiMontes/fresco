@@ -53,7 +53,7 @@ const send = (read: ConsentRead) =>
 
 describe('captureServerEvent', () => {
   test('sends the event with the key, id and properties when consent is explicitly true', async () => {
-    await send({ data: { analytics_consent: true, analytics_consent_version: 'provisional-2026-10-19' } })
+    await send({ data: { analytics_consent: true, analytics_consent_version: 'provisional-2026-12-21' } })
     expect(calls).toHaveLength(1)
     expect(calls[0].url).toBe('https://eu.posthog.test/capture/')
     expect(JSON.parse(String(calls[0].init.body))).toEqual({ api_key: 'phc_test', event: 'push_sent', distinct_id: 'u1', properties: { kind: 'x' } })
@@ -73,17 +73,17 @@ describe('captureServerEvent', () => {
 
   test('sends nothing when the key or host is not configured', async () => {
     delete env.POSTHOG_HOST
-    await send({ data: { analytics_consent: true, analytics_consent_version: 'provisional-2026-10-19' } })
+    await send({ data: { analytics_consent: true, analytics_consent_version: 'provisional-2026-12-21' } })
     expect(calls).toEqual([])
   })
 
   test('a non-2xx answer does not reject', async () => {
     fetchResult = async () => new Response('no', { status: 500 })
-    await expect(send({ data: { analytics_consent: true, analytics_consent_version: 'provisional-2026-10-19' } })).resolves.toBeUndefined()
+    await expect(send({ data: { analytics_consent: true, analytics_consent_version: 'provisional-2026-12-21' } })).resolves.toBeUndefined()
   })
 
   test('a network failure does not reject', async () => {
     fetchResult = async () => { throw new Error('offline') }
-    await expect(send({ data: { analytics_consent: true, analytics_consent_version: 'provisional-2026-10-19' } })).resolves.toBeUndefined()
+    await expect(send({ data: { analytics_consent: true, analytics_consent_version: 'provisional-2026-12-21' } })).resolves.toBeUndefined()
   })
 })

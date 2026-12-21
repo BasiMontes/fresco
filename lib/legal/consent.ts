@@ -16,7 +16,7 @@ export const CONSENT_KINDS = ['age_14', 'terms', 'privacy', 'health_data', 'with
 export type ConsentKind = (typeof CONSENT_KINDS)[number];
 
 /** Version stamped on every row the API records. Server-side only: the client never sends it. */
-export const LEGAL_TEXTS_VERSION = 'provisional-2026-10-19';
+export const LEGAL_TEXTS_VERSION = 'provisional-2026-12-21';
 
 /**
  * FRESCO-1021: how recent a `withdrawal_waiver` must be for the checkout to accept it, in ms. The

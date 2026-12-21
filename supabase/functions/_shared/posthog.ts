@@ -34,7 +34,7 @@ export interface CaptureServerEventArgs {
  * `LEGAL_TEXTS_VERSION` (`lib/legal/consent.ts`): this function deploys on its own and cannot import the app.
  * `lib/legal/analytics-consent-version.test.ts` fails when the two differ, so a version bump cannot forget this one.
  */
-export const ANALYTICS_CONSENT_VERSION = 'provisional-2026-10-19'
+export const ANALYTICS_CONSENT_VERSION = 'provisional-2026-12-21'
 
 async function hasAnalyticsConsent(supabase: SupabaseClient, userId: string): Promise<boolean> {
   const { data, error } = await supabase
