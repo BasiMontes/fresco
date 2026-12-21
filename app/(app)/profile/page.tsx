@@ -9,6 +9,7 @@ import { ProfilePlanCards } from '@/components/profile/profile-plan-cards';
 import { ProfilePreferencesAndHelp } from '@/components/profile/profile-preferences-and-help';
 import { ProfileSection, ProfileSectionNav } from '@/components/profile/profile-sections';
 import { PushNotificationsToggle } from '@/components/profile/push-notifications-toggle';
+import { VoiceAccessCard } from '@/components/profile/voice-access-card';
 import { getAuthUser } from '@/lib/auth/current-user';
 import { getProPrices } from '@/lib/billing/pro-prices';
 import { PLAN_LABELS } from '@/lib/plan-labels';
@@ -86,6 +87,10 @@ export default async function ProfilePage({ searchParams }: { searchParams?: Pro
         <PushNotificationsToggle isGuest={isAnonymous} dailyMealPushEnabled={isAnonymous ? undefined : dailyMealPushEnabled}>
           {!isAnonymous && <NoticeEmailsToggle initialEnabled={noticeEmailsEnabled} />}
         </PushNotificationsToggle>
+
+        {/* FRESCO-1449: the key of the voice shortcut. Browser-side state (the key is shown once), and a guest has
+            no standing account to hang a long-lived key on. */}
+        {!isAnonymous && <VoiceAccessCard />}
 
         <AppearanceCard />
 

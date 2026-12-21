@@ -68,3 +68,24 @@ export async function findVoiceTokenOwner(client: SupabaseClient<Database>, { to
 
   return data.user_id;
 }
+
+export interface VoiceTokenStatus {
+  expiresAt: string
+  lastUsedAt: string | null
+}
+
+/** Whether the person has a live token and, if so, when it ends and when it was last used. Never returns the token or its hash. */
+export async function getVoiceTokenStatus(client: SupabaseClient<Database>, { userId, now = new Date() }: { userId: string, now?: Date }): Promise<VoiceTokenStatus | null> {
+  const { data, error } = await client
+    .from('voice_access_tokens')
+    .select('expires_at, last_used_at')
+    .eq('user_id', userId)
+    .gt('expires_at', now.toISOString())
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`No se pudo leer el acceso de voz: ${error.message}`);
+  }
+
+  return data ? { expiresAt: data.expires_at, lastUsedAt: data.last_used_at } : null;
+}

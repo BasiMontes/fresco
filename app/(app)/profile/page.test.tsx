@@ -103,6 +103,18 @@ describe('ProfilePage', () => {
     expect(screen.queryByTestId('profile_identity_email')).toBeNull();
   });
 
+  // FRESCO-1449: a guest has no standing account to hang a long-lived voice key on.
+  test('the voice access card is shown to a registered person and not to a guest', async () => {
+    await renderPage();
+    expect(screen.getByTestId('voice_access_card')).toBeInTheDocument();
+  });
+
+  test('a guest gets no voice access card', async () => {
+    user = { id: 'guest-1', is_anonymous: true };
+    await renderPage();
+    expect(screen.queryByTestId('voice_access_card')).toBeNull();
+  });
+
   test('shows the menu history card', async () => {
     await renderPage();
     expect(screen.getByTestId('menu_history_card_empty')).toBeInTheDocument();

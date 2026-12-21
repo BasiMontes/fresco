@@ -2,12 +2,12 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/lib/supabase/types';
 import { describe, expect, test } from 'bun:test';
 import { hashVoiceToken } from './token';
-import { createVoiceToken, findVoiceTokenOwner, revokeVoiceToken } from './token-store';
+import { createVoiceToken, findVoiceTokenOwner, getVoiceTokenStatus, revokeVoiceToken } from './token-store';
 
 // FRESCO-1449 — the table of voice tokens: only the hash is written, a new token replaces the old one, a
 // revoked or expired one is not found, and a database failure throws instead of reading as "valid".
 
-interface Recorded { table?: string, upsert?: { row: Record<string, unknown>, options: unknown }, deleted?: Array<[string, unknown]>, selectFilters: Array<[string, unknown]>, update?: Record<string, unknown>, updateFilters: Array<[string, unknown]> }
+interface Recorded { table?: string, selected?: string, upsert?: { row: Record<string, unknown>, options: unknown }, deleted?: Array<[string, unknown]>, selectFilters: Array<[string, unknown]>, update?: Record<string, unknown>, updateFilters: Array<[string, unknown]> }
 
 function fakeClient(opts: { write?: { message: string } | null, read?: { data: unknown, error: { message: string } | null }, stamp?: { message: string } | null } = {}) {
   const rec: Recorded = { selectFilters: [], updateFilters: [] };
@@ -29,7 +29,7 @@ function fakeClient(opts: { write?: { message: string } | null, read?: { data: u
       return {
         upsert: async (row: Record<string, unknown>, options: unknown) => { rec.upsert = { row, options }; return { error: opts.write ?? null }; },
         delete: () => deleteChain,
-        select: () => readChain,
+        select: (columns: string) => { rec.selected = columns; return readChain; },
         update: (values: Record<string, unknown>) => { rec.update = values; return updateChain; },
       };
     },
@@ -108,5 +108,27 @@ describe('findVoiceTokenOwner', () => {
     const { client } = fakeClient({ read: { data: null, error: { message: 'boom' } } });
 
     await expect(findVoiceTokenOwner(client, { tokenHash: 'abc' })).rejects.toThrow('No se pudo comprobar el acceso de voz: boom');
+  });
+});
+
+describe('getVoiceTokenStatus', () => {
+  test('reads only the end and last use of the person\'s live token, never the hash', async () => {
+    const { client, rec } = fakeClient({ read: { data: { expires_at: '2027-03-21T10:00:00Z', last_used_at: null }, error: null } });
+
+    expect(await getVoiceTokenStatus(client, { userId: 'user-1', now: NOW })).toEqual({ expiresAt: '2027-03-21T10:00:00Z', lastUsedAt: null });
+    expect(rec.selected).toBe('expires_at, last_used_at');
+    expect(rec.selectFilters).toEqual([['user_id', 'user-1'], ['expires_at>', NOW.toISOString()]]);
+  });
+
+  test('null when there is no live token', async () => {
+    const { client } = fakeClient();
+
+    expect(await getVoiceTokenStatus(client, { userId: 'user-1', now: NOW })).toBeNull();
+  });
+
+  test('a database failure throws', async () => {
+    const { client } = fakeClient({ read: { data: null, error: { message: 'down' } } });
+
+    await expect(getVoiceTokenStatus(client, { userId: 'user-1', now: NOW })).rejects.toThrow('No se pudo leer el acceso de voz');
   });
 });
