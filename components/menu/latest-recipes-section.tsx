@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { HorizontalScrollRow } from '@/components/menu/horizontal-scroll-row';
 import { FavoriteRecipeCard } from '@/components/recipe/favorite-recipe-card';
 import { buttonVariants } from '@/components/ui/button';
+import { listEnter } from '@/components/ui/list-enter';
 import { cn } from '@/lib/utils';
 
 /**
@@ -53,8 +54,8 @@ export function LatestRecipesSection({ recipes, favoriteRecipeIds }: { recipes: 
         </Link>
       </div>
       <HorizontalScrollRow className="mt-2">
-        {recipes.map(recipe => (
-          <Link key={recipe.id} href={`/recipes/${recipe.id}?from=menu`} className="flex w-60 shrink-0">
+        {recipes.map((recipe, index) => (
+          <Link key={recipe.id} href={`/recipes/${recipe.id}?from=menu`} {...listEnter(index)} className="flex w-60 shrink-0">
             <FavoriteRecipeCard
               recipe={recipe}
               initialIsFavorite={favoriteRecipeIds.has(recipe.id)}

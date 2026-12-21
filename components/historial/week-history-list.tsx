@@ -1,6 +1,7 @@
 import type { PastMealPlanWeek } from '@/lib/api/meal-plan';
 import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
+import { listEnter } from '@/components/ui/list-enter';
 import { formatWeekRangeLabel } from '@/lib/date/iso-week';
 
 /**
@@ -13,8 +14,8 @@ import { formatWeekRangeLabel } from '@/lib/date/iso-week';
 export function WeekHistoryList({ weeks }: { weeks: PastMealPlanWeek[] }) {
   return (
     <ul className="flex flex-col gap-2" data-testid="historial_week_list">
-      {weeks.map(week => (
-        <li key={week.mealPlanId}>
+      {weeks.map((week, index) => (
+        <li key={week.mealPlanId} {...listEnter(index)}>
           <Link
             href={`/historial?semana=${week.semanaIso}`}
             data-testid="historial_week_row"

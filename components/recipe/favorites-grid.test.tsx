@@ -35,6 +35,18 @@ describe('FavoritesGrid', () => {
     expect(screen.getAllByLabelText('Quitar de favoritos')).toHaveLength(3);
   });
 
+  test('the cards enter one after another, and the ones left do not replay when one is removed (FRESCO-1451)', async () => {
+    const recipes = makeFixtureRecipes(3);
+    renderWithProviders(<FavoritesGrid recipes={recipes} />);
+    const links = () => screen.getAllByRole('link');
+    expect(links().map(link => link.hasAttribute('data-list-enter'))).toEqual([true, true, true]);
+    expect(links().map(link => link.style.getPropertyValue('--enter-index'))).toEqual(['0', '1', '2']);
+
+    await setupUser().click(screen.getAllByLabelText('Quitar de favoritos')[0]);
+    await waitFor(() => expect(links()).toHaveLength(2));
+    expect(links().map(link => link.hasAttribute('data-list-enter'))).toEqual([false, false]);
+  });
+
   test('unfavoriting removes the card once the write succeeds', async () => {
     const recipes = makeFixtureRecipes(2);
     renderWithProviders(<FavoritesGrid recipes={recipes} />);

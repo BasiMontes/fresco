@@ -10,6 +10,7 @@ import { UnmarkedDishesNotice } from '@/components/notifications/unmarked-dishes
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
+import { listEnter } from '@/components/ui/list-enter';
 import { getFavoriteRecipeIds } from '@/lib/api/favorites';
 import { getMonthlySummaryNotice } from '@/lib/api/monthly-summary';
 import { getLatestAvailableRecipes } from '@/lib/api/recipes';
@@ -114,6 +115,10 @@ export default async function NotificationsPage() {
     });
   }
 
+  // FRESCO-1451: the notices that are showing enter one after another, in the order they are listed.
+  let enterIndex = 0;
+  const nextEnter = () => listEnter(enterIndex++);
+
   return (
     <div className="mx-auto max-w-3xl">
       <div className="flex items-center gap-3">
@@ -128,10 +133,14 @@ export default async function NotificationsPage() {
 
       {/* FRESCO-234: the real system alert takes priority over curated
           content, so it renders first. */}
-      <PaymentFailedNotice paymentFailedAt={showPaymentFailed ? paymentFailedAt : null} />
+      {showPaymentFailed && (
+        <div {...nextEnter()}>
+          <PaymentFailedNotice paymentFailedAt={paymentFailedAt} />
+        </div>
+      )}
 
       {showWelcome && (
-        <Card className="mt-6" data-testid="notifications_welcome_card">
+        <Card className="mt-6" data-testid="notifications_welcome_card" {...nextEnter()}>
           <CardHeader>
             <div className="flex items-center gap-2">
               <PartyPopper className="size-5 text-primary" aria-hidden="true" />
@@ -146,18 +155,22 @@ export default async function NotificationsPage() {
         </Card>
       )}
 
-      {showRoutes && <RoutesNotice />}
+      {showRoutes && <div {...nextEnter()}><RoutesNotice /></div>}
 
       {/* FRESCO-1399: from day 1 of a month until the summary of the month that ended is opened (no close button). */}
-      {monthlySummaryNotice && <MonthlySummaryNotice mes={monthlySummaryNotice.mes} />}
+      {monthlySummaryNotice && <div {...nextEnter()}><MonthlySummaryNotice mes={monthlySummaryNotice.mes} /></div>}
 
       {/* FRESCO-1397: the day after the menu is created, until something is ticked, the week ends or it is closed. */}
-      {shoppingNotice && <ShoppingNotice semanaIso={shoppingNotice.semanaIso} />}
+      {shoppingNotice && <div {...nextEnter()}><ShoppingNotice semanaIso={shoppingNotice.semanaIso} /></div>}
 
       {/* FRESCO-1398: while last week has dishes nobody marked, until none is left, it is closed or the next week replaces it. */}
-      {unmarkedDishesNotice && <UnmarkedDishesNotice semanaIso={unmarkedDishesNotice.semanaIso} platosSinMarcar={unmarkedDishesNotice.platosSinMarcar} />}
+      {unmarkedDishesNotice && <div {...nextEnter()}><UnmarkedDishesNotice semanaIso={unmarkedDishesNotice.semanaIso} platosSinMarcar={unmarkedDishesNotice.platosSinMarcar} /></div>}
 
-      <RecommendedRecipesNotice recipes={recommendedRecipes} favoriteRecipeIds={favoriteRecipeIds} />
+      {recommendedRecipes.length > 0 && (
+        <div {...nextEnter()}>
+          <RecommendedRecipesNotice recipes={recommendedRecipes} favoriteRecipeIds={favoriteRecipeIds} />
+        </div>
+      )}
 
       {!showPaymentFailed && !showWelcome && !showRoutes && !shoppingNotice && !unmarkedDishesNotice && !monthlySummaryNotice && recommendedRecipes.length === 0 && (
         <EmptyState

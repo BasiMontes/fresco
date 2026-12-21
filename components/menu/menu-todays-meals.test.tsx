@@ -41,6 +41,13 @@ describe('MenuTodaysMeals', () => {
     ]);
   });
 
+  test('the meals enter one after another (FRESCO-1451)', () => {
+    render(makePlan());
+    const entering = ['desayuno', 'comida', 'cena'].map(slot => screen.getByText(slot).parentElement as HTMLElement);
+    expect(entering.map(column => column.hasAttribute('data-list-enter'))).toEqual([true, true, true]);
+    expect(entering.map(column => column.style.getPropertyValue('--enter-index'))).toEqual(['0', '1', '2']);
+  });
+
   test('has an accessible heading for the section', () => {
     render(makePlan());
     expect(screen.getByRole('heading', { level: 2, name: 'Menú de hoy por comida' })).toBeInTheDocument();
