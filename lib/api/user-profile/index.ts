@@ -2,6 +2,7 @@
 // `@/lib/api/user-profile` as the one import path for every caller.
 export { getUserPresupuestoSemana } from './budget';
 export { getHasHealthDataConsent, getNoticeEmailsEnabled } from './consent';
+export { getDailyMealPushEnabled, setDailyMealPushEnabled } from './daily-push';
 export { UserProfileError } from './errors';
 export { updateHousehold } from './household';
 export { getUserNombre, updateNombre } from './nombre';

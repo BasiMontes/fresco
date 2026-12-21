@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
+import { DailyMealPushToggle } from '@/components/profile/daily-meal-push-toggle';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { isCurrentSubscriptionStored, subscribeToPush, unsubscribeFromPush } from '@/lib/client-api/push';
@@ -13,6 +14,11 @@ type ToggleStatus = 'checking' | 'off' | 'on' | 'unsupported' | 'denied' | 'unco
 interface PushNotificationsToggleProps {
   /** FRESCO-779: guest (anonymous) sessions cannot store a push subscription, so the control is disabled for them. */
   isGuest?: boolean
+  /**
+   * FRESCO-1210: the state of the "Aviso diario" row under the weekly one (`null` = could not be read). Left out
+   * for guests, who cannot store a push subscription, so the row is not shown to them at all.
+   */
+  dailyMealPushEnabled?: boolean | null
   /** FRESCO-1392: more channel rows of the same card ("Avisos por correo"), under a hairline. */
   children?: ReactNode
 }
@@ -25,7 +31,7 @@ interface PushNotificationsToggleProps {
  * save button reverting a form value; a switch failing to flip has no
  * "value" to revert, an inline error line is enough here.
  */
-export function PushNotificationsToggle({ isGuest = false, children }: PushNotificationsToggleProps = {}) {
+export function PushNotificationsToggle({ isGuest = false, dailyMealPushEnabled, children }: PushNotificationsToggleProps = {}) {
   const [status, setStatus] = useState<ToggleStatus>(isGuest ? 'guest' : 'checking');
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -145,6 +151,11 @@ export function PushNotificationsToggle({ isGuest = false, children }: PushNotif
           <p role="alert" aria-live="assertive" className="mt-2 text-body-sm text-error" data-testid="push_notifications_error_message">
             {error}
           </p>
+        )}
+        {dailyMealPushEnabled !== undefined && (
+          <div className="mt-4 border-t border-border pt-4">
+            <DailyMealPushToggle initialEnabled={dailyMealPushEnabled} pushOn={isOn} />
+          </div>
         )}
         {children && <div className="mt-4 border-t border-border pt-4">{children}</div>}
       </CardContent>

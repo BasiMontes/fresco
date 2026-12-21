@@ -89,8 +89,10 @@ export function PushPromptBanner({ isGuest = false }: PushPromptBannerProps = {}
           {/* FRESCO-1386: this promise must match the only push sender, the pg_cron job `send-weekly-reengagement-push`
               (live schedule in `cron.job`; set to Sunday 18:00 UTC by migrations 20260823212400 and 20260823234500).
               It only reaches users with no plan for the next ISO week. Reschedule that job or change that rule and
-              this sentence has to change too. */}
-          <p>Te avisamos como mucho una vez a la semana, el domingo por la tarde, si aún no has planificado tu menú de la semana siguiente.</p>
+              this sentence has to change too. FRESCO-1210: the daily push has its own switch in `/profile`, off
+              until the person turns it on, so what this banner switches on is still only the Sunday reminder, and the
+              sentence says where the other one lives. */}
+          <p>Te avisamos como mucho una vez a la semana, el domingo por la tarde, si aún no has planificado tu menú de la semana siguiente. Si quieres un aviso cada día con tus platos, lo activas tú en tu perfil.</p>
         </div>
         <div className="flex shrink-0 gap-2">
           <button

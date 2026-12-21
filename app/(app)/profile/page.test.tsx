@@ -43,6 +43,7 @@ const makeData = (overrides: Partial<Data> = {}): Data => ({
   pastWeeks: [],
   trialAvailable: true,
   noticeEmailsEnabled: false,
+  dailyMealPushEnabled: false,
   ...overrides,
 });
 
@@ -151,5 +152,21 @@ describe('ProfilePage', () => {
     await renderPage();
     expect(screen.getByTestId('pushNotificationsToggle')).toBeInTheDocument();
     expect(screen.queryByTestId('noticeEmailsToggle')).toBeNull();
+  });
+
+  // FRESCO-1210
+  test('the Notificaciones card has the daily push switch, between the weekly and the email rows, starting from the state read on the server', async () => {
+    loaderSpy.mockResolvedValue(makeData({ dailyMealPushEnabled: true }));
+    await renderPage();
+    const card = screen.getByTestId('pushNotificationsToggle');
+    expect(card).toContainElement(screen.getByTestId('dailyMealPushToggle'));
+    expect(screen.getByTestId('daily_meal_push_switch')).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByTestId('dailyMealPushToggle').compareDocumentPosition(screen.getByTestId('noticeEmailsToggle'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  test('a guest, who cannot store a push subscription, gets no daily push switch', async () => {
+    user = { id: 'guest-1', is_anonymous: true };
+    await renderPage();
+    expect(screen.queryByTestId('dailyMealPushToggle')).toBeNull();
   });
 });

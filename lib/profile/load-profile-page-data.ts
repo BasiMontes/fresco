@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/lib/supabase/types';
 import { listPastMealPlanWeeks } from '@/lib/api/meal-plan';
-import { getHasHealthDataConsent, getNoticeEmailsEnabled, getPaymentFailedAt, getUserDietaryPreferences, getUserNombre, getUserPlan, getUserProEntitlement, getUserTrialAvailable } from '@/lib/api/user-profile';
+import { getDailyMealPushEnabled, getHasHealthDataConsent, getNoticeEmailsEnabled, getPaymentFailedAt, getUserDietaryPreferences, getUserNombre, getUserPlan, getUserProEntitlement, getUserTrialAvailable } from '@/lib/api/user-profile';
 
 type Client = SupabaseClient<Database>;
 
@@ -64,7 +64,7 @@ export async function loadProfilePageData(supabase: Client, userId: string | und
   // FRESCO-1415: the fallback below says 2 adults, 0 children. `householdKnown` tells the page whether
   // that household was read from the profile or invented by the fallback, so it never shows an invented one.
   let householdKnown = true;
-  const [plan, paymentFailedAt, nombre, dietaryPreferences, pastWeeks, trialAvailable, noticeEmailsEnabled] = await Promise.all([
+  const [plan, paymentFailedAt, nombre, dietaryPreferences, pastWeeks, trialAvailable, noticeEmailsEnabled, dailyMealPushEnabled] = await Promise.all([
     getUserPlan(supabase, userId).catch((error) => {
       // Same judgment call as every other page reading server-side profile
       // data: a real read failure defaults to the more conservative 'free'
@@ -104,9 +104,15 @@ export async function loadProfilePageData(supabase: Client, userId: string | und
       console.error('[/profile] getNoticeEmailsEnabled failed, defaulting to unknown', error);
       return null;
     }),
+    getDailyMealPushEnabled(supabase, userId).catch((error): boolean | null => {
+      // FRESCO-1210: same reasoning as the email switch: an unreadable state is not "off" (the person may
+      // have switched it on), so the switch says it could not load instead of guessing.
+      console.error('[/profile] getDailyMealPushEnabled failed, defaulting to unknown', error);
+      return null;
+    }),
   ]);
 
-  return { plan, paymentFailedAt, nombre, dietaryPreferences, householdKnown, pastWeeks, trialAvailable, noticeEmailsEnabled };
+  return { plan, paymentFailedAt, nombre, dietaryPreferences, householdKnown, pastWeeks, trialAvailable, noticeEmailsEnabled, dailyMealPushEnabled };
 }
 
 /**

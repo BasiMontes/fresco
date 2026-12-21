@@ -51,7 +51,7 @@ export default async function ProfilePage({ searchParams }: { searchParams?: Pro
   // FRESCO-483: shared verified session read (React.cache) — no extra GoTrue round trip.
   const { data: { user } } = await getAuthUser();
 
-  const { plan, paymentFailedAt, nombre, dietaryPreferences, householdKnown, pastWeeks, trialAvailable, noticeEmailsEnabled } = await loadProfilePageData(supabase, user?.id);
+  const { plan, paymentFailedAt, nombre, dietaryPreferences, householdKnown, pastWeeks, trialAvailable, noticeEmailsEnabled, dailyMealPushEnabled } = await loadProfilePageData(supabase, user?.id);
   // FRESCO-871: only the Free upsell shows prices, so Pro users never pay for the Stripe read.
   const prices = plan === 'free' ? await getProPrices() : null;
 
@@ -83,7 +83,7 @@ export default async function ProfilePage({ searchParams }: { searchParams?: Pro
             NombreForm is itself 'use client'. FRESCO-1392: the email row
             reads its state on the server (a consent row) and is not shown
             to guests, who have no email address. */}
-        <PushNotificationsToggle isGuest={isAnonymous}>
+        <PushNotificationsToggle isGuest={isAnonymous} dailyMealPushEnabled={isAnonymous ? undefined : dailyMealPushEnabled}>
           {!isAnonymous && <NoticeEmailsToggle initialEnabled={noticeEmailsEnabled} />}
         </PushNotificationsToggle>
 

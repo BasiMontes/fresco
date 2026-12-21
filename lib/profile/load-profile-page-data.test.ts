@@ -25,6 +25,7 @@ function spies() {
     trial: spyOn(userProfile, 'getUserTrialAvailable'),
     consent: spyOn(userProfile, 'getHasHealthDataConsent'),
     noticeEmails: spyOn(userProfile, 'getNoticeEmailsEnabled'),
+    dailyPush: spyOn(userProfile, 'getDailyMealPushEnabled'),
     weeks: spyOn(mealPlan, 'listPastMealPlanWeeks'),
   };
 }
@@ -43,6 +44,7 @@ describe('loadProfilePageData', () => {
     s.trial.mockResolvedValue(true);
     s.consent.mockResolvedValue(true);
     s.noticeEmails.mockResolvedValue(true);
+    s.dailyPush.mockResolvedValue(true);
     s.weeks.mockResolvedValue([{ semana_iso: '2026-W41' }] as never);
   });
 
@@ -63,6 +65,7 @@ describe('loadProfilePageData', () => {
       pastWeeks: [{ semana_iso: '2026-W41' }],
       trialAvailable: true,
       noticeEmailsEnabled: true,
+      dailyMealPushEnabled: true,
     });
     expect(s.plan).toHaveBeenCalledWith(supabase, 'user-1');
   });
@@ -87,7 +90,9 @@ describe('loadProfilePageData', () => {
     expect(data.householdKnown).toBe(false);
     // FRESCO-1392: an unreadable notice email state is unknown, never a guessed on or off.
     expect(data.noticeEmailsEnabled).toBeNull();
-    expect(consoleError).toHaveBeenCalledTimes(7);
+    // FRESCO-1210: the same for the daily push switch.
+    expect(data.dailyMealPushEnabled).toBeNull();
+    expect(consoleError).toHaveBeenCalledTimes(8);
   });
 
   test('only an unreadable profile makes the household unknown (FRESCO-1415)', async () => {
