@@ -89,7 +89,10 @@ export const JOB_MONITORED_SINCE: Readonly<Record<string, string>> = {
   'purge-waitlist-signups': '2026-10-20T10:00:00Z',
   'retry-posthog-erasures': '2026-10-20T10:00:00Z',
   'send-weekly-reengagement-push': '2026-10-20T10:00:00Z',
-  [DAILY_MEAL_PUSH_JOB]: '2026-12-21T07:00:00Z',
+  // FRESCO-1210: the first run production serves is 2026-12-22 07:00 UTC (the function deploys on the staging push, the
+  // schedule when the migration is applied). Dated at that run, the job turns stale 25 h later, so a deploy that lands
+  // a few hours after the first cron firing does not raise a false alert.
+  [DAILY_MEAL_PUSH_JOB]: '2026-12-22T07:00:00Z',
   [MONDAY_PLAN_EMAIL_JOB]: '2026-12-07T18:00:00Z',
   [INACTIVE_USER_EMAIL_JOB]: '2026-12-13T19:00:00Z',
   [SHOPPING_LIST_EMAIL_JOB]: '2026-12-13T20:00:00Z',

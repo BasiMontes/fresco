@@ -175,7 +175,10 @@ Deno.serve(async (req: Request) => {
 
     // 5. Record who got today's push, so a second firing of the cron or a hand re-run sends nothing twice.
     // ON CONFLICT DO NOTHING, so service_role needs no UPDATE. A failed write is reported and the pass goes on:
-    // the push went out, and the worst case is one repeated push on a re-run.
+    // the push went out, and the worst case is one repeated push on a re-run. Accepted: the rows are written
+    // after the loop, so a run killed mid-loop (the batch budget stops it well before the wall-clock limit)
+    // records nothing and a hand re-run would push again to those already reached. The cron fires once a day,
+    // so only a hand re-run after a crash can repeat it.
     if (deliveredUsers.size > 0) {
       const deliveries = [...deliveredUsers].map(userId => ({ user_id: userId, dia: today.fecha }))
       const record = (batch: typeof deliveries) => serviceClient
