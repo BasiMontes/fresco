@@ -11,6 +11,8 @@ export const MONDAY_PLAN_EMAIL_JOB = 'monday-plan-email';
 export const INACTIVE_USER_EMAIL_JOB = 'inactive-user-email';
 /** FRESCO-1397: the "Hacer la compra" notice email: `app/api/cron/shopping-list-email/route.ts`. */
 export const SHOPPING_LIST_EMAIL_JOB = 'shopping-list-email';
+/** FRESCO-1210: the daily push that names today's dishes: Edge Function `send-daily-meal-push`. */
+const DAILY_MEAL_PUSH_JOB = 'send-daily-meal-push';
 
 /**
  * FRESCO-915 (definitive audit C-11): a job writes its own heartbeat once a whole pass has
@@ -52,6 +54,7 @@ export const JOB_STALE_AFTER_HOURS: Readonly<Record<string, number>> = {
   'purge-waitlist-signups': STALE_AFTER_HOURS,
   'retry-posthog-erasures': STALE_AFTER_HOURS,
   'send-weekly-reengagement-push': WEEKLY_STALE_AFTER_HOURS,
+  [DAILY_MEAL_PUSH_JOB]: STALE_AFTER_HOURS,
   [MONDAY_PLAN_EMAIL_JOB]: WEEKLY_STALE_AFTER_HOURS,
   [INACTIVE_USER_EMAIL_JOB]: STALE_AFTER_HOURS,
   [SHOPPING_LIST_EMAIL_JOB]: STALE_AFTER_HOURS,
@@ -86,6 +89,7 @@ export const JOB_MONITORED_SINCE: Readonly<Record<string, string>> = {
   'purge-waitlist-signups': '2026-10-20T10:00:00Z',
   'retry-posthog-erasures': '2026-10-20T10:00:00Z',
   'send-weekly-reengagement-push': '2026-10-20T10:00:00Z',
+  [DAILY_MEAL_PUSH_JOB]: '2026-12-21T07:00:00Z',
   [MONDAY_PLAN_EMAIL_JOB]: '2026-12-07T18:00:00Z',
   [INACTIVE_USER_EMAIL_JOB]: '2026-12-13T19:00:00Z',
   [SHOPPING_LIST_EMAIL_JOB]: '2026-12-13T20:00:00Z',

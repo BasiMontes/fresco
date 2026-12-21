@@ -162,3 +162,17 @@ export interface SendWeeklyPushRemindersResponse {
   /** push_subscriptions rows deleted this run after a 404/410 from the push service (AC5). */
   stale_subscriptions_removed: number
 }
+
+// POST /send-daily-meal-push — FRESCO-1210. Same trigger and auth as the weekly
+// sender above: pg_cron -> pg_net with the service_role key, no body, never a
+// client. The contract exists so the run is inspectable in the Edge Function logs.
+export interface SendDailyMealPushResponse {
+  /** Calendar day in Europe/Madrid the push was about, e.g. '2026-12-22'. */
+  fecha: string
+  /** Distinct people with the switch on and at least one dish planned for that day. */
+  users_targeted: number
+  /** Individual webpush.sendNotification() calls that succeeded (one per subscription/device). */
+  notifications_sent: number
+  /** push_subscriptions rows deleted this run after a 404/410 from the push service. */
+  stale_subscriptions_removed: number
+}
