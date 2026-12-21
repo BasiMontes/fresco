@@ -239,6 +239,7 @@ const WARM_FUNCTIONS = [
   'generate-shopping-list',
   'get-shopping-list-suggestions',
   'reassign-guest-data',
+  'send-daily-meal-push',
   'send-weekly-reengagement-push',
   'update-recipe-status',
 ] as const;

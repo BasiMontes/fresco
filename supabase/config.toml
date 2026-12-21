@@ -442,6 +442,9 @@ verify_jwt = false
 [functions.send-weekly-reengagement-push]
 verify_jwt = false
 
+[functions.send-daily-meal-push]
+verify_jwt = false
+
 [analytics]
 enabled = false
 port = 54327

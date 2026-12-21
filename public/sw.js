@@ -119,9 +119,10 @@ globalThis.addEventListener('push', (event) => {
       icon: '/brand/logo-base.svg',
       badge: '/brand/logo-base.svg',
       // FRESCO-1387: a fixed tag makes a new reminder replace the one still on screen instead of stacking
-      // beside it (the weekly re-engagement is the only push Fresco sends). Keep it in step with the
-      // sender's `PUSH_TOPIC` in `send-weekly-reengagement-push`.
-      tag: 'weekly-plan',
+      // beside it. FRESCO-1210: each sender names its own (the daily meal push sends `daily-meal`); a push
+      // without one is the weekly re-engagement. Keep each in step with the sender's `PUSH_TOPIC`
+      // (`send-weekly-reengagement-push`, `send-daily-meal-push`).
+      tag: payload.tag || 'weekly-plan',
       data: { url },
     }),
   );

@@ -133,7 +133,7 @@ describe('every monitored job has a writer (FRESCO-1017)', () => {
     expect(migration).toContain(`values ('${job}', now(), now())`);
   });
 
-  test.each(['retry-posthog-erasures', 'send-weekly-reengagement-push'])('%s writes its heartbeat from its Edge Function', (job) => {
+  test.each(['retry-posthog-erasures', 'send-weekly-reengagement-push', 'send-daily-meal-push'])('%s writes its heartbeat from its Edge Function', (job) => {
     expect(MONITORED_JOBS).toContain(job);
     expect(read(`supabase/functions/${job}/index.ts`)).toContain('recordJobHeartbeat(serviceClient, FN_NAME, FN_NAME)');
     expect(read(`supabase/functions/${job}/index.ts`)).toContain(`const FN_NAME = '${job}'`);

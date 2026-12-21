@@ -214,6 +214,12 @@ describe('sw.js push handlers (FRESCO-241, FRESCO-372) are unchanged', () => {
     expect(shown[1].options.tag).toBe('weekly-plan');
   });
 
+  test('a push that names its own tag is shown under it, so the daily meal push never replaces the weekly reminder (FRESCO-1210)', async () => {
+    await dispatch('push', pushEvent({ json: () => ({ title: 'Tu menú de hoy', body: 'Hoy: Lentejas', url: '/menu', tag: 'daily-meal' }) }));
+
+    expect(shown[0].options.tag).toBe('daily-meal');
+  });
+
   test('push with no body still shows the generic re-engagement notification', async () => {
     await dispatch('push', pushEvent(null));
 

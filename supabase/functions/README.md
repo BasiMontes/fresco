@@ -29,15 +29,15 @@ supabase functions deploy <slug> \
 - **`--import-map supabase/functions/deno.json` is required** — without it the
   remote bundler does not resolve `@supabase/supabase-js` / `web-push`.
 - **`verify_jwt` is declared in `supabase/config.toml`**, one `[functions.<slug>]`
-  block per function (FRESCO-1169). `send-weekly-reengagement-push` and
-  `retry-posthog-erasures` are `false` (both are called by pg_cron with the service
-  key in `apikey`, not by a browser, and authenticate inside the function); the other
-  seven are `true`. `scripts/deploy-changed-functions.ts` reads the block and appends
+  block per function (FRESCO-1169). `send-weekly-reengagement-push`,
+  `send-daily-meal-push` and `retry-posthog-erasures` are `false` (all three are called
+  by pg_cron with the service key in `apikey`, not by a browser, and authenticate inside
+  the function); the other seven are `true`. `scripts/deploy-changed-functions.ts` reads the block and appends
   `--no-verify-jwt` exactly when it is `false`, and refuses to deploy a function that
-  has no block. If you deploy by hand, pass `--no-verify-jwt` for those two. The weekly
+  has no block. If you deploy by hand, pass `--no-verify-jwt` for those three. The weekly
   hosted check fails when a live function differs from its declaration.
 - A change in **`_shared/**`** or **`deno.json`** means redeploying *every*
-  function that imports it — in practice all nine.
+  function that imports it — in practice all ten.
 
 Or just run the script the workflow uses:
 
