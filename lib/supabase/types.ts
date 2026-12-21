@@ -87,6 +87,24 @@ export type Database = {
         }
         Relationships: []
       }
+      daily_push_deliveries: {
+        Row: {
+          dia: string
+          sent_at: string
+          user_id: string
+        }
+        Insert: {
+          dia: string
+          sent_at?: string
+          user_id: string
+        }
+        Update: {
+          dia?: string
+          sent_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       favorites: {
         Row: {
           created_at: string
@@ -1010,6 +1028,7 @@ export type Database = {
           analytics_consent_at: string | null
           analytics_consent_version: string | null
           aviso_bienvenida_visto: boolean
+          aviso_diario_push: boolean
           aviso_compra_descartado_semana: string | null
           aviso_platos_descartado_semana: string | null
           aviso_recetas_visto_at: string
@@ -1061,6 +1080,7 @@ export type Database = {
           analytics_consent_at?: string | null
           analytics_consent_version?: string | null
           aviso_bienvenida_visto?: boolean
+          aviso_diario_push?: boolean
           aviso_compra_descartado_semana?: string | null
           aviso_platos_descartado_semana?: string | null
           aviso_recetas_visto_at?: string
@@ -1112,6 +1132,7 @@ export type Database = {
           analytics_consent_at?: string | null
           analytics_consent_version?: string | null
           aviso_bienvenida_visto?: boolean
+          aviso_diario_push?: boolean
           aviso_compra_descartado_semana?: string | null
           aviso_platos_descartado_semana?: string | null
           aviso_recetas_visto_at?: string
@@ -1310,6 +1331,21 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      get_daily_meal_push_targets: {
+        Args: {
+          p_dia: Database["public"]["Enums"]["dia_semana"]
+          p_fecha: string
+          p_semana_iso: string
+        }
+        Returns: {
+          auth: string
+          endpoint: string
+          p256dh: string
+          platos: string[]
+          subscription_id: string
+          user_id: string
+        }[]
       }
       get_inactive_user_email_recipients: {
         Args: never

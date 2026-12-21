@@ -1,4 +1,4 @@
-import { dismissShoppingNotice as dismissShoppingNoticeFor, dismissUnmarkedDishesNotice as dismissUnmarkedDishesNoticeFor, getPlanTierForAnalytics as getPlanTierForAnalyticsFor, markRoutesNoticeDismissed as markRoutesNoticeDismissedFor, markTourSeen as markTourSeenFor, updateHousehold as updateHouseholdFor, updateNombre as updateNombreFor, upsertUserProfile as upsertUserProfileFor } from '@/lib/api/user-profile';
+import { dismissShoppingNotice as dismissShoppingNoticeFor, dismissUnmarkedDishesNotice as dismissUnmarkedDishesNoticeFor, getPlanTierForAnalytics as getPlanTierForAnalyticsFor, markRoutesNoticeDismissed as markRoutesNoticeDismissedFor, markTourSeen as markTourSeenFor, setDailyMealPushEnabled as setDailyMealPushEnabledFor, updateHousehold as updateHouseholdFor, updateNombre as updateNombreFor, upsertUserProfile as upsertUserProfileFor } from '@/lib/api/user-profile';
 import { readCookieConsentRecordClient } from '@/lib/consent/cookie-consent';
 import { createClient } from '@/lib/supabase/client';
 
@@ -52,4 +52,9 @@ export async function upsertUserProfile(profile: Parameters<typeof upsertUserPro
         analytics_consent_version: record.version,
         analytics_consent_at: new Date(record.decidedAt * 1000).toISOString(),
       });
+}
+
+/** FRESCO-1210: the signed-in person switches the daily push on or off; answers the state the database recorded. */
+export async function setDailyMealPushEnabled(enabled: Parameters<typeof setDailyMealPushEnabledFor>[1]) {
+  return setDailyMealPushEnabledFor(createClient(), enabled);
 }

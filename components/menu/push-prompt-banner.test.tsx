@@ -51,7 +51,7 @@ describe('PushPromptBanner', () => {
   test('the nudge promises at most one notice a week, on Sunday, only when next week is not planned', async () => {
     renderWithProviders(<PushPromptBanner />);
     await waitFor(() => expect(screen.getByTestId('push_prompt_banner')).toHaveTextContent(
-      'Te avisamos como mucho una vez a la semana, el domingo por la tarde, si aún no has planificado tu menú de la semana siguiente.',
+      'Te avisamos como mucho una vez a la semana, el domingo por la tarde, si aún no has planificado tu menú de la semana siguiente. Si quieres un aviso cada día con tus platos, lo activas tú en tu perfil.',
     ));
   });
 
