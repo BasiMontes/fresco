@@ -1178,6 +1178,30 @@ export type Database = {
         }
         Relationships: []
       }
+      voice_access_tokens: {
+        Row: {
+          created_at: string
+          expires_at: string
+          last_used_at: string | null
+          token_hash: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at: string
+          last_used_at?: string | null
+          token_hash: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          last_used_at?: string | null
+          token_hash?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       waitlist_signups: {
         Row: {
           confirm_token_hash: string | null
