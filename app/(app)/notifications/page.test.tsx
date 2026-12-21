@@ -110,6 +110,19 @@ describe('NotificationsPage', () => {
   });
 
   // FRESCO-1397: the notice comes from the database, the page only shows what it is given.
+  test('the notices that show enter one after another, in order (FRESCO-1451)', async () => {
+    welcomeSpy.mockResolvedValue(true);
+    routesSpy.mockResolvedValue(true);
+    shoppingSpy.mockResolvedValue({ mealPlanId: 'plan-1', semanaIso: '2026-W51' });
+    await renderPage();
+    const entering = [
+      screen.getByTestId('notifications_welcome_card'),
+      screen.getByTestId('notifications_routes_notice').closest('[data-list-enter]') as HTMLElement,
+      screen.getByTestId('notifications_shopping_notice').closest('[data-list-enter]') as HTMLElement,
+    ];
+    expect(entering.map(element => element.style.getPropertyValue('--enter-index'))).toEqual(['0', '1', '2']);
+  });
+
   test('the shopping notice shows with a link to the list of its week and replaces the empty state', async () => {
     shoppingSpy.mockResolvedValue({ mealPlanId: 'plan-1', semanaIso: '2026-W51' });
     await renderPage();

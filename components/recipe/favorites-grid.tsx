@@ -6,6 +6,7 @@ import Link from 'next/link';
 import * as React from 'react';
 import { FavoriteRecipeCard } from '@/components/recipe/favorite-recipe-card';
 import { EmptyState } from '@/components/ui/empty-state';
+import { useListEnterAnimation } from '@/components/ui/use-list-enter-animation';
 
 /**
  * FRESCO-171 — /favorites is the one place unfavoriting must remove the
@@ -16,6 +17,7 @@ import { EmptyState } from '@/components/ui/empty-state';
  */
 export function FavoritesGrid({ recipes }: { recipes: Recipe[] }) {
   const [items, setItems] = React.useState(recipes);
+  const getItemProps = useListEnterAnimation();
 
   function handleToggleFavorite(recipeId: string, isFavorite: boolean) {
     if (!isFavorite) {
@@ -37,8 +39,8 @@ export function FavoritesGrid({ recipes }: { recipes: Recipe[] }) {
 
   return (
     <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4" data-testid="favorites_grid">
-      {items.map(recipe => (
-        <Link key={recipe.id} href={`/recipes/${recipe.id}`}>
+      {items.map((recipe, index) => (
+        <Link key={recipe.id} href={`/recipes/${recipe.id}`} {...getItemProps(recipe.id, index)}>
           <FavoriteRecipeCard recipe={recipe} initialIsFavorite onToggleFavorite={handleToggleFavorite} />
         </Link>
       ))}

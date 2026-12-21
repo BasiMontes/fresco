@@ -25,6 +25,14 @@ describe('WeekHistoryList', () => {
     expect(rows[1]).toHaveAttribute('href', '/historial?semana=2026-W33');
   });
 
+  test('each week enters one after another (FRESCO-1451)', () => {
+    renderWithProviders(<WeekHistoryList weeks={WEEKS} />);
+
+    const items = screen.getAllByRole('listitem');
+    expect(items.map(item => item.hasAttribute('data-list-enter'))).toEqual([true, true]);
+    expect(items.map(item => item.style.getPropertyValue('--enter-index'))).toEqual(['0', '1']);
+  });
+
   test('shows the cocinada/descartada balance, pluralised', () => {
     renderWithProviders(<WeekHistoryList weeks={WEEKS} />);
 

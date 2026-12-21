@@ -3,6 +3,7 @@ import type { MenuSemanalPersistido } from '@/lib/api/meal-plan';
 import Link from 'next/link';
 import { FavoriteRecipeCard } from '@/components/recipe/favorite-recipe-card';
 import { Card, CardContent } from '@/components/ui/card';
+import { listEnter } from '@/components/ui/list-enter';
 import { sumarDias } from '@/lib/date/madrid-date';
 
 type Slot = 'desayuno' | 'comida' | 'cena';
@@ -96,8 +97,8 @@ export function MenuTodaysMeals({ plan, favoriteIds, mondayIso, hoyIso }: MenuTo
             Hoy no hay platos en tu menú.
           </p>
         )}
-        {slots.map(slot => (
-          <div key={slot} className="flex flex-col">
+        {slots.map((slot, index) => (
+          <div key={slot} {...listEnter(index)} className="flex flex-col">
             <p className="mb-2 text-h6 uppercase text-tertiary">{slot}</p>
             <TodaySlot
               slot={slot}

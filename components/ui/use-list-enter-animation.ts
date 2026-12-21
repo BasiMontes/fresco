@@ -2,6 +2,7 @@
 
 import type { CSSProperties } from 'react';
 import { useEffect, useRef } from 'react';
+import { STAGGER_CAP } from '@/components/ui/list-enter';
 
 /**
  * FRESCO-246 — enter animation for list / grid items.
@@ -31,8 +32,6 @@ import { useEffect, useRef } from 'react';
  * `{}` on the second call, so in development the client lost the attributes the
  * server had rendered and React logged a hydration mismatch.
  */
-
-const STAGGER_CAP = 8;
 
 export interface ListEnterItemProps {
   'data-list-enter'?: ''
