@@ -1,6 +1,7 @@
 # Edge Functions — deploy notes
 
-Eight functions, one shared project (`jdqemhewjrjuopssdurn`, which backs both
+The functions are the folders of this directory (the list is the folder
+listing), all on one shared project (`jdqemhewjrjuopssdurn`, which backs both
 staging and prod). Type-check + lint run in `pr-check.yml` via `deno.json`; this
 file is about **deploying**.
 
