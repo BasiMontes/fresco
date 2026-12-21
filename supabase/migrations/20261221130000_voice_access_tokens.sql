@@ -25,3 +25,11 @@ alter table public.voice_access_tokens enable row level security;
 
 revoke all on table public.voice_access_tokens from public, anon, authenticated, service_role;
 grant select, insert, update, delete on table public.voice_access_tokens to service_role;
+
+-- Retention: a token that expired a week ago is of no use to anyone, so its hash is not kept. A live one is
+-- never touched here; revoking or replacing it already deletes the row.
+select cron.schedule(
+  'purge-voice-access-tokens',
+  '40 3 * * *',
+  $$delete from public.voice_access_tokens where expires_at < now() - interval '7 days'$$
+);

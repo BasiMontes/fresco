@@ -114,14 +114,15 @@ describe('GET /api/today', () => {
     expect(lookedUp).toHaveLength(0);
   });
 
-  test('429 when the token is over its own hourly limit, keyed by its hash and never by the token', async () => {
+  test('429 when the token is over its own hourly limit, keyed by a hash of its stored hash, never by the token or the stored hash itself', async () => {
     tokenAllowed = false;
     const res = await GET(req());
 
     expect(res.status).toBe(429);
     expect(dishesFor).toHaveLength(0);
     const call = rpcCalls.find(c => c.args.p_endpoint === 'voice-today');
-    expect(call?.args).toEqual({ p_key_hash: hashVoiceToken(TOKEN), p_endpoint: 'voice-today', p_limit: 30 });
+    expect(call?.args).toEqual({ p_key_hash: hashVoiceToken(`voice-today:${hashVoiceToken(TOKEN)}`), p_endpoint: 'voice-today', p_limit: 30 });
+    expect(call?.args.p_key_hash).not.toBe(hashVoiceToken(TOKEN));
     expect(JSON.stringify(rpcCalls)).not.toContain(TOKEN);
   });
 

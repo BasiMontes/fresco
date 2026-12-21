@@ -8,7 +8,8 @@ import { findVoiceTokenOwner } from '@/lib/voice/token-store';
 
 /** Requests a token may make in an hour, and requests one address may make before its token is even looked up. */
 const TOKEN_LIMIT_PER_HOUR = 30;
-const IP_LIMIT_PER_HOUR = 120;
+// Generous on purpose: Apple's Private Relay and mobile carriers put many people behind one address.
+const IP_LIMIT_PER_HOUR = 600;
 
 // A token answers the person's own plan, so nothing here may be cached or shared between callers.
 const NO_STORE = { 'Cache-Control': 'no-store' };
@@ -51,7 +52,7 @@ export async function GET(request: Request) {
     }
 
     const { data: allowed, error: limitError } = await client.rpc('check_ip_rate_limit', {
-      p_key_hash: tokenHash,
+      p_key_hash: hashVoiceToken(`voice-today:${tokenHash}`),
       p_endpoint: 'voice-today',
       p_limit: TOKEN_LIMIT_PER_HOUR,
     });
