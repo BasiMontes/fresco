@@ -11,6 +11,7 @@ let createdFor: string[] = [];
 let revokedFor: string[] = [];
 let createError: Error | null = null;
 let revokeError: Error | null = null;
+let status: { expiresAt: string, lastUsedAt: string | null } | null | Error = null;
 let ipAllowed: boolean | Error = true;
 
 const sessionClient = { auth: { getUser: async () => ({ data: { user } }) } };
@@ -28,6 +29,12 @@ void mock.module('@/lib/voice/token-store', () => ({
     }
     return { token: 'secret-token', expiresAt: new Date('2027-03-21T10:00:00Z') };
   },
+  getVoiceTokenStatus: async () => {
+    if (status instanceof Error) {
+      throw status;
+    }
+    return status;
+  },
   revokeVoiceToken: async (_client: unknown, userId: string) => {
     revokedFor.push(userId);
     if (revokeError) {
@@ -36,7 +43,7 @@ void mock.module('@/lib/voice/token-store', () => ({
   },
 }));
 
-const { DELETE, POST } = await import('./route');
+const { DELETE, GET, POST } = await import('./route');
 
 const post = () => new (globalThis.Request)('https://test.fresco.local/api/profile/voice-token', { method: 'POST' }) as never;
 
@@ -46,6 +53,7 @@ beforeEach(() => {
   revokedFor = [];
   createError = null;
   revokeError = null;
+  status = null;
   ipAllowed = true;
 });
 
@@ -116,5 +124,35 @@ describe('DELETE /api/profile/voice-token', () => {
     finally {
       console.error = original;
     }
+  });
+});
+
+describe('GET /api/profile/voice-token', () => {
+  test('answers whether there is a live token and when it ends, never the token', async () => {
+    status = { expiresAt: '2027-03-21T10:00:00.000Z', lastUsedAt: null };
+    const res = await GET();
+
+    expect(res.status).toBe(200);
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(await res.json()).toEqual({ active: true, expiresAt: '2027-03-21T10:00:00.000Z', lastUsedAt: null });
+  });
+
+  test('answers inactive when there is no live token', async () => {
+    expect(await (await GET()).json()).toEqual({ active: false, expiresAt: null, lastUsedAt: null });
+  });
+
+  test('401 without a session and 403 for a guest', async () => {
+    user = null;
+    expect((await GET()).status).toBe(401);
+    user = { id: 'guest-1', is_anonymous: true };
+    expect((await GET()).status).toBe(403);
+  });
+
+  test('500 with a fixed message when the read fails', async () => {
+    status = new Error('boom');
+    const res = await GET();
+
+    expect(res.status).toBe(500);
+    expect(await res.json()).toEqual({ error: 'No se pudo leer el acceso.' });
   });
 });

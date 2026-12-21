@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { withinIpLimit } from '@/lib/legal/waitlist';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
-import { createVoiceToken, revokeVoiceToken } from '@/lib/voice/token-store';
+import { createVoiceToken, getVoiceTokenStatus, revokeVoiceToken } from '@/lib/voice/token-store';
 
 const NO_STORE = { 'Cache-Control': 'no-store' };
 
@@ -23,6 +23,26 @@ async function signedInPerson() {
   }
 
   return { user };
+}
+
+/**
+ * GET /api/profile/voice-token (FRESCO-1449) — whether the caller has a live token: `{ active, expiresAt, lastUsedAt }`.
+ * It never answers the token or its hash, which the profile could not show anyway.
+ */
+export async function GET() {
+  const { user, response } = await signedInPerson();
+  if (!user) {
+    return response;
+  }
+
+  try {
+    const status = await getVoiceTokenStatus(createServiceClient(), { userId: user.id });
+    return NextResponse.json(status ? { active: true, expiresAt: status.expiresAt, lastUsedAt: status.lastUsedAt } : { active: false, expiresAt: null, lastUsedAt: null }, { headers: NO_STORE });
+  }
+  catch (error) {
+    console.error('[/api/profile/voice-token] status failed', error);
+    return NextResponse.json({ error: 'No se pudo leer el acceso.' }, { status: 500, headers: NO_STORE });
+  }
 }
 
 /**
