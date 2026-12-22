@@ -5,6 +5,10 @@
 -- The push Edge Functions run as service_role: they bump last_used_at after a send and delete a
 -- subscription whose endpoint is gone. Without select, update and delete the daily push of
 -- 2026-12-22 could not clean up a dead endpoint. insert stays with the owner.
+--
+-- The migration revokes everything from service_role before granting, so these checks pin the
+-- final state on any stack. They guard that state against a later change; they do not prove the
+-- bug on a local stack whose default privileges already gave service_role the three privileges.
 
 begin;
 select plan(5);
