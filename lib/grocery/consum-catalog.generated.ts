@@ -13,7 +13,7 @@ export interface ConsumMatch {
 }
 
 /** When these prices were observed (FRESCO-1177): the age rules read it. */
-export const CONSUM_CATALOG_FECHA = '2026-12-09T20:33:53.587Z';
+export const CONSUM_CATALOG_FECHA = '2026-12-23T13:32:05.353Z';
 
 /** Real Consum pack size + price, keyed by the same normalized canonical key as RETAIL_PACK_OVERRIDE. */
 export const CONSUM_CATALOG_MATCH: Record<string, ConsumMatch> = {
@@ -47,14 +47,12 @@ export const CONSUM_CATALOG_MATCH: Record<string, ConsumMatch> = {
   "coles de bruselas": {"envaseVenta":{"cantidad":400,"unidad":"g"},"precioConsum":{"precio":2.99},"url":"https://tienda.consum.es/es/p/coles-de-bruselas/7119238"},
   "coliflor": {"envaseVenta":{"cantidad":360,"unidad":"g"},"precioConsum":{"precio":2.29},"url":"https://tienda.consum.es/es/p/coliflor-cocida-frasco/7413164"},
   "comino": {"envaseVenta":{"cantidad":35,"unidad":"g"},"precioConsum":{"precio":2.55},"url":"https://tienda.consum.es/es/p/comino-entero-tarro/552315"},
-  "cordero": {"envaseVenta":{"cantidad":400,"unidad":"g"},"precioConsum":{"precio":24.99},"url":"https://tienda.consum.es/es/p/pierna-cordero-lechal/7487614"},
   "edamame": {"envaseVenta":{"cantidad":250,"unidad":"g"},"precioConsum":{"precio":1.72},"url":"https://tienda.consum.es/es/p/edamame-en-grano/7317956"},
   "eneldo": {"envaseVenta":{"cantidad":20,"unidad":"g"},"precioConsum":{"precio":2.05},"url":"https://tienda.consum.es/es/p/eneldo/7435899"},
+  "espaguetis": {"envaseVenta":{"cantidad":32,"unidad":"g"},"precioConsum":{"precio":2.99},"url":"https://tienda.consum.es/es/p/sazonador-espaguetis-tarro/7199305"},
   "esparragos": {"envaseVenta":{"cantidad":205,"unidad":"g"},"precioConsum":{"precio":4.39},"url":"https://tienda.consum.es/es/p/esparragos-extra-frasco/7324218"},
-  "esparragos trigueros": {"envaseVenta":{"cantidad":100,"unidad":"g"},"precioConsum":{"precio":1.25},"url":"https://tienda.consum.es/es/p/esparragos-trigueros-frasco/7319713"},
   "espinacas": {"envaseVenta":{"cantidad":300,"unidad":"g"},"precioConsum":{"precio":1.3},"url":"https://tienda.consum.es/es/p/espinacas-bolsa/7054273"},
   "fideos": {"envaseVenta":{"cantidad":500,"unidad":"g"},"precioConsum":{"precio":0.85},"url":"https://tienda.consum.es/es/p/fideos-medianos-paquete/7060606"},
-  "frijoles": {"envaseVenta":{"cantidad":425,"unidad":"g"},"precioConsum":{"precio":2.35},"url":"https://tienda.consum.es/es/p/frijoles-negros-guisados-bote/7336159"},
   "frutos rojos": {"envaseVenta":{"cantidad":55,"unidad":"g"},"precioConsum":{"precio":1.99},"url":"https://tienda.consum.es/es/p/frutos-rojos-y-mango-paquete/7278542"},
   "frutos secos": {"envaseVenta":{"cantidad":175,"unidad":"g"},"precioConsum":{"precio":2.49},"url":"https://tienda.consum.es/es/p/coctel-frutos-secos-clasico-bolsa/7157910"},
   "gambas": {"envaseVenta":{"cantidad":360,"unidad":"g"},"precioConsum":{"precio":5.99},"url":"https://tienda.consum.es/es/p/gambas-peladas-mediana/7424237"},
@@ -70,11 +68,10 @@ export const CONSUM_CATALOG_MATCH: Record<string, ConsumMatch> = {
   "jamon serrano": {"envaseVenta":{"cantidad":100,"unidad":"g"},"precioConsum":{"precio":3.55},"url":"https://tienda.consum.es/es/p/jamon-serrano-duroc-lonchas/7226384"},
   "jengibre": {"envaseVenta":{"cantidad":50,"unidad":"g"},"precioConsum":{"precio":1.65},"url":"https://tienda.consum.es/es/p/jengibre/7435928"},
   "judias verdes": {"envaseVenta":{"cantidad":285,"unidad":"g"},"precioConsum":{"precio":1.99},"url":"https://tienda.consum.es/es/p/judias-verdes-extrafina/7479454"},
-  "langostinos": {"envaseVenta":{"cantidad":500,"unidad":"g"},"precioConsum":{"precio":6.49},"url":"https://tienda.consum.es/es/p/langostinos-coc-rodolfo/7458180"},
+  "langostinos": {"envaseVenta":{"cantidad":200,"unidad":"g"},"precioConsum":{"precio":2.99},"url":"https://tienda.consum.es/es/p/colas-langostinos-rebozadas/7278021"},
   "leche": {"envaseVenta":{"cantidad":1000,"unidad":"ml"},"precioConsum":{"precio":0.96},"url":"https://tienda.consum.es/es/p/leche-entera-brik/7080596"},
   "lentejas": {"envaseVenta":{"cantidad":1000,"unidad":"g"},"precioConsum":{"precio":2.05},"url":"https://tienda.consum.es/es/p/lentejas-paquete/7316784"},
-  "magro de cerdo": {"envaseVenta":{"cantidad":220,"unidad":"g"},"precioConsum":{"precio":2.75},"url":"https://tienda.consum.es/es/p/magro-de-cerdo-lata/7220700"},
-  "mantequilla": {"envaseVenta":{"cantidad":250,"unidad":"g"},"precioConsum":{"precio":2.05},"url":"https://tienda.consum.es/es/p/mantequilla-pastilla/7104599"},
+  "mantequilla": {"envaseVenta":{"cantidad":250,"unidad":"g"},"precioConsum":{"precio":1.95},"url":"https://tienda.consum.es/es/p/mantequilla-pastilla/7104599"},
   "merluza": {"envaseVenta":{"cantidad":360,"unidad":"g"},"precioConsum":{"precio":4.12},"url":"https://tienda.consum.es/es/p/rodaja-de-merluza-cabo/7439441"},
   "miel": {"envaseVenta":{"cantidad":250,"unidad":"g"},"precioConsum":{"precio":4.89},"url":"https://tienda.consum.es/es/p/miel-con-jalea-real/7479546"},
   "morcilla": {"envaseVenta":{"cantidad":265,"unidad":"g"},"precioConsum":{"precio":1.58},"url":"https://tienda.consum.es/es/p/morcilla-de-burgos/3189669"},
@@ -82,7 +79,8 @@ export const CONSUM_CATALOG_MATCH: Record<string, ConsumMatch> = {
   "oregano": {"envaseVenta":{"cantidad":18,"unidad":"g"},"precioConsum":{"precio":0.75},"url":"https://tienda.consum.es/es/p/oregano/7435865"},
   "pan rallado": {"envaseVenta":{"cantidad":500,"unidad":"g"},"precioConsum":{"precio":0.99},"url":"https://tienda.consum.es/es/p/pan-rallado-casero/7416972"},
   "panceta": {"envaseVenta":{"cantidad":120,"unidad":"g"},"precioConsum":{"precio":2.35},"url":"https://tienda.consum.es/es/p/panceta-natural-curada-duroc/7407419"},
-  "patata": {"envaseVenta":{"cantidad":2000,"unidad":"g"},"precioConsum":{"precio":3.9},"url":"https://tienda.consum.es/es/p/patata-freir/7105232"},
+  "pasta": {"envaseVenta":{"cantidad":500,"unidad":"g"},"precioConsum":{"precio":0.85},"url":"https://tienda.consum.es/es/p/pasta-maravilla-paquete/7060564"},
+  "patata": {"envaseVenta":{"cantidad":2000,"unidad":"g"},"precioConsum":{"precio":3.99},"url":"https://tienda.consum.es/es/p/patata-freir/7105232"},
   "pavo": {"envaseVenta":{"cantidad":500,"unidad":"g"},"precioConsum":{"precio":4.5},"url":"https://tienda.consum.es/es/p/pechuga-de-pavo-fileteada/5848916"},
   "pechuga de pavo": {"envaseVenta":{"cantidad":500,"unidad":"g"},"precioConsum":{"precio":4.5},"url":"https://tienda.consum.es/es/p/pechuga-de-pavo-fileteada/5848916"},
   "pechuga de pollo": {"envaseVenta":{"cantidad":600,"unidad":"g"},"precioConsum":{"precio":4.91},"url":"https://tienda.consum.es/es/p/filetes-pechuga-de-pollo/601609"},
@@ -91,6 +89,7 @@ export const CONSUM_CATALOG_MATCH: Record<string, ConsumMatch> = {
   "pimenton dulce": {"envaseVenta":{"cantidad":58,"unidad":"g"},"precioConsum":{"precio":1.05},"url":"https://tienda.consum.es/es/p/pimenton-dulce/7435829"},
   "pimenton picante": {"envaseVenta":{"cantidad":58,"unidad":"g"},"precioConsum":{"precio":1.3},"url":"https://tienda.consum.es/es/p/pimenton-picante/7435860"},
   "pimienta negra": {"envaseVenta":{"cantidad":40,"unidad":"g"},"precioConsum":{"precio":3.85},"url":"https://tienda.consum.es/es/p/pimienta-negra-molida-tarro/309021"},
+  "pollo": {"envaseVenta":{"cantidad":380,"unidad":"g"},"precioConsum":{"precio":3.75},"url":"https://tienda.consum.es/es/p/croqueta-pollo-y-jamon/7484822"},
   "queso crema": {"envaseVenta":{"cantidad":200,"unidad":"g"},"precioConsum":{"precio":2.39},"url":"https://tienda.consum.es/es/p/queso-crema-con-fermento-de-kefir/7474281"},
   "queso feta": {"envaseVenta":{"cantidad":150,"unidad":"g"},"precioConsum":{"precio":3.15},"url":"https://tienda.consum.es/es/p/queso-feta-dop/7486850"},
   "queso fresco": {"envaseVenta":{"cantidad":1000,"unidad":"g"},"precioConsum":{"precio":4.99},"url":"https://tienda.consum.es/es/p/queso-fresco-burgos-linea/7440365"},
