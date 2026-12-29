@@ -13,7 +13,7 @@ export interface MercadonaMatch {
 }
 
 /** When the dataset snapshot these prices come from was published (FRESCO-1177): the age rules read it. */
-export const MERCADONA_CATALOG_FECHA = '2026-12-21T06:07:00.000Z';
+export const MERCADONA_CATALOG_FECHA = '2026-12-28T06:49:15.000Z';
 
 /** Real Mercadona pack size + price, keyed by the same normalized canonical key as RETAIL_PACK_OVERRIDE. */
 export const MERCADONA_CATALOG_MATCH: Record<string, MercadonaMatch> = {
@@ -26,9 +26,9 @@ export const MERCADONA_CATALOG_MATCH: Record<string, MercadonaMatch> = {
   "avena": {"envaseVenta":{"cantidad":500,"unidad":"g"},"precioMercadona":{"precioReferencia":2.3,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/16807/avena-molida-hacendado-paquete"},
   "bacalao": {"envaseVenta":{"cantidad":285,"unidad":"g"},"precioMercadona":{"precioReferencia":26.8,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/26995/migas-bacalao-desaladas-hacendado-bandeja"},
   "bacon": {"envaseVenta":{"cantidad":260,"unidad":"g"},"precioMercadona":{"precioReferencia":7.5,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/16252/bacon-hacendado-cintas"},
-  "boniato": {"envaseVenta":{"cantidad":225,"unidad":"g"},"precioMercadona":{"precioReferencia":10.445,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/18490/6-pasteles-boniato-bolsa"},
+  "boniato": {"envaseVenta":{"cantidad":225,"unidad":"g"},"precioMercadona":{"precioReferencia":9.334,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/18490/6-pasteles-boniato-bolsa"},
   "bonito": {"envaseVenta":{"cantidad":222,"unidad":"g"},"precioMercadona":{"precioReferencia":21.918,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/18116/bonito-norte-aceite-oliva-hacendado-pack-2"},
-  "brocoli": {"envaseVenta":{"cantidad":440,"unidad":"g"},"precioMercadona":{"precioReferencia":2.7,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/69580/brocoli-pieza"},
+  "brocoli": {"envaseVenta":{"cantidad":420,"unidad":"g"},"precioMercadona":{"precioReferencia":2.7,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/69580/brocoli-pieza"},
   "calabaza": {"envaseVenta":{"cantidad":560,"unidad":"g"},"precioMercadona":{"precioReferencia":4,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/3527/calabaza-cacahuete-cortada-trozos-bandeja"},
   "caldo": {"envaseVenta":{"cantidad":1000,"unidad":"ml"},"precioMercadona":{"precioReferencia":0.7,"formatoReferencia":"L"},"shareUrl":"https://tienda.mercadona.es/product/7313/caldo-pollo-hacendado-brick"},
   "caldo de pollo": {"envaseVenta":{"cantidad":1000,"unidad":"ml"},"precioMercadona":{"precioReferencia":0.7,"formatoReferencia":"L"},"shareUrl":"https://tienda.mercadona.es/product/7313/caldo-pollo-hacendado-brick"},
@@ -39,7 +39,7 @@ export const MERCADONA_CATALOG_MATCH: Record<string, MercadonaMatch> = {
   "cilantro": {"envaseVenta":{"cantidad":20,"unidad":"g"},"precioMercadona":{"precioReferencia":6.25,"formatoReferencia":"100 g"},"shareUrl":"https://tienda.mercadona.es/product/69690/cilantro-bandeja"},
   "coco rallado": {"envaseVenta":{"cantidad":150,"unidad":"g"},"precioMercadona":{"precioReferencia":10,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/18682/coco-rallado-hacendado-paquete"},
   "coles de bruselas": {"envaseVenta":{"cantidad":500,"unidad":"g"},"precioMercadona":{"precioReferencia":5,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/69379/coles-bruselas-paquete"},
-  "coliflor": {"envaseVenta":{"cantidad":1130,"unidad":"g"},"precioMercadona":{"precioReferencia":2.05,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/69220/coliflor-pieza"},
+  "coliflor": {"envaseVenta":{"cantidad":1270,"unidad":"g"},"precioMercadona":{"precioReferencia":2.05,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/69220/coliflor-pieza"},
   "conejo": {"envaseVenta":{"cantidad":1210,"unidad":"g"},"precioMercadona":{"precioReferencia":9.1,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/2797/conejo-entero-pieza"},
   "cordero": {"envaseVenta":{"cantidad":1800,"unidad":"g"},"precioMercadona":{"precioReferencia":22,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/21467/cordero-asar-bandeja"},
   "costillas de cerdo": {"envaseVenta":{"cantidad":620,"unidad":"g"},"precioMercadona":{"precioReferencia":8,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/2811/costillas-cerdo-carnosas-tacos-bandeja"},
@@ -73,7 +73,7 @@ export const MERCADONA_CATALOG_MATCH: Record<string, MercadonaMatch> = {
   "pan rallado": {"envaseVenta":{"cantidad":750,"unidad":"g"},"precioMercadona":{"precioReferencia":1.134,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/82219/pan-rallado-hacendado-paquete"},
   "panceta": {"envaseVenta":{"cantidad":590,"unidad":"g"},"precioMercadona":{"precioReferencia":5.5,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/2815/panceta-bandeja"},
   "pasta": {"envaseVenta":{"cantidad":500,"unidad":"g"},"precioMercadona":{"precioReferencia":1.7,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/8138/pasta-penne-rigate-hacendado-paquete"},
-  "patata": {"envaseVenta":{"cantidad":240,"unidad":"g"},"precioMercadona":{"precioReferencia":1.9,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/69066/patata-pieza"},
+  "patata": {"envaseVenta":{"cantidad":250,"unidad":"g"},"precioMercadona":{"precioReferencia":1.9,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/69066/patata-pieza"},
   "pavo": {"envaseVenta":{"cantidad":570,"unidad":"g"},"precioMercadona":{"precioReferencia":7.6,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/12874/tacos-pavo-bandeja"},
   "pechuga de pavo": {"envaseVenta":{"cantidad":590,"unidad":"g"},"precioMercadona":{"precioReferencia":8.75,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/2794/filetes-pechuga-pavo-bandeja"},
   "pechuga de pollo": {"envaseVenta":{"cantidad":560,"unidad":"g"},"precioMercadona":{"precioReferencia":7.7,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/2787/filetes-pechuga-pollo-bandeja"},
@@ -98,7 +98,7 @@ export const MERCADONA_CATALOG_MATCH: Record<string, MercadonaMatch> = {
   "tahini": {"envaseVenta":{"cantidad":200,"unidad":"g"},"precioMercadona":{"precioReferencia":14.75,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/17441/pasta-sesamo-tahini-hacendado-tarro"},
   "tocino": {"envaseVenta":{"cantidad":190,"unidad":"g"},"precioMercadona":{"precioReferencia":7.8,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/35805/tocino-cerdo-paquete"},
   "tofu": {"envaseVenta":{"cantidad":400,"unidad":"g"},"precioMercadona":{"precioReferencia":6.364,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/51097/tofu-firme-frias-paquete"},
-  "tomate": {"envaseVenta":{"cantidad":140,"unidad":"g"},"precioMercadona":{"precioReferencia":2,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/69912/tomate-pera-pieza"},
+  "tomate": {"envaseVenta":{"cantidad":130,"unidad":"g"},"precioMercadona":{"precioReferencia":2,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/69912/tomate-pera-pieza"},
   "tomate triturado": {"envaseVenta":{"cantidad":400,"unidad":"g"},"precioMercadona":{"precioReferencia":1.375,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/16044/tomate-triturado-hacendado-freir-bote"},
   "tomates cherry": {"envaseVenta":{"cantidad":500,"unidad":"g"},"precioMercadona":{"precioReferencia":4.4,"formatoReferencia":"kg"},"shareUrl":"https://tienda.mercadona.es/product/69990/tomates-cherry-bandeja"},
   "tomillo": {"envaseVenta":{"cantidad":24,"unidad":"g"},"precioMercadona":{"precioReferencia":4.375,"formatoReferencia":"100 g"},"shareUrl":"https://tienda.mercadona.es/product/5547/tomillo-hacendado-bote"},
